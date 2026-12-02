@@ -4,6 +4,7 @@ import { FiBox, FiPackage, FiSend, FiStar } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedField } from '../utils/i18nField';
 import { htmlToExcerpt } from '../utils/html';
+import placeholderProduct from '../assets/placeholder-product.svg';
 
 /**
  * Bảng danh sách thị trường ứng dụng (trang /{lang}/markets).
@@ -93,7 +94,7 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                 scope="col"
                 className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap"
               >
-                {t('market.table.products')}
+                {t('market.table.counts')}
               </th>
               <th
                 scope="col"
@@ -162,7 +163,7 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                           loading="lazy"
                           className="w-12 h-12 rounded-lg object-cover bg-gray-100 flex-shrink-0"
                           onError={(e) => {
-                            e.currentTarget.style.visibility = 'hidden';
+                            e.currentTarget.src = placeholderProduct;
                           }}
                         />
                       ) : (
@@ -290,7 +291,7 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                       loading="lazy"
                       className="w-full h-full object-cover"
                       onError={(e) => {
-                        e.currentTarget.style.visibility = 'hidden';
+                        e.currentTarget.src = placeholderProduct;
                       }}
                     />
                   ) : (

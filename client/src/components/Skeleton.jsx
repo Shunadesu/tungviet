@@ -284,6 +284,67 @@ Skeleton.ProductDetail = () => (
 );
 
 /**
+ * Skeleton for the News listing page.
+ * Mirrors the Bento featured block (large article + 2 small cards) followed by
+ * the 3-column latest-articles grid, so the page does not jump on load.
+ */
+Skeleton.News = ({ showFeatured = true, cards = 6 } = {}) => (
+  <div aria-busy="true">
+    {showFeatured && (
+      <div className="grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-6 mb-14">
+        {/* Featured — large article */}
+        <div className="flex flex-col rounded-2xl border border-[#E2E8E3] bg-white p-2">
+          <Skeleton variant="rect" width="100%" height={280} className="rounded-xl" />
+          <div className="space-y-3 px-3 py-4">
+            <Skeleton variant="rect" width={92} height={22} className="rounded-full" />
+            <Skeleton variant="text" width="88%" height={20} />
+            <Skeleton variant="text" width="70%" height={20} />
+            <Skeleton variant="text" width="100%" height={12} />
+            <Skeleton variant="text" width="60%" height={12} />
+            <Skeleton variant="text" width={92} height={13} />
+          </div>
+        </div>
+
+        {/* Featured — 2 small cards stacked */}
+        <div className="grid grid-rows-2 gap-6">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex gap-4 rounded-2xl border border-[#E2E8E3] bg-white p-3">
+              <Skeleton variant="rect" width={112} className="!rounded-xl shrink-0" />
+              <div className="flex-1 space-y-2.5 py-1">
+                <Skeleton variant="rect" width={72} height={18} className="rounded-full" />
+                <Skeleton variant="text" width="92%" height={14} />
+                <Skeleton variant="text" width="70%" height={14} />
+                <Skeleton variant="text" width="100%" height={11} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Latest articles grid */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {Array.from({ length: cards }).map((_, idx) => (
+        <div key={idx} className="flex flex-col rounded-2xl border border-[#E2E8E3] bg-white overflow-hidden">
+          <Skeleton variant="rect" width="100%" height={196} className="rounded-none" />
+          <div className="flex flex-col flex-1 space-y-3 p-5">
+            <div className="flex items-center gap-3">
+              <Skeleton variant="rect" width={82} height={20} className="rounded-full" />
+              <Skeleton variant="text" width={110} height={11} />
+            </div>
+            <Skeleton variant="text" width="94%" height={16} />
+            <Skeleton variant="text" width="72%" height={16} />
+            <Skeleton variant="text" width="100%" height={11} />
+            <Skeleton variant="text" width="88%" height={11} />
+            <Skeleton variant="text" width={86} height={12} className="mt-auto" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/**
  * Skeleton for NewsDetail page (hero image + meta + content + sidebar).
  */
 Skeleton.NewsDetail = () => (
