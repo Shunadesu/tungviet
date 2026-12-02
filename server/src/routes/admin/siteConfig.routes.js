@@ -23,6 +23,12 @@ import {
   updateCertificates,
   updateEcovadis,
   updateTestimonials,
+  getTestimonials,
+  addTestimonial,
+  updateTestimonialById,
+  deleteTestimonial,
+  reorderTestimonials,
+  seedTestimonials,
   updateHomeSections,
 } from '../../controllers/siteConfig.controller.js';
 import { adminAuth } from '../../middlewares/auth.js';
@@ -305,6 +311,73 @@ router.put('/ecovadis', adminAuth, updateEcovadis);
  *       200: { description: OK }
  */
 router.put('/testimonials', adminAuth, updateTestimonials);
+
+/**
+ * @openapi
+ * /api/admin/site-config/testimonials:
+ *   get:
+ *     tags: [Admin - Site Config]
+ *     summary: Lấy danh sách đánh giá (dạng song ngữ) để quản trị
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.get('/testimonials', adminAuth, getTestimonials);
+
+/**
+ * @openapi
+ * /api/admin/site-config/testimonials:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Thêm một đánh giá mới
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/testimonials', adminAuth, addTestimonial);
+
+/**
+ * @openapi
+ * /api/admin/site-config/testimonials/reorder:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Đặt lại thứ tự hiển thị các đánh giá
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/testimonials/reorder', adminAuth, reorderTestimonials);
+
+/**
+ * @openapi
+ * /api/admin/site-config/testimonials/seed:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Nạp dữ liệu mẫu cho section Đối tác toàn cầu
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/testimonials/seed', adminAuth, seedTestimonials);
+
+/**
+ * @openapi
+ * /api/admin/site-config/testimonials/{id}:
+ *   put:
+ *     tags: [Admin - Site Config]
+ *     summary: Cập nhật một đánh giá
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ *   delete:
+ *     tags: [Admin - Site Config]
+ *     summary: Xoá một đánh giá
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/testimonials/:id', adminAuth, updateTestimonialById);
+router.delete('/testimonials/:id', adminAuth, deleteTestimonial);
 
 /**
  * @openapi

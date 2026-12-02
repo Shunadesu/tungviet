@@ -5,7 +5,6 @@ import {
   FiPlus,
   FiArrowLeft,
   FiAward,
-  FiMessageSquare,
   FiLayout,
   FiX,
   FiMove,
@@ -18,9 +17,9 @@ import { Link } from 'react-router-dom';
 
 const SECTION_KEYS = [
   { key: 'hero', label: 'Hero slider', defaultLimit: 0 },
-  { key: 'whyUs', label: 'Tại sao chọn chúng tôi', defaultLimit: 0 },
+  { key: 'whyUs', label: 'Số liệu nổi bật', defaultLimit: 0 },
   { key: 'process', label: 'Quy trình', defaultLimit: 0 },
-  { key: 'featuredProducts', label: 'Sản phẩm nổi bật', defaultLimit: 8 },
+  { key: 'featuredProducts', label: 'Sản phẩm nổi bật', defaultLimit: 50 },
   { key: 'newProducts', label: 'Sản phẩm mới', defaultLimit: 4 },
   { key: 'popularProducts', label: 'Sản phẩm xem nhiều', defaultLimit: 4 },
   { key: 'markets', label: 'Thị trường', defaultLimit: 6 },
@@ -28,9 +27,9 @@ const SECTION_KEYS = [
   { key: 'fastFacts', label: 'Số liệu nổi bật', defaultLimit: 0 },
   { key: 'coreValues', label: 'Giá trị cốt lõi', defaultLimit: 0 },
   { key: 'certificates', label: 'Chứng nhận', defaultLimit: 0 },
-  { key: 'testimonials', label: 'Đánh giá khách hàng', defaultLimit: 0 },
+  { key: 'testimonials', label: 'Đối tác toàn cầu', defaultLimit: 0 },
   { key: 'blog', label: 'Tin tức', defaultLimit: 3 },
-  { key: 'partners', label: 'Đối tác & Khách hàng', defaultLimit: 0 },
+  { key: 'partners', label: 'Logo đối tác & khách hàng', defaultLimit: 0 },
   { key: 'members', label: 'Ban lãnh đạo', defaultLimit: 4 },
   { key: 'quoteSection', label: 'Yêu cầu báo giá', defaultLimit: 0 },
   { key: 'locations', label: 'Văn phòng', defaultLimit: 3 },
@@ -56,16 +55,6 @@ const emptyCertificate = () => ({
   active: true,
 });
 
-const emptyTestimonial = () => ({
-  author: { vi: '', en: '' },
-  role: { vi: '', en: '' },
-  company: { vi: '', en: '' },
-  quote: { vi: '', en: '' },
-  avatarUrl: '',
-  rating: 5,
-  order: 0,
-  active: true,
-});
 
 const Card = ({ title, icon, children, action }) => (
   <div className="card space-y-3">
@@ -539,264 +528,14 @@ const EcovadisTab = ({ initial, onSave }) => {
   );
 };
 
-const TestimonialsTab = ({ initial, onSave }) => {
-  const [items, setItems] = useState(initial || []);
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const { addNotification } = useNotification();
-
-  const add = () => {
-    setItems((prev) => [
-      ...prev,
-      { ...emptyTestimonial(), order: prev.length },
-    ]);
-  };
-  const update = (idx, item) => {
-    setItems((prev) => {
-      const next = [...prev];
-      next[idx] = item;
-      return next;
-    });
-  };
-  const remove = (idx) => {
-    setItems((prev) => prev.filter((_, i) => i !== idx));
-  };
-  const move = (idx, dir) => {
-    setItems((prev) => {
-      const next = [...prev];
-      const target = idx + dir;
-      if (target < 0 || target >= next.length) return prev;
-      [next[idx], next[target]] = [next[target], next[idx]];
-      return next.map((it, i) => ({ ...it, order: i }));
-    });
-  };
-
-  const handleUpload = async (file, idx) => {
-    setUploading(true);
-    try {
-      const res = await adminApi.uploadImage(file);
-      const url = res?.data?.data?.url;
-      if (url) {
-        update(idx, { ...items[idx], avatarUrl: url });
-        addNotification('Upload avatar thành công');
-      }
-    } catch (err) {
-      addNotification('Upload thất bại', 'error');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const sanitized = items.map((it, idx) => ({
-        ...it,
-        order: idx,
-        rating: Math.max(1, Math.min(5, Number(it.rating) || 5)),
-      }));
-      const res = await adminApi.updateTestimonials(sanitized);
-      addNotification('Lưu đánh giá thành công');
-      onSave(res?.data?.data || sanitized);
-    } catch (err) {
-      addNotification('Lưu thất bại', 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Card
-      title="Đánh giá khách hàng"
-      icon={<FiMessageSquare size={16} />}
-      action={
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={add}
-            className="btn-secondary text-xs flex items-center gap-1"
-          >
-            <FiPlus size={12} />
-            Thêm
-          </button>
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving}
-            className="btn-primary text-xs flex items-center gap-1"
-          >
-            <FiSave size={12} />
-            {saving ? 'Đang lưu...' : 'Lưu'}
-          </button>
-        </div>
-      }
-    >
-      <p className="text-[10px] text-gray-500">
-        Carousel đánh giá trên trang chủ. Mỗi đánh giá có tác giả, công ty, nội dung và rating 1-5.
-      </p>
-      <div className="space-y-2">
-        {items.length === 0 && (
-          <div className="text-xs text-gray-400 italic py-4 text-center border border-dashed rounded">
-            Chưa có đánh giá nào.
-          </div>
-        )}
-        {items.map((item, idx) => (
-          <div
-            key={`test-${idx}`}
-            className="border border-gray-200 rounded p-3 bg-gray-50/40 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-gray-700">
-                #{idx + 1}
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => move(idx, -1)}
-                  disabled={idx === 0}
-                  className="p-1 rounded bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-40"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  onClick={() => move(idx, 1)}
-                  disabled={idx === items.length - 1}
-                  className="p-1 rounded bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-40"
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(idx)}
-                  className="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100"
-                >
-                  <FiTrash2 size={12} />
-                </button>
-              </div>
-            </div>
-            <div>
-              <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                Tác giả (VI / EN)
-              </label>
-              <LocaleField
-                value={item.author}
-                onChange={(v) => update(idx, { ...item, author: v })}
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                Chức danh (VI / EN)
-              </label>
-              <LocaleField
-                value={item.role}
-                onChange={(v) => update(idx, { ...item, role: v })}
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                Công ty (VI / EN)
-              </label>
-              <LocaleField
-                value={item.company}
-                onChange={(v) => update(idx, { ...item, company: v })}
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                Nội dung (VI / EN)
-              </label>
-              <LocaleField
-                value={item.quote}
-                onChange={(v) => update(idx, { ...item, quote: v })}
-                multiline
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-2 items-end">
-              <div className="col-span-2">
-                <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                  Avatar
-                </label>
-                <div className="flex items-center gap-2">
-                  {item.avatarUrl ? (
-                    <img
-                      src={item.avatarUrl}
-                      alt=""
-                      className="w-8 h-8 rounded-full object-cover border"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
-                      <FiMessageSquare size={12} />
-                    </div>
-                  )}
-                  <label className="btn-secondary text-[10px] cursor-pointer">
-                    Upload
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleUpload(f, idx);
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
-                  <input
-                    type="url"
-                    value={item.avatarUrl}
-                    onChange={(e) =>
-                      update(idx, { ...item, avatarUrl: e.target.value })
-                    }
-                    placeholder="Hoặc URL"
-                    className="input-field text-[10px] flex-1"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                  Rating (1-5)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={5}
-                  value={item.rating ?? 5}
-                  onChange={(e) =>
-                    update(idx, {
-                      ...item,
-                      rating: Math.max(1, Math.min(5, Number(e.target.value) || 5)),
-                    })
-                  }
-                  className="input-field text-xs"
-                />
-              </div>
-            </div>
-            <label className="flex items-center gap-1 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={item.active !== false}
-                onChange={(e) =>
-                  update(idx, { ...item, active: e.target.checked })
-                }
-                className="rounded w-3 h-3"
-              />
-              <span className="text-[10px] font-medium">Hiển thị</span>
-            </label>
-          </div>
-        ))}
-      </div>
-    </Card>
-  );
-};
 
 const HomeSectionsTab = ({ initial, onSave }) => {
-  const [items, setItems] = useState(
-    initial && initial.length > 0 ? initial : defaultSections()
-  );
+  const [items, setItems] = useState(() => {
+    const source =
+      initial && initial.length > 0 ? initial : defaultSections();
+    // Chỉ giữ các section còn được dùng ở frontend.
+    return source.filter((s) => SECTION_KEYS.some((k) => k.key === s.key));
+  });
   const [saving, setSaving] = useState(false);
   const { addNotification } = useNotification();
 
@@ -933,7 +672,6 @@ const HomeContentSettings = () => {
   const [activeTab, setActiveTab] = useState('homeSections');
   const [loading, setLoading] = useState(true);
   const [certificates, setCertificates] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
   const [homeSections, setHomeSections] = useState([]);
   const [ecovadis, setEcovadis] = useState(emptyEcovadis());
   const { addNotification } = useNotification();
@@ -944,7 +682,6 @@ const HomeContentSettings = () => {
         const res = await adminApi.getSiteConfig();
         const data = res?.data?.data || {};
         setCertificates(Array.isArray(data.certificates) ? data.certificates : []);
-        setTestimonials(Array.isArray(data.testimonials) ? data.testimonials : []);
         setHomeSections(
           Array.isArray(data.homeSections) && data.homeSections.length > 0
             ? data.homeSections
@@ -964,7 +701,6 @@ const HomeContentSettings = () => {
       { id: 'homeSections', label: 'Sections', icon: <FiLayout size={12} /> },
       { id: 'certificates', label: 'Chứng nhận', icon: <FiAward size={12} /> },
       { id: 'ecovadis', label: 'EcoVadis', icon: <FiAward size={12} /> },
-      { id: 'testimonials', label: 'Đánh giá', icon: <FiMessageSquare size={12} /> },
     ],
     []
   );
@@ -1033,12 +769,6 @@ const HomeContentSettings = () => {
               <EcovadisTab
                 initial={ecovadis}
                 onSave={setEcovadis}
-              />
-            )}
-            {activeTab === 'testimonials' && (
-              <TestimonialsTab
-                initial={testimonials}
-                onSave={setTestimonials}
               />
             )}
           </>

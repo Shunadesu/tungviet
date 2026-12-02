@@ -33,19 +33,25 @@ export const getAllProducts = async (req, res, next) => {
       softeningPoint: req.query.softeningPoint,
       page,
       limit,
+      // `fields=table` → projection nhẹ cho bảng "Sản phẩm nổi bật" ở trang chủ.
+      fields: req.query.fields,
     };
+
+    // Bảng "Sản phẩm nổi bật" không có field `description`, chỉ cần localise tên.
+    const localizableFields =
+      params.fields === 'table' ? ['name'] : LOCALIZABLE_FIELDS;
 
     if (!params.search) {
       const key = cacheKeys.publicProducts({ ...params, locale });
       const cached = cacheStore.get(key);
       if (cached) {
-        const items = cached.items.map((item) => localizeFields(item, locale, LOCALIZABLE_FIELDS));
+        const items = cached.items.map((item) => localizeFields(item, locale, localizableFields));
         return apiResponse.paginated(res, items, cached.pagination);
       }
     }
 
     const result = await productService.listPublic(params);
-    const items = result.items.map((item) => localizeFields(item, locale, LOCALIZABLE_FIELDS));
+    const items = result.items.map((item) => localizeFields(item, locale, localizableFields));
 
     const payload = { items, pagination: result.pagination };
 

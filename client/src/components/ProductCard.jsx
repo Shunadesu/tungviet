@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { FiFile, FiFileText, FiArrowRight, FiHeart } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LOCALES } from '../i18n';
-import { useQuoteBag } from '../context/QuoteBagContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
 import { useToast } from '../context/ToastContext';
@@ -16,19 +15,11 @@ const ProductCard = ({ product, index = 0 }) => {
   const { lang: urlLang } = useParams();
   const lang = SUPPORTED_LOCALES.includes(urlLang) ? urlLang : 'vi';
   const { t } = useTranslation();
-  const { addToQuoteBag, isInBag } = useQuoteBag();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { toggleCompare, isInCompare } = useCompare();
   const toast = useToast();
-  const inBag = isInBag(product._id);
   const wished = isInWishlist(product._id);
   const compared = isInCompare(product._id);
-
-  const handleAdd = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    addToQuoteBag(product);
-  };
 
   const handleWish = (e) => {
     e.preventDefault();
@@ -187,20 +178,14 @@ const ProductCard = ({ product, index = 0 }) => {
 
         <div className="flex-1" />
 
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={inBag}
-          className={`w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium py-2.5 rounded-lg transition-all duration-200 ${
-            inBag
-              ? 'bg-primary-50 text-primary-700 cursor-default'
-              : 'bg-slate-900 text-white hover:bg-primary active:scale-[0.98]'
-          }`}
+        <Link
+          to={`/${lang}/quote?product=${product._id}`}
+          className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium py-2.5 rounded-lg transition-all duration-200 bg-slate-900 text-white hover:bg-primary active:scale-[0.98] whitespace-nowrap"
           title={t('product.requestQuote')}
         >
           <FiFileText size={12} />
-          {inBag ? t('product.addedToQuote') : t('product.requestQuote')}
-        </button>
+          {t('product.requestQuote')}
+        </Link>
       </div>
     </motion.div>
   );

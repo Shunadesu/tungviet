@@ -44,6 +44,8 @@ export const adminApi = {
   updateProduct: (id, data) => axiosClient.put(`/admin/products/${id}`, data),
   deleteProduct: (id) => axiosClient.delete(`/admin/products/${id}`),
   deleteProducts: (ids) => axiosClient.post('/admin/products/batch-delete', { ids }),
+  bulkUpdateProducts: (ids, patch) =>
+    axiosClient.post('/admin/products/bulk-update', { ids, patch }),
   uploadTDS: (id, file) => postUpload(`/admin/products/${id}/upload-tds`, file, { compress: false }),
   getProductsForSelect: () => axiosClient.get('/admin/products/select'),
 
@@ -132,6 +134,15 @@ export const adminApi = {
   // Certificates, Testimonials, Home Sections
   updateCertificates: (data) => axiosClient.put('/admin/site-config/certificates', data),
   updateTestimonials: (data) => axiosClient.put('/admin/site-config/testimonials', data),
+  getTestimonials: () => axiosClient.get('/admin/site-config/testimonials'),
+  createTestimonial: (data) => axiosClient.post('/admin/site-config/testimonials', data),
+  updateTestimonial: (id, data) =>
+    axiosClient.put(`/admin/site-config/testimonials/${id}`, data),
+  deleteTestimonial: (id) => axiosClient.delete(`/admin/site-config/testimonials/${id}`),
+  reorderTestimonials: (order) =>
+    axiosClient.post('/admin/site-config/testimonials/reorder', { order }),
+  seedTestimonials: (mode = 'append') =>
+    axiosClient.post('/admin/site-config/testimonials/seed', { mode }),
   updateHomeSections: (data) => axiosClient.put('/admin/site-config/home-sections', data),
   updateEcovadis: (data) => axiosClient.put('/admin/site-config/ecovadis', data),
 
@@ -164,8 +175,10 @@ export const adminApi = {
   updateQuoteSection: (data) => axiosClient.put('/admin/quote-section', data),
   getQuoteSubmissions: (params) => axiosClient.get('/admin/quote-section/submissions', { params }),
   updateQuoteSubmission: (id, data) => axiosClient.put(`/admin/quote-section/submissions/${id}`, data),
-  getUsers: (params) => axiosClient.get('/admin/users', { params }),
-  getUserDetail: (id) => axiosClient.get(`/admin/users/${id}`),
+
+  // Lượt tải TDS (khách tải không cần đăng nhập, lưu kèm thông tin liên hệ)
+  getTdsDownloads: (params) => axiosClient.get('/admin/tds-downloads', { params }),
+  getTdsDownloadDetail: (id) => axiosClient.get(`/admin/tds-downloads/${id}`),
 
   // Partners
   getPartners: (params) => axiosClient.get('/admin/partners', { params }),

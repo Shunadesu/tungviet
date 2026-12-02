@@ -38,7 +38,7 @@ import adminLocationRoutes from './routes/admin/location.routes.js';
 import adminLeadershipRoutes from './routes/admin/leadership.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import adminQuoteSectionRoutes from './routes/admin/quoteSection.routes.js';
-import adminUserRoutes from './routes/admin/user.routes.js';
+import adminTdsDownloadRoutes from './routes/admin/tdsDownload.routes.js';
 import publicQuoteSectionRoutes from './routes/public/quoteSection.routes.js';
 import clientQuoteSectionRoutes from './routes/client/quoteSection.routes.js';
 import adminPartnerRoutes from './routes/admin/partner.routes.js';
@@ -69,6 +69,7 @@ import ProjectReport from './models/ProjectReport.js';
 import User from './models/User.js';
 import QuoteSection from './models/QuoteSection.js';
 import QuoteSubmission from './models/QuoteSubmission.js';
+import TdsDownload from './models/TdsDownload.js';
 import SiteConfig from './models/SiteConfig.js';
 import Partner from './models/Partner.js';
 import Post from './models/Post.js';
@@ -198,6 +199,7 @@ connectDB()
         Leadership.syncIndexes(),
         QuoteSection.syncIndexes(),
         QuoteSubmission.syncIndexes(),
+        TdsDownload.syncIndexes(),
         Partner.syncIndexes(),
         Post.syncIndexes(),
         PostCategory.syncIndexes(),
@@ -226,7 +228,7 @@ app.use(requestLogger);
 // Rate limit đặt TRƯỚC trackVisitor để request bị chặn không bị ghi log analytics.
 app.use('/api', apiLimiter);
 
-// Giới hạn riêng cho đăng nhập/đăng ký (chống brute-force mật khẩu).
+// Giới hạn riêng cho đăng nhập quản trị (chống brute-force mật khẩu).
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: Number(process.env.AUTH_RATE_LIMIT_MAX) || 20,
@@ -235,7 +237,6 @@ const authLimiter = rateLimit({
   message: { success: false, message: 'Bạn thử đăng nhập quá nhiều lần, vui lòng thử lại sau.' },
 });
 app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
 
 app.use(trackVisitor);
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
@@ -273,7 +274,7 @@ app.use('/api/admin/members', adminMemberRoutes);
 app.use('/api/admin/locations', adminLocationRoutes);
 app.use('/api/admin/leadership', adminLeadershipRoutes);
 app.use('/api/admin/quote-section', adminQuoteSectionRoutes);
-app.use('/api/admin/users', adminUserRoutes);
+app.use('/api/admin/tds-downloads', adminTdsDownloadRoutes);
 app.use('/api/admin/partners', adminPartnerRoutes);
 app.use('/api/admin/posts', adminPostRoutes);
 app.use('/api/admin/post-categories', adminPostCategoryRoutes);

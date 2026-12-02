@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { FiSearch, FiX, FiEye, FiPackage, FiMail, FiPhone } from 'react-icons/fi';
+import { FiSearch, FiX, FiEye, FiPackage } from 'react-icons/fi';
 import Header from '../../components/Header';
 import SEO from '../../components/SEO';
 import { useAdminStore, useAdminStoreEntity, useNotification } from '../../hooks/useAdminStore';
@@ -53,6 +53,7 @@ const QuoteSubmissionList = () => {
         s.email?.toLowerCase().includes(q) ||
         s.phone?.includes(q) ||
         s.company?.toLowerCase().includes(q) ||
+        (s.productInfo || '').toLowerCase().includes(q) ||
         (s.items || []).some((it) => it.name?.toLowerCase().includes(q))
     );
   }, [submissions, filter]);
@@ -121,10 +122,7 @@ const QuoteSubmissionList = () => {
                       Công ty
                     </th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      SP
-                    </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Ưu tiên
+                      SP cần báo giá
                     </th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Trạng thái
@@ -161,24 +159,17 @@ const QuoteSubmissionList = () => {
                         {row.company || '-'}
                       </td>
                       <td className="px-3 py-2 text-xs text-gray-600">
-                        {row.items?.length > 0 ? (
+                        {row.productInfo ? (
+                          <span className="line-clamp-2" title={row.productInfo}>
+                            {row.productInfo}
+                          </span>
+                        ) : row.items?.length > 0 ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/10 text-primary rounded-full font-medium">
                             <FiPackage size={10} />
                             {row.items.length}
                           </span>
                         ) : (
                           '-'
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-xs text-gray-600">
-                        {row.preferredContact === 'phone' ? (
-                          <span className="inline-flex items-center gap-1 text-primary">
-                            <FiPhone size={12} /> Điện thoại
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-blue-600">
-                            <FiMail size={12} /> Email
-                          </span>
                         )}
                       </td>
                       <td className="px-3 py-2">
@@ -267,12 +258,6 @@ const QuoteSubmissionList = () => {
                   </a>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 mb-0.5">Ưu tiên liên lạc</p>
-                  <p className="font-medium">
-                    {detail.preferredContact === 'phone' ? 'Điện thoại' : 'Email'}
-                  </p>
-                </div>
-                <div>
                   <p className="text-xs text-gray-500 mb-0.5">Ngày gửi</p>
                   <p>
                     {detail.createdAt
@@ -282,20 +267,29 @@ const QuoteSubmissionList = () => {
                 </div>
               </div>
 
+              {detail.productInfo && (
+                <div>
+                  <p className="text-xs text-gray-500 mb-1">Sản phẩm cần được báo giá</p>
+                  <div className="bg-gray-50 rounded p-3 text-sm whitespace-pre-wrap">
+                    {detail.productInfo}
+                  </div>
+                </div>
+              )}
+
               {detail.message && (
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">Lời nhắn</p>
+                  <p className="text-xs text-gray-500 mb-1">Ghi chú thêm</p>
                   <div className="bg-gray-50 rounded p-3 text-sm whitespace-pre-wrap">
                     {detail.message}
                   </div>
                 </div>
               )}
 
-              <div>
-                <p className="text-xs text-gray-500 mb-2">
-                  Sản phẩm yêu cầu ({detail.items?.length || 0})
-                </p>
-                {detail.items?.length > 0 ? (
+              {detail.items?.length > 0 && (
+                <div>
+                  <p className="text-xs text-gray-500 mb-2">
+                    Sản phẩm yêu cầu ({detail.items.length})
+                  </p>
                   <div className="space-y-2">
                     {detail.items.map((it, idx) => (
                       <div
@@ -323,10 +317,8 @@ const QuoteSubmissionList = () => {
                       </div>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-xs text-gray-400">Không có sản phẩm</p>
-                )}
-              </div>
+                </div>
+              )}
 
               {detail.productType && (
                 <div>

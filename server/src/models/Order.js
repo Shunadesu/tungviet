@@ -2,9 +2,11 @@ import mongoose from 'mongoose';
 import mongooseDelete from 'mongoose-delete';
 
 const orderSchema = new mongoose.Schema({
+  // Trang khách hàng không có tài khoản nên mọi đơn hàng đều để 'guest'.
+  // userId giữ lại dạng chuỗi để không phải migrate các đơn cũ trong DB.
   userId: {
     type: String,
-    required: true
+    default: 'guest'
   },
   userName: {
     type: String,

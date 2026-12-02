@@ -215,7 +215,7 @@ const CompareProducts = () => {
                         <div className="flex items-start justify-between gap-2">
                           <Link
                             to={`/${lang}/products/${p._id}`}
-                            className="text-sm font-semibold text-slate-900 hover:text-primary transition-colors line-clamp-2"
+                            className="text-sm font-semibold text-slate-900 hover:text-primary transition-colors"
                           >
                             {getLocalizedField(p, lang, 'name', 'nameEn')}
                           </Link>

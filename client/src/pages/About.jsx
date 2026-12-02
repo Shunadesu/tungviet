@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FiAward, FiShield, FiStar, FiTrendingUp, FiGlobe, FiHeart, FiCheckCircle, FiPhone, FiMail, FiMapPin, FiFileText, FiGlobe as FiWeb } from 'react-icons/fi';
+import { FiAward, FiShield, FiStar, FiTrendingUp, FiGlobe, FiHeart, FiCheckCircle } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import SEO from '../components/SEO';
 import { SUPPORTED_LOCALES } from '../i18n';
@@ -148,124 +148,25 @@ function ValuesSection({ title, intro, values }) {
   );
 }
 
-// ── Section 5: Contact (bento grid) ──────────────────────────────────────────
-// Bố cục trên màn hình md trở lên (4 cột):
-//   [Địa chỉ 2x2]      [Hotline 1] [Hotline 2]
-//   [Địa chỉ 2x2]      [Mã số thuế] [Website]
-//   [Điện thoại & Fax - full width]
-// Trên mobile: một cột, xếp theo thứ tự trên.
-function BentoCard({ dark = false, icon, label, className = '', children }) {
-  return (
-    <div
-      className={`rounded-2xl p-5 flex flex-col gap-3 transition-shadow hover:shadow-md ${
-        dark
-          ? 'bg-primary text-white shadow-sm'
-          : 'bg-white border border-gray-100 shadow-sm'
-      } ${className}`}
-    >
-      <div className="flex items-center gap-2.5">
-        <span
-          className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-            dark ? 'bg-white/15 text-white' : 'bg-primary/10 text-primary'
-          }`}
-        >
-          {icon}
-        </span>
-        <p className={`text-xs font-semibold uppercase tracking-wide ${dark ? 'text-white/80' : 'text-gray-500'}`}>
-          {label}
-        </p>
-      </div>
-      <div className={`text-sm break-words ${dark ? 'text-white' : 'text-gray-800'}`}>{children}</div>
-    </div>
-  );
-}
-
-const linkClass = (dark) =>
-  `break-all hover:underline ${dark ? 'text-white' : 'text-gray-800 hover:text-primary'}`;
-
+// ── Section 5: Contact (full-width design image) ─────────────────────────────
+// Section này hiển thị bằng ảnh thiết kế full-bleed (tràn viền):
+//   - Desktop: /page/gioithieu/thongtinlienhe.png      (1774x887  — tỉ lệ 2:1)
+//   - Mobile : /page/gioithieu/thongtinlienhe-mobile.png (1086x1448 — tỉ lệ 3:4)
 function ContactSection({ content }) {
-  const labels = content.contactLabels;
-  const telHref = (phone) => `tel:${phone.replace(/[\s.]/g, '')}`;
-
   return (
-    <section className="max-w-5xl mx-auto px-4 py-12">
-      <motion.div {...fadeUp} className="text-center mb-8">
-        <h2 className="text-xl font-semibold text-gray-800 mb-2">{content.contactTitle}</h2>
-        <p className="text-sm text-gray-500">{content.contactSubtitle}</p>
-      </motion.div>
-
-      <motion.div
-        {...fadeUp}
-        transition={{ duration: 0.5 }}
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"
-      >
-        {/* Địa chỉ - ô lớn, nổi bật */}
-        <BentoCard
-          dark
-          icon={<FiMapPin size={18} />}
-          label={labels.address}
-          className="sm:col-span-2 md:col-span-2 md:row-span-2 justify-between"
-        >
-          <p className="text-base leading-relaxed">{content.address}</p>
-        </BentoCard>
-
-        {/* Hotline 1 */}
-        <BentoCard icon={<FiPhone size={18} />} label={`${labels.hotline} 1`}>
-          <a href={telHref(content.hotlines[0].phone)} className={`text-base font-semibold ${linkClass(false)}`}>
-            {content.hotlines[0].phone}
-          </a>
-          <a href={`mailto:${content.hotlines[0].email}`} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary break-all">
-            <FiMail size={12} />
-            {content.hotlines[0].email}
-          </a>
-        </BentoCard>
-
-        {/* Hotline 2 */}
-        <BentoCard icon={<FiPhone size={18} />} label={`${labels.hotline} 2`}>
-          <a href={telHref(content.hotlines[1].phone)} className={`text-base font-semibold ${linkClass(false)}`}>
-            {content.hotlines[1].phone}
-          </a>
-          <a href={`mailto:${content.hotlines[1].email}`} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary break-all">
-            <FiMail size={12} />
-            {content.hotlines[1].email}
-          </a>
-        </BentoCard>
-
-        {/* Mã số thuế */}
-        <BentoCard icon={<FiFileText size={18} />} label={labels.taxCode}>
-          <p className="text-base font-semibold tracking-wider">{content.taxCode}</p>
-        </BentoCard>
-
-        {/* Website */}
-        <BentoCard icon={<FiWeb size={18} />} label={labels.website}>
-          <a
-            href={`https://${content.website}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`text-base font-semibold ${linkClass(false)}`}
-          >
-            {content.website}
-          </a>
-        </BentoCard>
-
-        {/* Điện thoại & Fax - full width */}
-        <BentoCard
-          icon={<FiPhone size={18} />}
-          label={`${labels.phone} / ${labels.fax}`}
-          className="sm:col-span-2 md:col-span-4"
-        >
-          <div className="flex flex-wrap gap-x-10 gap-y-2">
-            <a href={telHref(content.phone)} className={`text-base font-semibold ${linkClass(false)}`}>
-              <span className="text-xs font-normal text-gray-500 mr-2">{labels.phone}</span>
-              {content.phone}
-            </a>
-            <p className="text-base font-semibold">
-              <span className="text-xs font-normal text-gray-500 mr-2">{labels.fax}</span>
-              {content.fax}
-            </p>
-          </div>
-        </BentoCard>
-      </motion.div>
+    <section className="relative w-full bg-white" aria-label={content.contactTitle}>
+      <picture>
+        <source media="(max-width: 767px)" srcSet="/page/gioithieu/thongtinlienhe-mobile.png" />
+        <img
+          src="/page/gioithieu/thongtinlienhe.png"
+          alt={content.contactTitle}
+          width={1774}
+          height={887}
+          className="block w-full h-auto"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </section>
   );
 }
@@ -282,7 +183,7 @@ const About = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen pb-16"
+      className="min-h-screen"
     >
       <SEO
         title={content.seoTitle}

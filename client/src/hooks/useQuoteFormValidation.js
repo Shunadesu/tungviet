@@ -48,6 +48,12 @@ export const VALIDATION_RULES = {
     label: 'Công ty',
     labelEn: 'Company',
   },
+  productInfo: {
+    required: true,
+    maxLength: 1000,
+    label: 'Sản phẩm cần được báo giá',
+    labelEn: 'Products to be quoted',
+  },
   message: {
     required: false,
     maxLength: 1000,

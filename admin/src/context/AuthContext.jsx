@@ -21,14 +21,15 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const res = await adminApi.login({ email, password });
-    if (res.data.success && res.data.data.user.role === 'admin') {
+    // Chỉ tài khoản nội bộ (quản trị viên / biên tập viên) được vào trang quản trị.
+    if (res.data.success && ['admin', 'editor'].includes(res.data.data.user.role)) {
       localStorage.setItem('adminToken', res.data.data.token);
       localStorage.setItem('adminUser', JSON.stringify(res.data.data.user));
       setUser(res.data.data.user);
       return res.data;
     }
     // Throw a structured error so Login.jsx can read err.response.data.message
-    const err = new Error(res.data.message || 'Bạn không có quyền truy cập Admin');
+    const err = new Error(res.data.message || 'Bạn không có quyền truy cập trang quản trị');
     err.response = { data: res.data };
     err.status = 403;
     throw err;

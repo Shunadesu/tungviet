@@ -218,3 +218,36 @@ a {
     animation-play-state: paused;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Section Testimonials — Global Partners (Minimalist Corporate B2B)
+   Đặt ngoài @layer để thắng `swiper/css` (file này không nằm trong layer nào)
+   và `text-slate-*` của Tailwind utilities.
+--------------------------------------------------------------------------- */
+.tp-testimonials .swiper-wrapper {
+  align-items: stretch;
+}
+.tp-testimonials .swiper-slide {
+  height: auto;
+  display: flex;
+}
+.tp-testimonials .swiper-slide > * {
+  width: 100%;
+}
+.tp-testimonials .heading-section {
+  color: #103b2c;
+}
+.tp-testimonials .heading-eyebrow {
+  color: #12633c;
+  letter-spacing: 2px;
+}
+.tp-testimonials .heading-section + p {
+  color: #475569;
+}
+
+/* Tôn trọng thiết lập giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  .tp-testimonials .swiper-wrapper {
+    transition-duration: 0.01ms !important;
+  }
+}

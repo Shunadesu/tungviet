@@ -1,38 +1,17 @@
 import express from 'express';
-import { register, login, getProfile } from '../controllers/auth.controller.js';
-import { auth } from '../middlewares/auth.js';
+import { login } from '../controllers/auth.controller.js';
 
 const router = express.Router();
-
-/**
- * @openapi
- * /api/auth/register:
- *   post:
- *     tags: [Auth]
- *     summary: Đăng ký tài khoản
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [name, email, password]
- *             properties:
- *               name: { type: string }
- *               email: { type: string }
- *               password: { type: string }
- *     responses:
- *       201: { description: Đăng ký thành công }
- *       400: { description: Email đã tồn tại }
- */
-router.post('/register', register);
 
 /**
  * @openapi
  * /api/auth/login:
  *   post:
  *     tags: [Auth]
- *     summary: Đăng nhập
+ *     summary: Đăng nhập quản trị
+ *     description: >
+ *       Chỉ dành cho tài khoản nội bộ (quản trị viên / biên tập viên).
+ *       Trang khách hàng không có chức năng đăng nhập / đăng ký.
  *     requestBody:
  *       required: true
  *       content:
@@ -46,20 +25,8 @@ router.post('/register', register);
  *     responses:
  *       200: { description: Đăng nhập thành công }
  *       401: { description: Sai thông tin đăng nhập }
+ *       403: { description: Tài khoản không có quyền truy cập quản trị }
  */
 router.post('/login', login);
-
-/**
- * @openapi
- * /api/auth/profile:
- *   get:
- *     tags: [Auth]
- *     summary: Lấy thông tin user hiện tại
- *     security: [{ bearerAuth: [] }]
- *     responses:
- *       200: { description: Thành công }
- *       401: { description: Chưa đăng nhập }
- */
-router.get('/profile', auth, getProfile);
 
 export default router;

@@ -79,10 +79,10 @@ Skeleton.CardGrid = ({ rows = 2, cols = 4, gap = 'gap-3 md:gap-4', className = '
 );
 
 /**
- * Skeleton for the Markets listing page (filter bar + wide-image cards).
+ * Skeleton for the Markets listing page (filter bar + market table).
  * The hero is rendered by the page itself so SEO metadata stays visible.
  */
-Skeleton.Markets = ({ cards = 6 }) => (
+Skeleton.Markets = ({ rows = 6 }) => (
   <div aria-busy="true">
     {/* Filter bar */}
     <div className="flex items-center gap-2.5 flex-wrap mb-6">
@@ -93,23 +93,68 @@ Skeleton.Markets = ({ cards = 6 }) => (
       <Skeleton variant="rect" width={220} height={40} className="rounded-xl" />
     </div>
 
-    {/* Card grid — wide image on top */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-      {Array.from({ length: cards }).map((_, idx) => (
+    {/* Table header — desktop */}
+    <div className="hidden md:block">
+      <div className="border-b border-gray-200 grid grid-cols-12 gap-3 pb-3">
+        <Skeleton variant="text" width={20} height={10} className="col-span-1" />
+        <Skeleton variant="text" width={24} height={10} className="col-span-1" />
+        <Skeleton variant="text" width={110} height={10} className="col-span-3" />
+        <Skeleton variant="text" width={90} height={10} className="col-span-2" />
+        <Skeleton variant="text" width={80} height={10} className="col-span-3" />
+        <Skeleton variant="text" width={70} height={10} className="col-span-1" />
+        <Skeleton variant="text" width={60} height={10} className="col-span-1" />
+      </div>
+      {Array.from({ length: rows }).map((_, idx) => (
         <div
           key={idx}
-          className="bg-white rounded-xl border border-gray-100 shadow-card overflow-hidden flex flex-col"
+          className="border-b border-gray-100 py-3 grid grid-cols-12 gap-3 items-center"
         >
-          <div className="aspect-[16/9] bg-gray-100 animate-pulse flex-shrink-0" />
-          <div className="p-4 space-y-3">
-            <Skeleton variant="text" width="70%" height={14} />
-            <Skeleton variant="text" width="40%" height={10} />
-            <Skeleton variant="text" width="100%" height={10} />
-            <Skeleton variant="text" width="85%" height={10} />
-            <div className="pt-3 border-t border-gray-100 flex items-center gap-2.5">
-              <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
-              <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
+          <Skeleton variant="text" width={14} height={12} className="col-span-1" />
+          <Skeleton variant="text" width={20} height={10} className="col-span-1" />
+          <div className="col-span-3 flex items-center gap-3">
+            <Skeleton variant="rect" width={48} height={48} className="rounded-lg" />
+            <Skeleton variant="text" width="75%" height={12} />
+          </div>
+          <div className="col-span-2">
+            <Skeleton variant="rect" width={80} height={18} className="rounded-full" />
+          </div>
+          <div className="col-span-3 space-y-1.5">
+            <Skeleton variant="text" width="90%" height={10} />
+            <Skeleton variant="text" width="60%" height={10} />
+          </div>
+          <div className="col-span-1 space-y-1.5">
+            <Skeleton variant="rect" width={64} height={22} className="rounded-md" />
+            <Skeleton variant="rect" width={58} height={16} className="rounded-md" />
+          </div>
+          <div className="col-span-1 flex justify-end gap-2">
+            <Skeleton variant="rect" width={96} height={28} className="rounded-lg" />
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {/* Cards — mobile */}
+    <div className="md:hidden space-y-3">
+      {Array.from({ length: 5 }).map((_, idx) => (
+        <div key={idx} className="border border-gray-100 rounded-xl p-3.5 bg-white">
+          <div className="flex items-start gap-3">
+            <Skeleton variant="rect" width={56} height={56} className="rounded-lg" />
+            <div className="flex-1 space-y-2">
+              <Skeleton variant="text" width="70%" height={12} />
+              <Skeleton variant="rect" width={80} height={16} className="rounded-full" />
+              <div className="flex gap-1.5">
+                <Skeleton variant="rect" width={62} height={18} className="rounded-md" />
+                <Skeleton variant="rect" width={56} height={18} className="rounded-md" />
+              </div>
             </div>
+          </div>
+          <div className="mt-3 space-y-2">
+            <Skeleton variant="text" width="90%" height={10} />
+            <Skeleton variant="text" width="65%" height={10} />
+          </div>
+          <div className="mt-3 pt-3 border-t border-gray-100 flex gap-2">
+            <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
+            <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
           </div>
         </div>
       ))}
@@ -118,32 +163,67 @@ Skeleton.Markets = ({ cards = 6 }) => (
 );
 
 /**
- * Skeleton for the Products listing page (product line cards).
- * Mirrors the layout of ProductLineCard so the grid does not jump on load.
+ * Skeleton for the Products listing page (product line table).
+ * Mirrors the layout of ProductLineTable so the page does not jump on load.
  */
-Skeleton.Products = ({ cards = 6 }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4" aria-busy="true">
-    {Array.from({ length: cards }).map((_, idx) => (
-      <div
-        key={idx}
-        className="bg-white rounded-2xl border border-gray-100 shadow-card overflow-hidden flex flex-col h-full"
-      >
-        <div className="aspect-[16/9] bg-gray-100 animate-pulse flex-shrink-0" />
-        <div className="flex-1 flex flex-col p-4">
-          <Skeleton variant="text" width="75%" height={14} />
-          <Skeleton variant="text" width="45%" height={14} className="mt-2" />
-          <div className="mt-3 space-y-2">
-            <Skeleton variant="text" width="100%" height={10} />
-            <Skeleton variant="text" width="88%" height={10} />
+Skeleton.Products = ({ rows = 8 }) => (
+  <div aria-busy="true">
+    {/* Table header — desktop */}
+    <div className="hidden md:block">
+      <div className="border-b border-gray-200 grid grid-cols-12 gap-3 pb-3">
+        <Skeleton variant="text" width={24} height={10} className="col-span-1" />
+        <Skeleton variant="text" width={110} height={10} className="col-span-3" />
+        <Skeleton variant="text" width={80} height={10} className="col-span-4" />
+        <Skeleton variant="text" width={60} height={10} className="col-span-2" />
+        <Skeleton variant="text" width={60} height={10} className="col-span-2" />
+      </div>
+      {Array.from({ length: rows }).map((_, idx) => (
+        <div
+          key={idx}
+          className="border-b border-gray-100 py-3 grid grid-cols-12 gap-3 items-center"
+        >
+          <Skeleton variant="text" width={20} height={10} className="col-span-1" />
+          <div className="col-span-3 flex items-center gap-3">
+            <Skeleton variant="rect" width={48} height={48} className="rounded-lg" />
+            <Skeleton variant="text" width="75%" height={12} />
           </div>
-          <div className="flex-1" />
-          <div className="mt-5 pt-3.5 border-t border-gray-100 flex items-center gap-2.5">
+          <div className="col-span-4 space-y-1.5">
+            <Skeleton variant="text" width="90%" height={10} />
+            <Skeleton variant="text" width="60%" height={10} />
+          </div>
+          <div className="col-span-2">
+            <Skeleton variant="rect" width={58} height={22} className="rounded-md" />
+          </div>
+          <div className="col-span-2 flex justify-end gap-2">
+            <Skeleton variant="rect" width={96} height={28} className="rounded-lg" />
+            <Skeleton variant="rect" width={84} height={28} className="rounded-lg" />
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {/* Cards — mobile */}
+    <div className="md:hidden space-y-3">
+      {Array.from({ length: 5 }).map((_, idx) => (
+        <div key={idx} className="border border-gray-100 rounded-xl p-3.5 bg-white">
+          <div className="flex items-start gap-3">
+            <Skeleton variant="rect" width={56} height={56} className="rounded-lg" />
+            <div className="flex-1 space-y-2">
+              <Skeleton variant="text" width="70%" height={12} />
+              <Skeleton variant="rect" width={58} height={20} className="rounded-md" />
+            </div>
+          </div>
+          <div className="mt-3 space-y-2">
+            <Skeleton variant="text" width="90%" height={10} />
+            <Skeleton variant="text" width="65%" height={10} />
+          </div>
+          <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
             <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
             <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
           </div>
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
   </div>
 );
 

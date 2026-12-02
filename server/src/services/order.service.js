@@ -8,7 +8,7 @@ import { productService } from './product.service.js';
 const ORDER_STATUSES = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
 export const orderService = {
-  async create(payload, currentUser) {
+  async create(payload) {
     const { items, userName, userEmail, userPhone, userAddress, note } = payload;
 
     if (!items || items.length === 0) {
@@ -40,7 +40,8 @@ export const orderService = {
     }
 
     const order = new Order({
-      userId: currentUser?._id?.toString() || 'guest',
+      // Trang khách hàng không có tài khoản nên đơn hàng không gắn user.
+      userId: 'guest',
       userName,
       userEmail,
       userPhone,
@@ -54,27 +55,6 @@ export const orderService = {
     await OrderDetail.insertMany(orderDetails);
 
     return order;
-  },
-
-  async listMine(userId) {
-    const orders = await Order.find({ userId: userId.toString() }).sort({ createdAt: -1 });
-    const ordersWithDetails = await Promise.all(
-      orders.map(async (order) => {
-        const details = await OrderDetail.find({ orderId: order._id });
-        return { ...order.toObject(), details };
-      })
-    );
-    return ordersWithDetails;
-  },
-
-  async getMineById(orderId, userId) {
-    const order = await Order.findById(orderId);
-    if (!order) throw AppError.notFound('Đơn hàng không tồn tại');
-    if (order.userId !== userId.toString()) {
-      throw AppError.forbidden('Bạn không có quyền xem đơn hàng này');
-    }
-    const details = await OrderDetail.find({ orderId: order._id });
-    return { ...order.toObject(), details };
   },
 
   async listAdmin({ status, search, sort, page = 1, limit = 20 } = {}) {

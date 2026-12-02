@@ -7,7 +7,7 @@ import publicApi from '../api/publicApi';
 import { getLocalizedField } from '../utils/i18nField';
 import { SUPPORTED_LOCALES } from '../i18n';
 import PageHero from '../components/PageHero';
-import MarketCard from '../components/MarketCard';
+import MarketTable from '../components/MarketTable';
 import MarketFilterTopBar from '../components/MarketFilterTopBar';
 import ActiveFilterChips from '../components/ActiveFilterChips';
 import EmptyState from '../components/EmptyState';
@@ -254,11 +254,7 @@ const Markets = () => {
                 ({filtered.length})
               </span>
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-              {visibleMarkets.map((m, index) => (
-                <MarketCard key={m._id} market={m} index={index} lang={lang} />
-              ))}
-            </div>
+            <MarketTable markets={visibleMarkets} lang={lang} />
             <LoadMore
               hasMore={hasMore}
               loading={false}

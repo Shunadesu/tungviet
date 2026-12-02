@@ -32,8 +32,7 @@
     "addedToWishlist": "Đã thêm vào yêu thích",
     "removedFromWishlist": "Đã xoá khỏi yêu thích",
     "addedToCompare": "Đã thêm vào so sánh",
-    "removedFromCompare": "Đã xoá khỏi so sánh",
-    "addedToQuoteBag": "Đã thêm sản phẩm vào yêu cầu báo giá"
+    "removedFromCompare": "Đã xoá khỏi so sánh"
   },
   "nav": {
     "home": "Trang chủ",
@@ -46,14 +45,9 @@
     "news": "Tin tức",
     "quote": "Yêu cầu báo giá",
     "wishlist": "Yêu thích",
-    "compare": "So sánh",
-    "account": "Tài khoản"
+    "compare": "So sánh"
   },
   "header": {
-    "login": "Đăng nhập",
-    "register": "Đăng ký",
-    "logout": "Đăng xuất",
-    "orders": "Yêu cầu báo giá",
     "openMenu": "Mở menu",
     "switchLanguage": "Chuyển ngôn ngữ"
   },
@@ -84,6 +78,37 @@
       "desc": "Tư vấn kỹ thuật miễn phí, phản hồi nhanh chóng."
     }
   },
+  "highlights": {
+    "title": "Tùng Việt trong số liệu",
+    "subtitle": "Năng lực sản xuất và kinh nghiệm thị trường tích lũy suốt nhiều năm qua.",
+    "items": {
+      "since": {
+        "value": "2011",
+        "label": "Thành lập",
+        "desc": "Hơn 15 năm kinh nghiệm trong ngành nhựa thông."
+      },
+      "capacity": {
+        "value": "25.000",
+        "label": "Tấn sản phẩm / năm",
+        "desc": "Năng lực sản xuất công nghiệp tại nhà máy."
+      },
+      "countries": {
+        "value": "+30",
+        "label": "Quốc gia xuất khẩu",
+        "desc": "Sản phẩm được xuất khẩu toàn cầu."
+      },
+      "rnd": {
+        "value": "R&D",
+        "label": "Nghiên cứu & Phát triển",
+        "desc": "Đổi mới công thức cho thành công của bạn."
+      },
+      "service": {
+        "value": "24/7",
+        "label": "Hỗ trợ khách hàng",
+        "desc": "Tư vấn kỹ thuật và giao hàng đúng hẹn."
+      }
+    }
+  },
   "stats": {
     "title": "Tùng Việt trong số liệu",
     "eyebrow": "Con số ấn tượng",
@@ -94,8 +119,11 @@
   },
   "testimonials": {
     "title": "Khách hàng nói gì về chúng tôi",
-    "subtitle": "Đánh giá từ các đối tác chiến lược trên toàn cầu",
-    "eyebrow": "Đánh giá"
+    "subtitle": "Xây dựng quan hệ hợp tác lâu dài dựa trên chất lượng, uy tín và sự tin cậy.",
+    "eyebrow": "Đối tác toàn cầu",
+    "carousel": "Danh sách đánh giá khách hàng",
+    "prev": "Đánh giá trước",
+    "next": "Đánh giá tiếp theo"
   },
   "marketsGrid": {
     "title": "Thị trường ứng dụng",
@@ -136,28 +164,6 @@
     "readMore": "Đọc tiếp",
     "minutes": "phút",
     "empty": "Chưa có bài viết"
-  },
-  "ctaStrip": {
-    "eyebrow": "Liên hệ ngay",
-    "title": "Sẵn sàng nâng cấp nguồn cung ứng?",
-    "subtitle": "Để lại thông tin, đội ngũ tư vấn kỹ thuật sẽ liên hệ trong 24 giờ làm việc.",
-    "bullets": {
-      "quality": "Chất lượng đạt chuẩn ISO 9001 & REACH",
-      "consult": "Tư vấn kỹ thuật miễn phí bởi chuyên gia",
-      "fast": "Phản hồi trong 24 giờ, giao hàng toàn quốc"
-    },
-    "form": {
-      "name": "Họ và tên",
-      "namePh": "Nguyễn Văn A",
-      "phone": "Số điện thoại",
-      "message": "Lời nhắn",
-      "messagePh": "Cho chúng tôi biết nhu cầu của bạn...",
-      "privacy": "Chúng tôi cam kết bảo mật thông tin của bạn.",
-      "submit": "Yêu cầu báo giá",
-      "sending": "Đang gửi...",
-      "success": "Yêu cầu đã được gửi. Chúng tôi sẽ liên hệ sớm!",
-      "error": "Vui lòng điền họ tên và số điện thoại."
-    }
   },
   "home": {
     "featuredProducts": "Sản phẩm nổi bật",
@@ -262,6 +268,13 @@
     "specifications": "Thông số kỹ thuật",
     "noAttributes": "Chưa có thông số kỹ thuật",
     "productCode": "Mã sản phẩm",
+    "productName": "Tên sản phẩm",
+    "table": {
+      "productLine": "Dòng sản phẩm",
+      "skuCount": "Số SKU",
+      "skuCountOf": "{{matched}} / {{total}} SKU"
+    },
+    "featuredFlag": "Nổi bật",
     "price": "Giá",
     "priceVisible": "Hiển thị giá",
     "webStatus": {
@@ -278,92 +291,53 @@
     "downloadTds": "Tải TDS",
     "contactUs": "Liên hệ tư vấn",
     "requestQuote": "Yêu cầu báo giá",
-    "addedToQuote": "Đã thêm vào yêu cầu",
     "notFound": "Không tìm thấy sản phẩm"
   },
   "quote": {
     "title": "Yêu cầu báo giá",
     "subtitle": "Gửi thông tin để nhận báo giá chi tiết từ đội ngũ tư vấn",
-    "bag": "Danh sách sản phẩm",
-    "bagEmpty": "Chưa chọn sản phẩm nào",
-    "bagEmptyHint": "Hãy thêm sản phẩm vào danh sách để yêu cầu báo giá",
+    "formTitle": "Thông tin yêu cầu báo giá",
+    "formSubtitle": "Chúng tôi sẽ phản hồi lại qua email trong thời gian sớm nhất",
     "browseProducts": "Xem sản phẩm",
-    "remove": "Bỏ",
-    "clear": "Xóa tất cả",
-    "info": "Thông tin liên hệ",
     "fullName": "Họ tên",
+    "fullNamePlaceholder": "Nhập họ tên",
     "email": "Email",
     "phone": "Số điện thoại",
     "company": "Công ty",
     "companyPlaceholder": "Tên công ty (không bắt buộc)",
-    "message": "Nội dung yêu cầu",
-    "messagePlaceholder": "Mô tả nhu cầu, số lượng dự kiến, ứng dụng...",
-    "preferredContact": "Cách liên hệ",
-    "preferredEmail": "Qua email",
-    "preferredPhone": "Qua điện thoại",
+    "productInfo": "Sản phẩm cần được báo giá",
+    "productInfoPlaceholder": "Tên sản phẩm, mã SKU, điểm làm mềm hoặc yêu cầu cụ thể của bạn...",
+    "productInfoRequired": "Vui lòng nhập sản phẩm cần được báo giá",
+    "notes": "Ghi chú thêm",
+    "notesPlaceholder": "Số lượng dự kiến, ứng dụng, thị trường, thời giao hàng...",
+    "emailChannelNote": "Yêu cầu báo giá của bạn sẽ được gửi tới đội ngũ tư vấn và phản hồi qua email.",
     "submit": "Gửi yêu cầu",
     "submitting": "Đang gửi...",
     "success": "Yêu cầu đã được gửi tới đội ngũ!",
-    "successDetail": "Chúng tôi sẽ xem xét và phản hồi lại cho bạn qua {{channel}} trong thời gian sớm nhất.",
+    "successDetail": "Chúng tôi sẽ xem xét và phản hồi lại cho bạn qua email trong thời gian sớm nhất.",
     "sendAnother": "Gửi yêu cầu khác",
-    "sendViaEmail": "Mở ứng dụng email",
-    "itemsCount": "{{n}} sản phẩm",
-    "stepContact": "Liên hệ",
-    "stepContactSub": "Thông tin của bạn",
-    "stepReview": "Sản phẩm",
-    "stepReviewSub": "Xem lại sản phẩm đã chọn",
-    "stepConfirm": "Xác nhận",
-    "stepConfirmSub": "Kiểm tra và gửi"
+    "sendViaEmail": "Mở ứng dụng email"
   },
-  "auth": {
-    "loginTitle": "Đăng nhập",
-    "loginWelcome": "Chào mừng bạn quay trở lại",
-    "registerTitle": "Đăng ký",
-    "registerSubtitle": "Tạo tài khoản để quản lý yêu cầu báo giá",
-    "switchToLogin": "Đăng nhập",
-    "switchToRegister": "Đăng ký",
-    "close": "Đóng",
-    "drawerSubtitle": "Đăng nhập để theo dõi yêu cầu báo giá của bạn",
-    "email": "Email",
-    "password": "Mật khẩu",
-    "confirmPassword": "Xác nhận mật khẩu",
+  "tds": {
+    "title": "Tải tài liệu TDS",
+    "subtitle": "Vui lòng để lại thông tin liên hệ để chúng tôi gửi tài liệu và hỗ trợ bạn.",
     "name": "Họ tên",
-    "login": "Đăng nhập",
-    "loggingIn": "Đang đăng nhập...",
-    "register": "Đăng ký",
-    "registering": "Đang đăng ký...",
-    "noAccount": "Chưa có tài khoản?",
-    "hasAccount": "Đã có tài khoản?",
-    "backToHome": "← Quay về trang chủ",
-    "passwordMismatch": "Mật khẩu xác nhận không khớp",
-    "passwordTooShort": "Mật khẩu phải có ít nhất 6 ký tự",
-    "loginFailed": "Đăng nhập thất bại",
-    "registerFailed": "Đăng ký thất bại",
-    "passwordPlaceholder": "••••••••",
     "namePlaceholder": "Nguyễn Văn A",
-    "confirmPasswordPlaceholder": "Nhập lại mật khẩu",
-    "passwordHint": "Ít nhất 6 ký tự",
-    "fullNamePlaceholder": "Nhập họ tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
     "phonePlaceholder": "0123 456 789",
     "company": "Tên công ty",
     "companyPlaceholder": "Tên công ty (không bắt buộc)",
-    "phone": "Số điện thoại",
-    "phoneInvalid": "Số điện thoại không hợp lệ"
-  },
-  "history": {
-    "title": "Yêu cầu báo giá của tôi",
-    "count": "{{n}} yêu cầu",
-    "empty": "Chưa có yêu cầu báo giá",
-    "emptyHint": "Gửi yêu cầu đầu tiên của bạn",
-    "createQuote": "Tạo yêu cầu báo giá",
-    "loginRequired": "Vui lòng đăng nhập để xem yêu cầu báo giá",
-    "comingSoon": "Lịch sử yêu cầu sẽ hiển thị khi hệ thống backend sẵn sàng",
-    "status": {
-      "Pending": "Chờ xử lý",
-      "Processing": "Đang xử lý",
-      "Shipped": "Đang giao",
-      "Delivered": "Hoàn thành",
-      "Cancelled": "Đã hủy"
+    "submit": "Tải tài liệu",
+    "downloading": "Đang tải...",
+    "close": "Đóng",
+    "note": "Thông tin của bạn chỉ được dùng để gửi tài liệu và liên hệ tư vấn.",
+    "success": "Đã ghi nhận lượt tải. Tài liệu đang mở ở tab mới.",
+    "errors": {
+      "name": "Vui lòng nhập họ tên",
+      "email": "Vui lòng nhập email hợp lệ",
+      "phone": "Vui lòng nhập số điện thoại hợp lệ",
+      "failed": "Không thể tải tài liệu, vui lòng thử lại."
     }
   },
   "seo": {
@@ -388,6 +362,9 @@
       "title3": "Giao hàng toàn quốc",
       "desc3": "Vận chuyển nhanh, đóng gói theo tiêu chuẩn công nghiệp"
     }
+  },
+  "solutionBanner": {
+    "alt": "Giải pháp nhựa thông cho nhà sản xuất thông minh — Công nghệ nhựa thông và nhựa thông epoxy chất lượng cao cho ngành sản xuất, xây dựng và bao bì"
   },
   "siteConfig": {
     "defaultAbout": "Chuyên cung cấp nhựa thông, rosin và nguyên liệu công nghiệp phục vụ xây dựng, đường bộ, bao bì và nhiều ngành công nghiệp khác."
@@ -441,6 +418,8 @@
     },
     "table": {
       "index": "STT",
+      "market": "Thị trường",
+      "industry": "Ngành hàng",
       "technology": "Công nghệ",
       "application": "Ứng dụng",
       "description": "Mô tả",
@@ -588,6 +567,20 @@
   "quoteSection": {
     "title": "Nhận báo giá",
     "subtitle": "Liên hệ với chúng tôi để nhận báo giá chi tiết và tư vấn phù hợp nhất cho nhu cầu của bạn",
+    "features": {
+      "quality": {
+        "title": "Chất lượng chuẩn",
+        "desc": "Sản phẩm đạt chuẩn ISO 9001 và REACH"
+      },
+      "consult": {
+        "title": "Tư vấn kỹ thuật",
+        "desc": "Đội ngũ chuyên gia hỗ trợ miễn phí"
+      },
+      "fast": {
+        "title": "Phản hồi nhanh",
+        "desc": "Phản hồi trong 24 giờ, giao hàng toàn quốc"
+      }
+    },
     "form": {
       "name": "Họ và tên",
       "namePlaceholder": "Nhập họ và tên của bạn",
@@ -600,6 +593,7 @@
       "market": "Địa điểm / Thị trường",
       "marketPlaceholder": "Chọn địa điểm",
       "submit": "Gửi yêu cầu",
+      "submitAgain": "Gửi yêu cầu khác",
       "sending": "Đang gửi..."
     },
     "success": "Cảm ơn bạn! Yêu cầu đã được gửi tới đội ngũ.",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import publicApi from '../api/publicApi';
 import SectionHeader from './SectionHeader';
+import useHomeSection from '../hooks/useHomeSection';
 
 const containerVariants = {
   hidden: {},
@@ -33,30 +34,55 @@ const LogoItem = ({ item }) => (
 );
 
 const PartnersSection = () => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const isEN = i18n.language === 'en';
+  const section = useHomeSection('partners');
   const [partners, setPartners] = useState([]);
   const [customers, setCustomers] = useState([]);
 
   useEffect(() => {
-    publicApi.getPartners('partner')
-      .then((res) => setPartners(res.data?.data || []))
-      .catch(() => {});
-    publicApi.getPartners('customer')
-      .then((res) => setCustomers(res.data?.data || []))
-      .catch(() => {});
-  }, []);
+    if (!section.enabled) return undefined;
 
+    let cancelled = false;
+    Promise.allSettled([
+      publicApi.getPartners('partner'),
+      publicApi.getPartners('customer'),
+    ]).then(([partnerRes, customerRes]) => {
+      if (cancelled) return;
+      if (partnerRes.status === 'fulfilled') {
+        setPartners(partnerRes.value?.data?.data || []);
+      }
+      if (customerRes.status === 'fulfilled') {
+        setCustomers(customerRes.value?.data?.data || []);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [section.enabled]);
+
+  if (!section.enabled) return null;
   if (partners.length === 0 && customers.length === 0) return null;
+
+  // `limit` do Admin khai báo ở cấu hình section (0 = không giới hạn).
+  const limit = section.limit > 0 ? section.limit : null;
+  const shownPartners = limit ? partners.slice(0, limit) : partners;
+  const shownCustomers = limit ? customers.slice(0, limit) : customers;
+
+  const partnersTitle = section.title || (isEN ? 'Our Partners' : 'Đối tác');
+  const partnersSubtitle = section.subtitle || '';
+  const customersTitle = isEN ? 'Our Customers' : 'Khách hàng';
 
   return (
     <section className="bg-white py-16">
       <div className="max-w-6xl mx-auto px-4">
-        {partners.length > 0 && (
+        {shownPartners.length > 0 && (
           <div className="mb-12">
             <SectionHeader
               eyebrow={isEN ? 'Collaboration' : 'Hợp tác'}
-              title={isEN ? 'Our Partners' : 'Đối tác'}
+              title={partnersTitle}
+              subtitle={partnersSubtitle || undefined}
               align="center"
               className="mb-8"
             />
@@ -67,18 +93,18 @@ const PartnersSection = () => {
               whileInView="show"
               viewport={{ once: true, margin: '-60px' }}
             >
-              {partners.map((item) => (
+              {shownPartners.map((item) => (
                 <LogoItem key={item._id} item={item} />
               ))}
             </motion.div>
           </div>
         )}
 
-        {customers.length > 0 && (
+        {shownCustomers.length > 0 && (
           <div>
             <SectionHeader
               eyebrow={isEN ? 'Trusted by' : 'Khách hàng'}
-              title={isEN ? 'Our Customers' : 'Khách hàng'}
+              title={customersTitle}
               align="center"
               className="mb-8"
             />
@@ -89,7 +115,7 @@ const PartnersSection = () => {
               whileInView="show"
               viewport={{ once: true, margin: '-60px' }}
             >
-              {customers.map((item) => (
+              {shownCustomers.map((item) => (
                 <LogoItem key={item._id} item={item} />
               ))}
             </motion.div>

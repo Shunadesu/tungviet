@@ -105,9 +105,9 @@ Admin chạy tại: http://localhost:3001
 
 ## Tài khoản Demo
 
-| Vai trò | Email         | Mật khẩu |
-| ------- | ------------- | -------- |
-| Admin   | admin@zuna.vn | admin123 |
+| Vai trò            | Email         | Mật khẩu |
+| ------------------ | ------------- | -------- |
+| Quản trị viên      | admin@zuna.vn | admin123 |
 
 ## Tính năng
 
@@ -118,8 +118,12 @@ Admin chạy tại: http://localhost:3001
 - Chi tiết sản phẩm
 - Giỏ hàng
 - Thanh toán
-- Lịch sử đơn hàng
-- Đăng nhập / Đăng ký
+- Yêu cầu báo giá (không cần đăng nhập)
+- Danh sách yêu thích (lưu trong trình duyệt)
+- Tải file TDS (khách điền thông tin liên hệ trước khi tải)
+
+> Trang khách hàng **không có** chức năng đăng nhập / đăng ký.
+> Mọi API trang khách đều công khai.
 
 ### Admin Dashboard
 
@@ -128,6 +132,10 @@ Admin chạy tại: http://localhost:3001
 - Quản lý danh mục (CRUD)
 - Quản lý đơn hàng
 - Cập nhật trạng thái đơn hàng
+- Quản lý lượt tải TDS (kèm thông tin liên hệ của khách)
+
+> Trang quản trị yêu cầu đăng nhập bằng tài khoản nội bộ
+> (quản trị viên hoặc biên tập viên).
 
 ## API Endpoints
 
@@ -137,17 +145,22 @@ Admin chạy tại: http://localhost:3001
 - `GET /api/public/products/:id` - Chi tiết sản phẩm
 - `GET /api/public/categories` - Danh sách danh mục
 
-### Client Routes (Cần auth)
+### Client Routes (Công khai, không cần đăng nhập)
 
 - `POST /api/client/orders` - Tạo đơn hàng
-- `GET /api/client/orders` - Danh sách đơn hàng của tôi
+- `POST /api/client/tds-downloads` - Ghi nhận lượt tải TDS (kèm thông tin liên hệ)
 
-### Admin Routes (Cần auth admin)
+### Admin Routes (Cần đăng nhập nội bộ)
 
 - `GET/POST /api/admin/products` - CRUD sản phẩm
 - `GET/POST /api/admin/categories` - CRUD danh mục
 - `GET /api/admin/orders` - Danh sách đơn hàng
 - `PUT /api/admin/orders/:id/status` - Cập nhật trạng thái
+- `GET /api/admin/tds-downloads` - Danh sách lượt tải TDS
+
+### Auth Routes
+
+- `POST /api/auth/login` - Đăng nhập trang quản trị
 
 ## Công nghệ sử dụng
 

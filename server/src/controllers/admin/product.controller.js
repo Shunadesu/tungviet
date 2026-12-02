@@ -4,11 +4,13 @@ import { uploadSinglePDF } from '../../middlewares/upload.js';
 
 export const getAllProducts = async (req, res, next) => {
   try {
-    const { search, status, webStatus, industries, productLine, page, limit } = req.query;
+    const { search, status, webStatus, featured, industries, productLine, page, limit } =
+      req.query;
     const { items, pagination } = await productService.listAdmin({
       search,
       status,
       webStatus,
+      featured,
       industries,
       productLine,
       page,
@@ -96,6 +98,42 @@ export const batchDeleteProducts = async (req, res, next) => {
     }
     const result = await productService.batchDelete(ids);
     return apiResponse.ok(res, result, `Đã xóa ${result.deletedCount} sản phẩm`);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Cập nhật hàng loạt cờ hiển thị của sản phẩm (nổi bật / thứ tự).
+ *
+ * Body: { ids: string[], patch?: { isFeatured?, displayOrder?, moveToTop? } }
+ * Hoặc dạng phẳng: { ids, isFeatured?, displayOrder?, moveToTop? }
+ */
+export const bulkUpdateProducts = async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const { ids } = body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return apiResponse.badRequest(res, 'Danh sách id không hợp lệ');
+    }
+
+    // Hỗ trợ cả dạng lồng `{ patch: {...} }` lẫn dạng phẳng.
+    const src =
+      body.patch && typeof body.patch === 'object' ? body.patch : body;
+
+    const patch = {};
+    if (src.isFeatured !== undefined) patch.isFeatured = src.isFeatured === true;
+    if (src.displayOrder !== undefined) {
+      patch.displayOrder = Number(src.displayOrder) || 0;
+    }
+    if (src.moveToTop !== undefined) patch.moveToTop = src.moveToTop === true;
+
+    const result = await productService.bulkUpdate(ids, patch);
+    return apiResponse.ok(
+      res,
+      result,
+      `Đã cập nhật ${result.modifiedCount} sản phẩm`
+    );
   } catch (err) {
     next(err);
   }

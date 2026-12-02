@@ -18,6 +18,7 @@
  * @param {(id) => Promise} api.remove
  * @param {(ids) => Promise} api.removeMany (optional)
  * @param {(order) => Promise} api.reorder (optional)
+ * @param {(ids, patch) => Promise} api.bulkUpdate (optional)
  */
 export const createEntitySlice = (entityName, api) => (set, get) => ({
   items: new Map(),
@@ -150,11 +151,18 @@ export const createEntitySlice = (entityName, api) => (set, get) => ({
     }
   },
 
-  /** Force refetch all items (bust cache) */
+  /**
+   * Force refetch all items (bust cache).
+   *
+   * Xóa cả `items` lẫn `list`: nếu chỉ xóa `list`, `fetchAll` sẽ lọc bỏ các id
+   * đã có trong `items` (xem logic merge ở trên) và bảng sẽ hiển thị rỗng sau
+   * khi refetch với bộ lọc mới.
+   */
   invalidateList: () => {
     set((s) => ({
       [entityName]: {
         ...s[entityName],
+        items: new Map(),
         list: [],
         loading: false,
         error: null,
@@ -233,6 +241,48 @@ export const createEntitySlice = (entityName, api) => (set, get) => ({
     }
     await api.removeMany(ids);
     ids.forEach((id) => get()[entityName].removeItem(id));
+  },
+
+  /**
+   * Bulk update fields chung của nhiều item (ví dụ bật/tắt cờ nổi bật).
+   *
+   * @param {string[]} ids - danh sách id cần cập nhật
+   * @param {object} patch - các field muốn đổi, ví dụ { isFeatured: true }
+   *
+   * Nếu API không hỗ trợ bulk (thiếu `api.bulkUpdate`) thì fallback
+   * gọi `api.update` tuần tự cho từng id.
+   */
+  bulkUpdate: async (ids, patch) => {
+    const list = Array.isArray(ids) ? ids.filter(Boolean) : [];
+    if (list.length === 0) return null;
+
+    let items = null;
+
+    if (api.bulkUpdate) {
+      const res = await api.bulkUpdate(list, patch);
+      items = res?.data?.data?.items || null;
+    } else {
+      const updated = await Promise.all(
+        list.map((id) => api.update(id, patch))
+      );
+      items = updated.map((r) => r?.data?.data ?? r?.data).filter(Boolean);
+    }
+
+    // Đồng bộ cache cục bộ với kết quả server trả về.
+    const slice = get()[entityName];
+    const nextItems = new Map(slice.items);
+    items?.forEach((item) => {
+      if (item?._id) nextItems.set(item._id, { ...nextItems.get(item._id), ...item });
+    });
+    set(
+      (s) => ({
+        [entityName]: { ...s[entityName], items: nextItems },
+      }),
+      false,
+      `${entityName}/bulkUpdate`
+    );
+
+    return items;
   },
 
   /**

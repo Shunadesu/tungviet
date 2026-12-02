@@ -8,7 +8,7 @@ import { htmlToExcerpt } from '../utils/html';
 /**
  * Card cho 1 thị trường ứng dụng.
  *
- * Bố cục dọc (giống ProductLineCard):
+ * Bố cục dọc:
  *   - Ảnh rộng 16/9 ở trên, badge "Nổi bật" + badge số SP / số ứng dụng
  *   - Tên + mô tả ngắn + ngành hàng liên kết
  *   - Footer 2 nút: "Yêu cầu báo giá" (điều hướng tới form báo giá với
@@ -144,7 +144,7 @@ const MarketCard = ({ market, index = 0, lang = 'vi' }) => {
               e.stopPropagation();
               navigate(quoteUrl);
             }}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium py-2.5 rounded-lg bg-slate-900 text-white hover:bg-primary active:scale-[0.98] transition-all duration-200"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium py-2.5 rounded-lg bg-slate-900 text-white hover:bg-primary active:scale-[0.98] transition-all duration-200 whitespace-nowrap"
             title={t('market.requestQuote')}
           >
             <FiSend size={12} />

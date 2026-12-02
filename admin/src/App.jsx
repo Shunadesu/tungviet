@@ -30,8 +30,9 @@ import LeadershipList from './pages/leadership/LeadershipList';
 import LeadershipForm from './pages/leadership/LeadershipForm';
 import QuoteSectionForm from './pages/quoteSection/QuoteSectionForm';
 import QuoteSubmissionList from './pages/quoteSection/QuoteSubmissionList';
-import UserList from './pages/users/UserList';
+import TdsDownloadList from './pages/tdsDownloads/TdsDownloadList';
 import PartnerList from './pages/partners/PartnerList';
+import GlobalPartnerList from './pages/globalPartners/GlobalPartnerList';
 import PostList from './pages/posts/PostList';
 import PostForm from './pages/posts/PostForm';
 import PostCategoryList from './pages/postCategories/PostCategoryList';
@@ -231,14 +232,19 @@ function App() {
                   <QuoteSubmissionList />
                 </ProtectedRoute>
               } />
-              <Route path="/users" element={
+              <Route path="/tds-downloads" element={
                 <ProtectedRoute>
-                  <UserList />
+                  <TdsDownloadList />
                 </ProtectedRoute>
               } />
               <Route path="/partners" element={
                 <ProtectedRoute>
                   <PartnerList />
+                </ProtectedRoute>
+              } />
+              <Route path="/global-partners" element={
+                <ProtectedRoute>
+                  <GlobalPartnerList />
                 </ProtectedRoute>
               } />
               <Route path="/posts" element={

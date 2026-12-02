@@ -53,8 +53,20 @@ const MarketShowcaseSection = () => {
   if (!section.enabled) return null;
   if (!loading && items.length === 0) return null;
 
+  // Số cột: 2 thị trường -> 2 cột, 3 thị trường -> 3 cột, nhiều hơn -> grid co giãn.
+  const gridCols =
+    items.length <= 2
+      ? 'grid-cols-2'
+      : items.length === 3
+      ? 'grid-cols-3'
+      : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6';
+
+  // Ít cột -> vòng tròn lớn hơn để cân với bề rộng layout.
+  const circleSize =
+    items.length <= 3 ? 'w-32 h-32 md:w-36 md:h-36' : 'w-24 h-24 md:w-28 md:h-28';
+
   return (
-    <section className="bg-white py-10 md:py-12 lg:py-14">
+    <section className="bg-white py-14 md:py-16 lg:py-20">
       <div className="container-page">
         <SectionHeader
           eyebrow={isEN ? 'Markets' : 'Thị trường'}
@@ -66,28 +78,24 @@ const MarketShowcaseSection = () => {
               : 'Tìm hiểu các thị trường đa dạng mà chúng tôi phục vụ cùng những giải pháp phù hợp cho từng lĩnh vực.')
           }
           align="center"
-          className="mb-8"
+          className="mb-10 md:mb-12"
         />
 
         {loading ? (
           <div className="flex justify-center">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-10">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex flex-col items-center gap-2">
-                  <div className="w-16 h-16 rounded-full skeleton" />
-                  <div className="h-3 w-20 skeleton rounded" />
-                  <div className="h-2.5 w-14 skeleton rounded" />
+                <div key={i} className="flex flex-col items-center gap-3">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-full skeleton" />
+                  <div className="h-4 w-24 skeleton rounded" />
+                  <div className="h-3 w-16 skeleton rounded" />
                 </div>
               ))}
             </div>
           </div>
         ) : (
           <motion.div
-            className={`grid gap-4 ${
-              items.length <= 2
-                ? 'grid-cols-2 max-w-xs mx-auto'
-                : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6'
-            }`}
+            className={`grid gap-2 ${gridCols}`}
             variants={containerVariants}
             initial="hidden"
             whileInView="show"
@@ -99,15 +107,15 @@ const MarketShowcaseSection = () => {
                 <motion.div
                   key={m._id}
                   variants={cardVariants}
-                  className="flex flex-col items-center gap-2 group"
+                  className="flex flex-col items-center gap-3 group"
                 >
                   <Link
                     to={`/${lang}/markets/${m._id}`}
-                    className="flex flex-col items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+                    className="flex flex-col items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
                   >
                     {/* Circle image */}
                     <div className="relative">
-                      <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-gray-100 group-hover:ring-primary/30 transition-all duration-300 group-hover:scale-105 shadow-sm group-hover:shadow-md">
+                      <div className={`${circleSize} rounded-full overflow-hidden ring-4 ring-gray-100 group-hover:ring-primary/30 transition-all duration-300 group-hover:scale-105 shadow-md group-hover:shadow-lg`}>
                         {m.imageUrl ? (
                           <img
                             src={m.imageUrl}
@@ -124,28 +132,28 @@ const MarketShowcaseSection = () => {
                         <div
                           className={`fallback-icon absolute inset-0 flex items-center justify-center bg-primary-50 text-primary rounded-full${m.imageUrl ? ' hidden' : ''}`}
                         >
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                             <polyline points="9 22 9 12 15 12 15 22" />
                           </svg>
                         </div>
                       </div>
                       {/* Hover arrow indicator */}
-                      <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 shadow-sm">
-                        <FiArrowRight size={11} />
+                      <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 shadow-md">
+                        <FiArrowRight size={13} />
                       </span>
                     </div>
 
                     {/* Market name */}
-                    <span className="text-xs font-semibold text-slate-800 group-hover:text-primary transition-colors leading-snug line-clamp-2 max-w-full px-1">
+                    <span className="text-sm md:text-base font-bold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2 max-w-full px-1 text-center">
                       {name}
                     </span>
 
                     {/* Explore label */}
-                    <span className="text-[11px] text-slate-400 group-hover:text-primary transition-colors flex items-center gap-0.5">
+                    <span className="text-xs font-medium text-slate-500 group-hover:text-primary transition-colors flex items-center gap-1">
                       {isEN ? 'Explore' : 'Khám phá'}
                       <FiArrowRight
-                        size={10}
+                        size={12}
                         className="transition-transform group-hover:translate-x-0.5"
                       />
                     </span>
@@ -163,7 +171,7 @@ const MarketShowcaseSection = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="mt-8 text-center"
+            className="mt-10 md:mt-12 text-center"
           >
             <Link
               to={`/${lang}/markets`}

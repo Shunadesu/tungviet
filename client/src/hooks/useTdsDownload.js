@@ -1,40 +1,23 @@
-import { useCallback, useState } from 'react';
-import clientApi from '../api/clientApi';import { useAuth } from '../context/AuthContext';
-import { useAuthDrawer } from '../context/AuthDrawerContext';
+import { useCallback } from 'react';
+import { useTdsDownloadContext } from '../context/TdsDownloadContext';
 
-// Mở file TDS: chưa đăng nhập thì mở drawer đăng nhập; đã đăng nhập thì ghi nhận lượt tải rồi mở file.
+/**
+ * Mở file TDS: khách nhập thông tin liên hệ trong modal trước, sau đó file
+ * được tải và lượt tải được ghi nhận kèm thông tin liên hệ.
+ */
 export const useTdsDownload = () => {
-  const { user } = useAuth();
-  const { openAuthDrawer } = useAuthDrawer();
-  const [pending, setPending] = useState(false);
+  const { requestDownload } = useTdsDownloadContext();
 
   const download = useCallback(
-    async (e, { productId, tdsUrl }) => {
+    (e, { productId, tdsUrl }) => {
       e?.preventDefault?.();
-      if (!user) {
-        openAuthDrawer('login');
-        return;
-      }
-      if (!productId || !tdsUrl || pending) return;
-      setPending(true);
-      try {
-        const res = await clientApi.recordTdsDownload(productId);
-        const url = res.data?.data?.tdsUrl || tdsUrl;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } catch (err) {
-        if (err.response?.status === 401) {
-          openAuthDrawer('login');
-        } else {
-          window.alert(err.response?.data?.message || 'Không thể tải TDS, vui lòng thử lại.');
-        }
-      } finally {
-        setPending(false);
-      }
+      if (!productId || !tdsUrl) return;
+      requestDownload({ productId, tdsUrl });
     },
-    [user, openAuthDrawer, pending]
+    [requestDownload]
   );
 
-  return { download, pending };
+  return { download };
 };
 
 export default useTdsDownload;

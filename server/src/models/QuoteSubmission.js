@@ -17,6 +17,7 @@ const quoteSubmissionSchema = new mongoose.Schema(
     email: { type: String, required: true, trim: true, lowercase: true },
     phone: { type: String, required: true, trim: true },
     company: { type: String, default: '', trim: true },
+    productInfo: { type: String, default: '', trim: true, maxlength: 2000 },
     message: { type: String, default: '', trim: true, maxlength: 2000 },
     preferredContact: { type: String, enum: ['email', 'phone'], default: 'email' },
     items: { type: [quoteItemSchema], default: [] },

@@ -9,6 +9,7 @@ import {
   uploadTDS,
   listProductsForSelect,
   batchDeleteProducts,
+  bulkUpdateProducts,
 } from '../../controllers/admin/product.controller.js';
 import { adminAuth } from '../../middlewares/auth.js';
 import { uploadSinglePDF } from '../../middlewares/upload.js';
@@ -100,6 +101,32 @@ router.get('/select', adminAuth, listProductsForSelect);
  *       200: { description: OK }
  */
 router.post('/batch-delete', adminAuth, batchDeleteProducts);
+
+/**
+ * @openapi
+ * /api/admin/products/bulk-update:
+ *   post:
+ *     tags: [Admin - Products]
+ *     summary: Cập nhật hàng loạt cờ nổi bật / thứ tự hiển thị của sản phẩm
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [ids]
+ *             properties:
+ *               ids:
+ *                 type: array
+ *                 items: { type: string }
+ *               isFeatured: { type: boolean }
+ *               displayOrder: { type: number }
+ *               moveToTop: { type: boolean }
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/bulk-update', adminAuth, bulkUpdateProducts);
 
 /**
  * @openapi

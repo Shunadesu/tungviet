@@ -13,11 +13,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import SEO from '../components/SEO';
 import ProductGallery from '../components/ProductGallery';
+import SkuTable from '../components/SkuTable';
 import RelatedProducts from '../components/RelatedProducts';
 import PageHero from '../components/PageHero';
 import Skeleton from '../components/Skeleton';
 import ErrorState from '../components/ErrorState';
-import { useQuoteBag } from '../context/QuoteBagContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
@@ -35,6 +35,9 @@ const LEGACY_COLUMNS = [
   { key: 'color', name: 'Màu sắc', nameEn: 'Color', order: 3 },
 ];
 
+/** Số SKU tối đa tải về cho bảng "SKU khác trong dòng sản phẩm". */
+const LINE_SKU_FETCH_LIMIT = 50;
+
 const ProductDetail = () => {
   const { t, i18n } = useTranslation();
   const { download: downloadTds } = useTdsDownload();
@@ -44,11 +47,10 @@ const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [columns, setColumns] = useState([]);
   const [lineSkus, setLineSkus] = useState([]);
+  const [totalLineSkus, setTotalLineSkus] = useState(0);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [added, setAdded] = useState(false);
 
-  const { addToQuoteBag } = useQuoteBag();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const toast = useToast();
   const { footer } = useSiteConfig();
@@ -109,23 +111,27 @@ const ProductDetail = () => {
     const lineId = line?._id;
     if (!lineId) {
       setLineSkus([]);
+      setTotalLineSkus(0);
       return;
     }
     try {
-      const res = await publicApi.getProducts({ lang, productLine: lineId, limit: 50 });
+      const res = await publicApi.getProducts({
+        lang,
+        productLine: lineId,
+        page: 1,
+        limit: LINE_SKU_FETCH_LIMIT,
+      });
       const raw = res?.data?.data;
       const items = Array.isArray(raw) ? raw : raw?.items || [];
-      setLineSkus(items.filter((p) => String(p._id) !== String(data._id)));
+      const pg = res?.data?.pagination || res?.data?.data?.pagination;
+      const others = items.filter((p) => String(p._id) !== String(data._id));
+      setLineSkus(others);
+      // `total` của API tính cả sản phẩm đang xem → trừ 1 cho khớp số dòng hiển thị.
+      setTotalLineSkus(pg?.total ? Math.max(others.length, pg.total - 1) : others.length);
     } catch {
       setLineSkus([]);
+      setTotalLineSkus(0);
     }
-  };
-
-  const handleAddToQuote = () => {
-    if (!product) return;
-    addToQuoteBag(product);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2200);
   };
 
   const handleToggleWishlist = () => {
@@ -370,28 +376,14 @@ const ProductDetail = () => {
                 >
                   <FiHeart size={18} className={wished ? 'fill-current' : ''} />
                 </button>
-                <button
-                  type="button"
-                  onClick={handleAddToQuote}
-                  className={`flex-1 inline-flex items-center justify-center gap-2 font-medium py-3 rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                    added
-                      ? 'bg-primary text-white'
-                      : 'bg-slate-900 text-white hover:bg-primary'
-                  }`}
+                <Link
+                  to={`/${lang}/quote?product=${product._id}`}
+                  className="flex-1 inline-flex items-center justify-center gap-2 font-medium py-3 rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 bg-slate-900 text-white hover:bg-primary whitespace-nowrap"
                 >
-                  {added ? (
-                    <>
-                      <FiCheck size={16} />
-                      {t('product.addedToQuote')}
-                    </>
-                  ) : (
-                    <>
-                      <FiFileText size={16} />
-                      {t('product.requestQuote')}
-                      <FiArrowRight size={14} />
-                    </>
-                  )}
-                </button>
+                  <FiFileText size={16} />
+                  {t('product.requestQuote')}
+                  <FiArrowRight size={14} />
+                </Link>
               </div>
               {product.tdsUrl && (
                 <a
@@ -438,22 +430,14 @@ const ProductDetail = () => {
               <FiArrowRight size={12} />
             </Link>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {lineSkus.map((sku) => (
-              <Link
-                key={sku._id}
-                to={`/${lang}/products/${sku._id}`}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:border-primary hover:bg-primary-50 transition-colors"
-              >
-                <span className="font-mono text-[11px] font-semibold text-slate-900">
-                  {sku.productCode || '—'}
-                </span>
-                <span className="text-xs text-slate-500 truncate max-w-[16rem]">
-                  {getLocalizedField(sku, lang, 'name', 'nameEn')}
-                </span>
-              </Link>
-            ))}
-          </div>
+          {/* Bảng SKU dùng chung với trang danh mục (SkuTable) — có đầy đủ
+              thông số, giá và thao tác (TDS / yêu cầu báo giá). */}
+          <SkuTable skus={lineSkus} lang={lang} columns={columns} />
+          {totalLineSkus > lineSkus.length && (
+            <p className="mt-5 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+              {t('product.truncatedNotice', { shown: lineSkus.length, total: totalLineSkus })}
+            </p>
+          )}
         </section>
       )}
 
@@ -472,22 +456,13 @@ const ProductDetail = () => {
               {priceLabel || t('product.contactUs')}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleAddToQuote}
-            className={`inline-flex items-center justify-center gap-2 font-medium py-3 px-5 rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-              added ? 'bg-primary text-white' : 'bg-slate-900 text-white hover:bg-primary'
-            }`}
+          <Link
+            to={`/${lang}/quote?product=${product._id}`}
+            className="inline-flex items-center justify-center gap-2 font-medium py-3 px-5 rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 bg-slate-900 text-white hover:bg-primary whitespace-nowrap flex-shrink-0"
           >
-            {added ? (
-              <FiCheck size={16} />
-            ) : (
-              <>
-                <FiFileText size={16} />
-                {t('product.requestQuote')}
-              </>
-            )}
-          </button>
+            <FiFileText size={16} />
+            {t('product.requestQuote')}
+          </Link>
         </div>
       </div>
     </motion.div>

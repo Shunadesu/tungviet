@@ -32,8 +32,7 @@
     "addedToWishlist": "Added to wishlist",
     "removedFromWishlist": "Removed from wishlist",
     "addedToCompare": "Added to compare",
-    "removedFromCompare": "Removed from compare",
-    "addedToQuoteBag": "Product added to your quote request"
+    "removedFromCompare": "Removed from compare"
   },
   "nav": {
     "home": "Home",
@@ -46,14 +45,9 @@
     "news": "News",
     "quote": "Request quote",
     "wishlist": "Wishlist",
-    "compare": "Compare",
-    "account": "Account"
+    "compare": "Compare"
   },
   "header": {
-    "login": "Sign in",
-    "register": "Sign up",
-    "logout": "Sign out",
-    "orders": "Quote requests",
     "openMenu": "Open menu",
     "switchLanguage": "Switch language"
   },
@@ -84,6 +78,37 @@
       "desc": "Free technical consultation and fast response times."
     }
   },
+  "highlights": {
+    "title": "Tung Viet in numbers",
+    "subtitle": "Manufacturing capacity and market experience built up over many years.",
+    "items": {
+      "since": {
+        "value": "2011",
+        "label": "Founded",
+        "desc": "Over 15 years of experience in the rosin industry."
+      },
+      "capacity": {
+        "value": "25,000",
+        "label": "MT / year",
+        "desc": "Industrial manufacturing capacity at our plant."
+      },
+      "countries": {
+        "value": "+30",
+        "label": "Export countries",
+        "desc": "Products exported worldwide."
+      },
+      "rnd": {
+        "value": "R&D",
+        "label": "Research & Development",
+        "desc": "Innovating formulations for your success."
+      },
+      "service": {
+        "value": "24/7",
+        "label": "Customer service",
+        "desc": "Technical consulting and on-time delivery."
+      }
+    }
+  },
   "stats": {
     "title": "Tung Viet in numbers",
     "eyebrow": "By the numbers",
@@ -93,9 +118,12 @@
     "countries": "Export countries"
   },
   "testimonials": {
-    "title": "What our clients say",
-    "subtitle": "Feedback from our strategic partners worldwide",
-    "eyebrow": "Testimonials"
+    "title": "What Our Clients Say",
+    "subtitle": "Trusted relationships built on quality, reliability and long-term cooperation.",
+    "eyebrow": "Global Partners",
+    "carousel": "Customer testimonials carousel",
+    "prev": "Previous testimonial",
+    "next": "Next testimonial"
   },
   "marketsGrid": {
     "title": "Application markets",
@@ -136,28 +164,6 @@
     "readMore": "Read more",
     "minutes": "min",
     "empty": "No posts yet"
-  },
-  "ctaStrip": {
-    "eyebrow": "Get in touch",
-    "title": "Ready to upgrade your supply?",
-    "subtitle": "Leave your details and our technical team will reach out within 24 business hours.",
-    "bullets": {
-      "quality": "ISO 9001 & REACH certified quality",
-      "consult": "Free technical consultation by experts",
-      "fast": "Reply within 24 hours, nationwide delivery"
-    },
-    "form": {
-      "name": "Full name",
-      "namePh": "John Doe",
-      "phone": "Phone number",
-      "message": "Message",
-      "messagePh": "Tell us about your needs...",
-      "privacy": "We respect your privacy and never share your data.",
-      "submit": "Request a quote",
-      "sending": "Sending...",
-      "success": "Request sent. We will contact you shortly!",
-      "error": "Please fill in your name and phone number."
-    }
   },
   "home": {
     "featuredProducts": "Featured Products",
@@ -263,6 +269,13 @@
     "specifications": "Specifications",
     "noAttributes": "No specifications available",
     "productCode": "Product code",
+    "productName": "Product name",
+    "table": {
+      "productLine": "Product line",
+      "skuCount": "SKUs",
+      "skuCountOf": "{{matched}} / {{total}} SKUs"
+    },
+    "featuredFlag": "Featured",
     "price": "Price",
     "priceVisible": "Show price",
     "webStatus": {
@@ -279,92 +292,53 @@
     "downloadTds": "Download TDS",
     "contactUs": "Contact us",
     "requestQuote": "Request quote",
-    "addedToQuote": "Added to your list",
     "notFound": "Product not found"
   },
   "quote": {
     "title": "Request a quote",
     "subtitle": "Send us your requirements and our team will get back to you with a detailed quotation",
-    "bag": "Selected products",
-    "bagEmpty": "No products selected",
-    "bagEmptyHint": "Add products to your list to request a quote",
+    "formTitle": "Quote request details",
+    "formSubtitle": "We will get back to you by email as soon as possible",
     "browseProducts": "Browse products",
-    "remove": "Remove",
-    "clear": "Clear all",
-    "info": "Contact information",
     "fullName": "Full name",
+    "fullNamePlaceholder": "Enter your name",
     "email": "Email",
     "phone": "Phone",
     "company": "Company",
     "companyPlaceholder": "Company name (optional)",
-    "message": "Requirements",
-    "messagePlaceholder": "Describe your needs, expected quantity, applications...",
-    "preferredContact": "Preferred contact method",
-    "preferredEmail": "By email",
-    "preferredPhone": "By phone",
+    "productInfo": "Products to be quoted",
+    "productInfoPlaceholder": "Product name, SKU code, softening point or your specific requirements...",
+    "productInfoRequired": "Please tell us which products you need quoted",
+    "notes": "Additional notes",
+    "notesPlaceholder": "Expected quantity, application, target market, lead time...",
+    "emailChannelNote": "Your quote request will be sent to our sales team and answered by email.",
     "submit": "Send request",
     "submitting": "Sending...",
     "success": "Request sent to our team!",
-    "successDetail": "We will review your request and get back to you via {{channel}} shortly.",
+    "successDetail": "We will review your request and get back to you by email shortly.",
     "sendAnother": "Send another request",
-    "sendViaEmail": "Open email app",
-    "itemsCount": "{{n}} products",
-    "stepContact": "Contact",
-    "stepContactSub": "Your information",
-    "stepReview": "Products",
-    "stepReviewSub": "Review selected items",
-    "stepConfirm": "Confirm",
-    "stepConfirmSub": "Review and submit"
+    "sendViaEmail": "Open email app"
   },
-  "auth": {
-    "loginTitle": "Sign in",
-    "loginWelcome": "Welcome back",
-    "registerTitle": "Create account",
-    "registerSubtitle": "Create an account to manage your quote requests",
-    "switchToLogin": "Sign in",
-    "switchToRegister": "Sign up",
-    "close": "Close",
-    "drawerSubtitle": "Sign in to track your quote requests",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm password",
+  "tds": {
+    "title": "Download TDS document",
+    "subtitle": "Please leave your contact details so we can send the document and support you.",
     "name": "Full name",
-    "login": "Sign in",
-    "loggingIn": "Signing in...",
-    "register": "Sign up",
-    "registering": "Signing up...",
-    "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?",
-    "backToHome": "← Back to home",
-    "passwordMismatch": "Password confirmation does not match",
-    "passwordTooShort": "Password must be at least 6 characters",
-    "loginFailed": "Sign in failed",
-    "registerFailed": "Sign up failed",
-    "passwordPlaceholder": "••••••••",
     "namePlaceholder": "John Doe",
-    "confirmPasswordPlaceholder": "Re-enter your password",
-    "passwordHint": "At least 6 characters",
-    "fullNamePlaceholder": "Enter your name",
+    "email": "Email",
+    "phone": "Phone number",
     "phonePlaceholder": "0123 456 789",
     "company": "Company",
     "companyPlaceholder": "Company name (optional)",
-    "phone": "Phone number",
-    "phoneInvalid": "Invalid phone number"
-  },
-  "history": {
-    "title": "My quote requests",
-    "count": "{{n}} requests",
-    "empty": "No quote requests yet",
-    "emptyHint": "Send your first quote request",
-    "createQuote": "Create a quote request",
-    "loginRequired": "Please log in to view your quote requests",
-    "comingSoon": "Request history will be available once the backend is ready",
-    "status": {
-      "Pending": "Pending",
-      "Processing": "Processing",
-      "Shipped": "Shipped",
-      "Delivered": "Delivered",
-      "Cancelled": "Cancelled"
+    "submit": "Download document",
+    "downloading": "Downloading...",
+    "close": "Close",
+    "note": "Your details are only used to send the document and for sales consultation.",
+    "success": "Download recorded. The document is opening in a new tab.",
+    "errors": {
+      "name": "Please enter your full name",
+      "email": "Please enter a valid email address",
+      "phone": "Please enter a valid phone number",
+      "failed": "Could not download the document, please try again."
     }
   },
   "seo": {
@@ -389,6 +363,9 @@
       "title3": "Nationwide delivery",
       "desc3": "Fast shipping with industrial-grade packaging"
     }
+  },
+  "solutionBanner": {
+    "alt": "Rosin solutions for smart manufacturing — High quality rosin and epoxy resin technology for manufacturing, construction and packaging industries"
   },
   "siteConfig": {
     "defaultAbout": "We specialize in supplying rosin, resin and industrial raw materials for construction, road, packaging and many other industries."
@@ -444,6 +421,8 @@
     },
     "table": {
       "index": "No.",
+      "market": "Market",
+      "industry": "Industry",
       "technology": "Technology",
       "application": "Application",
       "description": "Description",
@@ -599,6 +578,20 @@
   "quoteSection": {
     "title": "Get a Quote",
     "subtitle": "Contact us to receive a detailed quote and the best advice for your needs",
+    "features": {
+      "quality": {
+        "title": "Certified Quality",
+        "desc": "Products compliant with ISO 9001 and REACH standards"
+      },
+      "consult": {
+        "title": "Expert Consultation",
+        "desc": "Free technical advice from our specialists"
+      },
+      "fast": {
+        "title": "Fast Response",
+        "desc": "Reply within 24 hours, nationwide delivery"
+      }
+    },
     "form": {
       "name": "Full Name",
       "namePlaceholder": "Enter your full name",
@@ -611,6 +604,7 @@
       "market": "Location / Market",
       "marketPlaceholder": "Select location",
       "submit": "Submit Request",
+      "submitAgain": "Send another request",
       "sending": "Sending..."
     },
     "success": "Thank you! Your request has been sent to our team.",

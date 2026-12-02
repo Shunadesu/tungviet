@@ -1,7 +1,17 @@
-import { useEffect, useMemo, useCallback, useRef } from 'react';
+import { useEffect, useMemo, useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiPlus, FiEdit2, FiTrash2, FiFile, FiUpload, FiSearch, FiX } from 'react-icons/fi';
+import {
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiFile,
+  FiUpload,
+  FiSearch,
+  FiX,
+  FiStar,
+  FiArrowUp,
+} from 'react-icons/fi';
 import Header from '../../components/Header';
 import SEO from '../../components/SEO';
 import Skeleton from '../../components/Skeleton';
@@ -43,6 +53,7 @@ const ProductList = () => {
   const search = filters.search || '';
   const filterMainTree = filters.mainTree || '';
   const filterWebStatus = filters.webStatus || '';
+  const filterFeatured = filters.featured || '';
 
   const setFilter = useCallback(
     (partial) => ui.setFilter('products', partial),
@@ -57,12 +68,12 @@ const ProductList = () => {
       : LEGACY_COLUMNS;
   }, [productColumns.allItems]);
 
-  // Load data on mount
+  // Load data on mount — tải toàn bộ catalog để admin có thể chọn sản phẩm nổi bật.
   const loadedRef = useRef(false);
   useEffect(() => {
     if (loadedRef.current) return;
     loadedRef.current = true;
-    products.fetchAll();
+    products.fetchAll({ limit: 500 });
     mainTrees.fetchAll();
     productColumns.fetchAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,21 +82,25 @@ const ProductList = () => {
   // Refetch when server-side filter changes
   const prevMainTree = useRef(filterMainTree);
   const prevWebStatus = useRef(filterWebStatus);
+  const prevFeatured = useRef(filterFeatured);
   useEffect(() => {
     if (
       filterMainTree !== prevMainTree.current ||
-      filterWebStatus !== prevWebStatus.current
+      filterWebStatus !== prevWebStatus.current ||
+      filterFeatured !== prevFeatured.current
     ) {
       prevMainTree.current = filterMainTree;
       prevWebStatus.current = filterWebStatus;
-      const params = {};
+      prevFeatured.current = filterFeatured;
+      const params = { limit: 500 };
       if (filterMainTree) params.industries = filterMainTree;
       if (filterWebStatus) params.webStatus = filterWebStatus;
+      if (filterFeatured) params.featured = filterFeatured;
       products.invalidateList();
       products.fetchAll(params);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterMainTree, filterWebStatus]); // products.invalidateList/fetchAll are stable store methods
+  }, [filterMainTree, filterWebStatus, filterFeatured]); // products.invalidateList/fetchAll are stable store methods
 
   const mainTreeById = useMemo(() => {
     const map = new Map();
@@ -107,6 +122,10 @@ const ProductList = () => {
     if (filterWebStatus) {
       list = list.filter((p) => p.webStatus === filterWebStatus);
     }
+    if (filterFeatured) {
+      const wantFeatured = filterFeatured === 'true';
+      list = list.filter((p) => (p.isFeatured === true) === wantFeatured);
+    }
     if (!search.trim()) return list;
     const q = search.toLowerCase();
     return list.filter(
@@ -115,7 +134,7 @@ const ProductList = () => {
         p.nameEn?.toLowerCase().includes(q) ||
         p.productCode?.toLowerCase().includes(q)
     );
-  }, [products.allItems, search, filterMainTree, filterWebStatus]);
+  }, [products.allItems, search, filterMainTree, filterWebStatus, filterFeatured]);
 
   const handleDelete = useCallback(
     (id) => {
@@ -165,6 +184,98 @@ const ProductList = () => {
     }
   }, [selectedIds, filtered, clearSelection, setSelected]);
 
+  // ── Sản phẩm nổi bật ────────────────────────────────────────────
+
+  /**
+   * Bật/tắt cờ nổi bật cho một sản phẩm (optimistic + rollback khi lỗi).
+   *
+   * Dùng bulk-update để thứ tự hiển thị được chuẩn hoá lại 1..N:
+   * bật mới → xếp vào cuối danh sách; bỏ nổi bật → phần còn lại được đánh số lại.
+   */
+  const handleToggleFeatured = useCallback(
+    async (product) => {
+      const next = product.isFeatured !== true;
+      const previous = product.isFeatured === true;
+      // Optimistic: cập nhật cache ngay để UI phản hồi tức thì.
+      products.setItem(product._id, { ...product, isFeatured: next });
+      try {
+        await products.bulkUpdate([product._id], { isFeatured: next });
+        addNotification(
+          next
+            ? `Đã đánh dấu "${product.name}" là sản phẩm nổi bật`
+            : `Đã bỏ đánh dấu nổi bật cho "${product.name}"`
+        );
+        products.invalidateList();
+        products.fetchAll({ limit: 500 });
+      } catch {
+        products.setItem(product._id, { ...product, isFeatured: previous });
+        addNotification('Có lỗi xảy ra', 'error');
+      }
+    },
+    [products, addNotification]
+  );
+
+  /**
+   * Lưu vị trí hiển thị của sản phẩm nổi bật.
+   *
+   * Giá trị nhập là VỊ TRÍ trong danh sách nổi bật (1 = hiển thị đầu tiên).
+   * Server sắp lại và đánh số lại toàn bộ danh sách nên thứ tự luôn khớp
+   * với những gì admin nhìn thấy trong bảng.
+   */
+  const handleSaveOrder = useCallback(
+    async (product, rawValue) => {
+      const position = Math.max(1, parseInt(rawValue, 10) || 1);
+      if (position === (product.displayOrder ?? 0)) return;
+      const previous = product.displayOrder ?? 0;
+      products.setItem(product._id, { ...product, displayOrder: position });
+      try {
+        await products.bulkUpdate([product._id], { displayOrder: position });
+        addNotification(`Đã lưu thứ tự hiển thị cho "${product.name}"`);
+        products.invalidateList();
+        products.fetchAll({ limit: 500 });
+      } catch {
+        products.setItem(product._id, { ...product, displayOrder: previous });
+        addNotification('Có lỗi xảy ra', 'error');
+      }
+    },
+    [products, addNotification]
+  );
+
+  /** Bulk: bật/tắt nổi bật cho các sản phẩm đang chọn. */
+  const handleBulkFeatured = useCallback(
+    async (isFeatured) => {
+      if (selectedIds.length === 0) return;
+      try {
+        await products.bulkUpdate(selectedIds, { isFeatured });
+        addNotification(
+          `Đã ${isFeatured ? 'đánh dấu nổi bật' : 'bỏ đánh dấu nổi bật'} ${selectedIds.length} sản phẩm`
+        );
+        products.invalidateList();
+        products.fetchAll({ limit: 500 });
+        clearSelection();
+      } catch {
+        addNotification('Có lỗi xảy ra khi cập nhật', 'error');
+      }
+    },
+    [selectedIds, products, addNotification, clearSelection]
+  );
+
+  /** Bulk: đưa các sản phẩm đang chọn lên đầu danh sách nổi bật. */
+  const handleBulkMoveToTop = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    try {
+      await products.bulkUpdate(selectedIds, { moveToTop: true });
+      addNotification(
+        `Đã đưa ${selectedIds.length} sản phẩm lên đầu danh sách nổi bật`
+      );
+      products.invalidateList();
+      products.fetchAll({ limit: 500 });
+      clearSelection();
+    } catch {
+      addNotification('Có lỗi xảy ra khi sắp xếp', 'error');
+    }
+  }, [selectedIds, products, addNotification, clearSelection]);
+
   const handleUploadTDS = (id) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -176,7 +287,7 @@ const ProductList = () => {
         await useAdminStore.getState().products.update(id, { file });
         addNotification('Upload TDS thành công');
         products.invalidateList();
-        products.fetchAll();
+        products.fetchAll({ limit: 500 });
       } catch {
         addNotification('Upload thất bại', 'error');
       }
@@ -218,6 +329,15 @@ const ProductList = () => {
                 <option value="published">Đã xuất bản</option>
                 <option value="archived">Lưu trữ</option>
               </select>
+              <select
+                value={filterFeatured}
+                onChange={(e) => setFilter({ featured: e.target.value })}
+                className="input-field text-xs py-1.5 w-36"
+              >
+                <option value="">Tất cả nổi bật</option>
+                <option value="true">Chỉ nổi bật</option>
+                <option value="false">Không nổi bật</option>
+              </select>
               <div className="relative">
                 <FiSearch
                   size={14}
@@ -240,13 +360,39 @@ const ProductList = () => {
                 )}
               </div>
               {selectedIds.length > 0 && (
-                <button
-                  onClick={handleDeleteSelected}
-                  className="btn-danger flex items-center gap-1 text-xs"
-                >
-                  <FiTrash2 size={14} />
-                  Xóa ({selectedIds.length})
-                </button>
+                <>
+                  <button
+                    onClick={() => handleBulkFeatured(true)}
+                    className="btn-secondary flex items-center gap-1 text-xs"
+                    title="Đánh dấu các sản phẩm đã chọn là sản phẩm nổi bật"
+                  >
+                    <FiStar size={14} />
+                    Nổi bật ({selectedIds.length})
+                  </button>
+                  <button
+                    onClick={() => handleBulkFeatured(false)}
+                    className="btn-secondary flex items-center gap-1 text-xs"
+                    title="Bỏ đánh dấu nổi bật cho các sản phẩm đã chọn"
+                  >
+                    <FiStar size={14} className="line-through" />
+                    Bỏ nổi bật
+                  </button>
+                  <button
+                    onClick={handleBulkMoveToTop}
+                    className="btn-secondary flex items-center gap-1 text-xs"
+                    title="Đưa các sản phẩm đã chọn lên đầu danh sách nổi bật"
+                  >
+                    <FiArrowUp size={14} />
+                    Đưa lên đầu
+                  </button>
+                  <button
+                    onClick={handleDeleteSelected}
+                    className="btn-danger flex items-center gap-1 text-xs"
+                  >
+                    <FiTrash2 size={14} />
+                    Xóa ({selectedIds.length})
+                  </button>
+                </>
               )}
               <button
                 onClick={() => navigate('/products/new')}
@@ -269,6 +415,12 @@ const ProductList = () => {
                     <th className="px-2 py-2 text-left text-xs min-w-[200px]">Tên sản phẩm</th>
                     <th className="px-2 py-2 text-left text-xs">Ngành hàng / Product line</th>
                     <th className="px-2 py-2 text-center text-xs w-14">App</th>
+                    <th className="px-2 py-2 text-center text-xs w-20" title="Hiển thị đầu tiên trong carousel Sản phẩm nổi bật">
+                      Nổi bật
+                    </th>
+                    <th className="px-2 py-2 text-center text-xs w-20" title="Số nhỏ hiển thị trước">
+                      Thứ tự
+                    </th>
                     <th className="px-2 py-2 text-right text-xs w-28">Giá</th>
                     {columns.slice(0, 2).map((column) => (
                       <th key={column._id || column.key} className="px-2 py-2 text-left text-xs w-28 whitespace-nowrap">
@@ -293,6 +445,8 @@ const ProductList = () => {
                         <Skeleton variant="rect" height={9} width="60%" />
                       </td>
                       <td className="px-2 py-3 text-center"><Skeleton variant="rect" height={10} width={16} className="mx-auto" /></td>
+                      <td className="px-2 py-3 text-center"><Skeleton variant="rect" height={16} width={16} className="mx-auto" /></td>
+                      <td className="px-2 py-3 text-center"><Skeleton variant="rect" height={16} width={28} className="mx-auto" /></td>
                       <td className="px-2 py-3 text-right"><Skeleton variant="rect" height={10} width="80%" /></td>
                       <td className="px-2 py-3"><Skeleton variant="rect" height={10} width="80%" /></td>
                       <td className="px-2 py-3"><Skeleton variant="rect" height={10} width="70%" /></td>
@@ -329,6 +483,18 @@ const ProductList = () => {
                     <th className="px-2 py-2 text-left text-xs min-w-[200px]">Tên sản phẩm</th>
                     <th className="px-2 py-2 text-left text-xs">Ngành hàng / Product line</th>
                     <th className="px-2 py-2 text-center text-xs w-14">App</th>
+                    <th
+                      className="px-2 py-2 text-center text-xs w-20"
+                      title="Hiển thị đầu tiên trong carousel Sản phẩm nổi bật"
+                    >
+                      Nổi bật
+                    </th>
+                    <th
+                      className="px-2 py-2 text-center text-xs w-20"
+                      title="Số nhỏ hiển thị trước"
+                    >
+                      Thứ tự
+                    </th>
                     <th className="px-2 py-2 text-right text-xs w-28">Giá</th>
                     {columns.slice(0, 2).map((column) => (
                       <th
@@ -412,6 +578,50 @@ const ProductList = () => {
                           {Array.isArray(product.applications)
                             ? product.applications.length
                             : 0}
+                        </td>
+                        <td className="px-2 py-2 text-center w-20">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleFeatured(product)}
+                            title={
+                              product.isFeatured === true
+                                ? 'Bỏ đánh dấu nổi bật'
+                                : 'Đánh dấu là sản phẩm nổi bật'
+                            }
+                            aria-pressed={product.isFeatured === true}
+                            className={`p-1 rounded transition-colors ${
+                              product.isFeatured === true
+                                ? 'bg-yellow-50 text-yellow-500 hover:bg-yellow-100'
+                                : 'bg-gray-50 text-gray-300 hover:bg-gray-100 hover:text-gray-400'
+                            }`}
+                          >
+                            <FiStar
+                              size={14}
+                              className={
+                                product.isFeatured === true ? 'fill-current' : ''
+                              }
+                            />
+                          </button>
+                        </td>
+                        <td className="px-2 py-2 text-center w-20">
+                          {product.isFeatured === true ? (
+                            <input
+                              key={`${product._id}-${product.displayOrder ?? 0}`}
+                              type="number"
+                              min={0}
+                              defaultValue={product.displayOrder ?? 0}
+                              onBlur={(e) =>
+                                handleSaveOrder(product, e.target.value)
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') e.currentTarget.blur();
+                              }}
+                              className="input-field text-xs text-center px-1 py-1 w-14"
+                              title="Số nhỏ hiển thị trước"
+                            />
+                          ) : (
+                            <span className="text-gray-300 text-xs">—</span>
+                          )}
                         </td>
                         <td className="px-2 py-2 text-right text-xs whitespace-nowrap w-28">
                           {product.priceVisible ? (

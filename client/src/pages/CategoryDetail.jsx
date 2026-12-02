@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiArrowLeft, FiArrowRight, FiBox, FiLayers } from 'react-icons/fi';
+import { FiArrowRight, FiBox, FiLayers } from 'react-icons/fi';
 import publicApi from '../api/publicApi';
 import { getLocalizedField } from '../utils/i18nField';
 import { SUPPORTED_LOCALES } from '../i18n';
@@ -11,7 +11,6 @@ import SkuTable from '../components/SkuTable';
 import EmptyState from '../components/EmptyState';
 import SectionHeader from '../components/SectionHeader';
 import SEO from '../components/SEO';
-import { sanitizeHtml } from '../utils/sanitize';
 import { htmlToText } from '../utils/html';
 
 /** Số SKU tối đa tải về cho 1 product line. */
@@ -27,6 +26,7 @@ const CategoryDetail = () => {
   const [category, setCategory] = useState(null);
   const [mainTree, setMainTree] = useState(null);
   const [skus, setSkus] = useState([]);
+  const [columns, setColumns] = useState([]);
   const [totalSkus, setTotalSkus] = useState(0);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -53,11 +53,17 @@ const CategoryDetail = () => {
           .getProducts({ lang, productLine: id, page: 1, limit: MAX_SKU_FETCH })
           .catch(() => null);
 
+        // Cột thông số do Admin cấu hình — dùng để render đầy đủ thông số
+        // cho từng SKU trong bảng.
+        const colsRes = await publicApi.getProductColumns(lang).catch(() => null);
+        const cols = Array.isArray(colsRes?.data?.data) ? colsRes.data.data : [];
+
         if (!mounted) return;
 
         const raw = prodsRes?.data?.data;
         const items = Array.isArray(raw) ? raw : raw?.items || [];
         setSkus(items);
+        setColumns(cols);
         const pg = prodsRes?.data?.pagination || prodsRes?.data?.data?.pagination;
         setTotalSkus(pg?.total ?? items.length);
 
@@ -163,23 +169,6 @@ const CategoryDetail = () => {
         </section>
       )}
 
-      {description && (
-        <section className="container-page mb-8">
-          <div
-            className="prose prose-base max-w-none text-slate-700 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
-          />
-        </section>
-      )}
-
-      <Link
-        to={mainTree ? `/${lang}/main-trees/${mainTree._id}` : `/${lang}/main-trees`}
-        className="container-page inline-flex items-center gap-1 text-sm text-gray-500 hover:text-primary mb-6 transition-colors"
-      >
-        <FiArrowLeft size={14} />
-        {mainTree ? mainTreeName : t('category.backToList')}
-      </Link>
-
       <section className="container-page py-8 md:py-10">
         <div className="flex items-end justify-between mb-6 md:mb-8 gap-3 flex-wrap">
           <SectionHeader
@@ -205,7 +194,7 @@ const CategoryDetail = () => {
             description={t('mainTree.noSubCategoriesHint')}
           />
         ) : (
-          <SkuTable skus={skus} lang={lang} />
+          <SkuTable skus={skus} lang={lang} columns={columns} />
         )}
 
         {totalSkus > skus.length && (

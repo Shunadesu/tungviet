@@ -26,6 +26,16 @@ const PRODUCT_PUBLIC_PROJECTION = '_id productCode name nameEn description descr
 
 const PRODUCT_LIST_PROJECTION = '_id productCode name nameEn imageUrl price priceVisible isFeatured isNew viewCount industries productLines';
 
+/**
+ * Projection nhẹ cho bảng "Sản phẩm nổi bật" ở trang chủ.
+ *
+ * Bảng chỉ cần mã, tên, ảnh, giá, điểm làm mềm, màu sắc, link TDS và cờ
+ * nổi bật — không cần `description` / `gallery` / `attributes` /
+ * `applications`, nên payload gọn hơn nhiều khi bảng có nhiều dòng.
+ */
+const PRODUCT_TABLE_PROJECTION =
+  '_id productCode name nameEn imageUrl price priceVisible softeningPoint color tdsUrl isFeatured isNew displayOrder';
+
 const populatePublicFields = (q) =>
   q
     .populate('industries', 'name nameEn slug')
@@ -38,6 +48,94 @@ const invalidate = () => {
   invalidateProductsCache();
   invalidateHomeCache();
   invalidatePublicCache();
+};
+
+/**
+ * Đánh số lại thứ tự hiển thị (displayOrder) cho danh sách id được truyền vào,
+ * theo đúng thứ tự mảng: phần tử đầu tiên → 1, phần tử sau → 2, ...
+ *
+ * Dùng khi admin bật/tắt nổi bật hoặc đổi vị trí, để thứ tự trên trang chủ
+ * luôn khớp với thứ tự admin nhìn thấy trong bảng quản lý.
+ */
+const renumberFeatured = async (orderedIds) => {
+  const ids = (Array.isArray(orderedIds) ? orderedIds : []).filter(
+    (id) => id && mongoose.Types.ObjectId.isValid(id)
+  );
+  if (ids.length === 0) return;
+
+  const ops = ids.map((id, idx) => ({
+    updateOne: {
+      filter: { _id: id },
+      update: { $set: { displayOrder: idx + 1 } },
+    },
+  }));
+
+  await Product.bulkWrite(ops);
+};
+
+/**
+ * Áp dụng thay đổi cờ nổi bật và vị trí hiển thị cho danh sách nổi bật.
+ *
+ * @param {Array<{id: string, isFeatured?: boolean, position?: number}>} changes
+ *   - `isFeatured`: bật/tắt cờ nổi bật (bật mới → xếp vào cuối danh sách).
+ *   - `position`: vị trí trong danh sách nổi bật (1 = hiển thị đầu tiên).
+ *
+ * Sau khi áp dụng, toàn bộ danh sách nổi bật được đánh số lại 1..N nên thứ tự
+ * hiển thị luôn khớp với những gì admin nhìn thấy trong bảng quản lý.
+ */
+const applyFeaturedChanges = async (changes) => {
+  const list = (Array.isArray(changes) ? changes : []).filter(
+    (c) => c && c.id && mongoose.Types.ObjectId.isValid(c.id)
+  );
+  if (list.length === 0) return;
+
+  const featured = await Product.find({ isFeatured: true })
+    .select('_id displayOrder createdAt')
+    .sort({ displayOrder: 1, createdAt: -1 })
+    .lean();
+
+  let order = featured.map((p) => String(p._id));
+
+  // 1) Bỏ nổi bật → gỡ khỏi danh sách.
+  const turningOff = list
+    .filter((c) => c.isFeatured === false)
+    .map((c) => String(c.id));
+  order = order.filter((id) => !turningOff.includes(id));
+
+  // 2) Bật nổi bật → thêm vào cuối danh sách (nếu chưa có).
+  const turningOn = list.filter((c) => c.isFeatured === true);
+  turningOn.forEach((c) => {
+    const id = String(c.id);
+    if (!order.includes(id)) order.push(id);
+  });
+
+  // 3) Đặt vị trí hiển thị cụ thể (1 = đầu tiên).
+  list.forEach((c) => {
+    if (c.position === undefined || c.position === null) return;
+    const id = String(c.id);
+    const idx = order.indexOf(id);
+    if (idx === -1) return;
+    const pos = Math.min(Math.max(parseInt(c.position, 10) || 1, 1), order.length);
+    order.splice(idx, 1);
+    order.splice(pos - 1, 0, id);
+  });
+
+  // 4) Ghi cờ nổi bật và đánh số lại.
+  if (turningOff.length > 0) {
+    await Product.updateMany(
+      { _id: { $in: turningOff } },
+      { $set: { isFeatured: false } }
+    );
+  }
+  const turningOnIds = turningOn.map((c) => String(c.id));
+  if (turningOnIds.length > 0) {
+    await Product.updateMany(
+      { _id: { $in: turningOnIds } },
+      { $set: { isFeatured: true } }
+    );
+  }
+
+  await renumberFeatured(order);
 };
 
 const resolveIdOrSlug = async (value, Model) => {
@@ -311,6 +409,7 @@ export const productService = {
     softeningPoint,
     page = 1,
     limit = 20,
+    fields,
   } = {}) {
     const query = await buildPublicQuery({
       search,
@@ -324,11 +423,17 @@ export const productService = {
 
     const sortOption = SORT_MAP[sort] || { createdAt: -1 };
     const skip = (page - 1) * limit;
+    // `fields: 'table'` dùng projection nhẹ cho bảng "Sản phẩm nổi bật".
+    // Khi đó không populate vì bảng không dùng industry / product line.
+    const isTableView = fields === 'table';
+    let findQuery = Product.find(query);
+    if (isTableView) {
+      findQuery = findQuery.select(PRODUCT_TABLE_PROJECTION);
+    } else {
+      findQuery = populatePublicFields(findQuery);
+    }
     const [items, total] = await Promise.all([
-      Product.find(query)
-        .populate('industries', 'name nameEn slug')
-        .populate('productLines', 'name nameEn slug')
-        .populate('marketIds', 'title titleEn slug')
+      findQuery
         .sort(sortOption)
         .skip(skip)
         .limit(limit)
@@ -604,6 +709,7 @@ export const productService = {
     search,
     status,
     webStatus,
+    featured,
     industries,
     productLine,
     market,
@@ -614,6 +720,9 @@ export const productService = {
     if (search) query.name = { $regex: search, $options: 'i' };
     if (status !== undefined) query.isActive = status === true || status === 'true';
     if (webStatus) query.webStatus = webStatus;
+    if (featured !== undefined && featured !== '') {
+      query.isFeatured = featured === true || featured === 'true';
+    }
 
     const industryIds = await resolveIdList(industries, MainTree);
     const indMatch = industriesMatch(industryIds);
@@ -630,8 +739,10 @@ export const productService = {
     const mktMatch = marketMatch(marketIds);
     if (mktMatch) query.marketIds = mktMatch;
 
-    const sortOption = SORT_MAP['newest'];
-    const skip = (page - 1) * limit;
+    const sortOption = SORT_MAP.featured;
+    const safePage = Math.max(1, parseInt(page, 10) || 1);
+    const safeLimit = Math.min(1000, Math.max(1, parseInt(limit, 10) || 20));
+    const skip = (safePage - 1) * safeLimit;
     const [items, total] = await Promise.all([
       Product.find(query)
         .populate('industries', 'name nameEn slug')
@@ -639,11 +750,11 @@ export const productService = {
         .populate('marketIds', 'title titleEn slug')
         .sort(sortOption)
         .skip(skip)
-        .limit(limit)
+        .limit(safeLimit)
         .lean(),
       Product.countDocuments(query),
     ]);
-    return { items, pagination: buildPagination(page, limit, total) };
+    return { items, pagination: buildPagination(safePage, safeLimit, total) };
   },
 
   async getById(id, { onlyActive = false, populate = false } = {}) {
@@ -764,6 +875,13 @@ export const productService = {
       displayOrder: Number.isFinite(Number(displayOrder)) ? Number(displayOrder) : 0,
     });
     await product.save();
+
+    // Sản phẩm vừa tạo và bật nổi bật → xếp vào cuối danh sách nổi bật
+    // và đánh số lại cho liên tục.
+    if (product.isFeatured === true) {
+      await applyFeaturedChanges([{ id: String(product._id), isFeatured: true }]);
+    }
+
     invalidate();
     return product;
   },
@@ -834,6 +952,19 @@ export const productService = {
       { new: true, runValidators: true }
     );
     if (!product) throw AppError.notFound('Sản phẩm không tồn tại');
+
+    // Thứ tự hiển thị của sản phẩm nổi bật luôn được chuẩn hoá lại 1..N
+    // để khớp với danh sách admin nhìn thấy.
+    if (updateData.isFeatured !== undefined || updateData.displayOrder !== undefined) {
+      await applyFeaturedChanges([
+        {
+          id: String(id),
+          isFeatured: updateData.isFeatured,
+          position: updateData.displayOrder,
+        },
+      ]);
+    }
+
     invalidate();
     return product;
   },
@@ -858,6 +989,53 @@ export const productService = {
     const results = await Product.delete({ _id: { $in: ids } });
     invalidate();
     return results;
+  },
+
+  /**
+   * Cập nhật hàng loạt các cờ hiển thị của sản phẩm (nổi bật, thứ tự...).
+   *
+   * Ngữ nghĩa:
+   * - `isFeatured: true`  → bật nổi bật, sản phẩm được xếp vào CUỐI danh sách nổi bật.
+   * - `isFeatured: false` → bỏ nổi bật, danh sách còn lại được đánh số lại liên tục.
+   * - `displayOrder: N`    → đưa sản phẩm tới VỊ TRÍ thứ N trong danh sách nổi bật (1 = đầu tiên).
+   * - `moveToTop: true`    → đưa sản phẩm tới đầu danh sách nổi bật.
+   *
+   * Sau mỗi thao tác, toàn bộ danh sách nổi bật được đánh số lại 1..N
+   * nên thứ tự hiển thị luôn khớp với những gì admin nhìn thấy trong bảng.
+   */
+  async bulkUpdate(ids, patch = {}) {
+    const validIds = (Array.isArray(ids) ? ids : []).filter(
+      (id) => id && mongoose.Types.ObjectId.isValid(id)
+    );
+    if (validIds.length === 0) {
+      throw AppError.badRequest('Danh sách id không hợp lệ');
+    }
+
+    const hasFeatured = patch.isFeatured !== undefined;
+    const hasOrder = patch.displayOrder !== undefined;
+    const moveToTop = patch.moveToTop === true;
+
+    if (!hasFeatured && !hasOrder && !moveToTop) {
+      throw AppError.badRequest('Không có thay đổi nào được áp dụng');
+    }
+
+    const changes = validIds.map((id) => ({
+      id: String(id),
+      // "Đưa lên đầu" luôn kèm cờ nổi bật: sản phẩm được chọn phải nằm
+      // trong danh sách nổi bật thì "đầu danh sách" mới có ý nghĩa.
+      isFeatured: moveToTop ? true : hasFeatured ? patch.isFeatured === true : undefined,
+      position: moveToTop ? 1 : hasOrder ? Number(patch.displayOrder) : undefined,
+    }));
+
+    await applyFeaturedChanges(changes);
+
+    invalidate();
+
+    const items = await Product.find({ _id: { $in: validIds } })
+      .select('_id productCode name nameEn imageUrl isFeatured displayOrder webStatus isActive')
+      .lean();
+
+    return { modifiedCount: validIds.length, items };
   },
 
   async updateTdsUrl(id, tdsUrl) {

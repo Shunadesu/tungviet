@@ -24,8 +24,9 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['user', 'admin'],
-    default: 'user'
+    // Trang khách hàng không có tài khoản, chỉ còn tài khoản nội bộ.
+    enum: ['admin', 'editor'],
+    default: 'editor'
   },
   phone: {
     type: String,

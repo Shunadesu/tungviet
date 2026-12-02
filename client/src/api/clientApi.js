@@ -2,9 +2,11 @@ import axiosClient from './axiosClient';
 
 export const clientApi = {
   createOrder: (data) => axiosClient.post('/client/orders', data),
-  getMyOrders: () => axiosClient.get('/client/orders'),
-  getOrder: (id) => axiosClient.get(`/client/orders/${id}`),
-  recordTdsDownload: (productId) => axiosClient.post('/client/tds-downloads', { productId }),
+  /**
+   * Ghi nhận lượt tải TDS kèm thông tin liên hệ do khách nhập.
+   * Không cần đăng nhập.
+   */
+  recordTdsDownload: (data) => axiosClient.post('/client/tds-downloads', data),
 };
 
 export default clientApi;

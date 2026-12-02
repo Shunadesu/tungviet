@@ -7,6 +7,7 @@ import publicApi from '../api/publicApi';
 import { SUPPORTED_LOCALES } from '../i18n';
 import SectionHeader from './SectionHeader';
 import EmptyState from './EmptyState';
+import useHomeSection from '../hooks/useHomeSection';
 
 const normalizePosts = (payload) => {
   if (Array.isArray(payload)) return payload;
@@ -40,17 +41,36 @@ const BlogTeaserSection = () => {
   const { t } = useTranslation();
   const { lang: urlLang } = useParams();
   const lang = SUPPORTED_LOCALES.includes(urlLang) ? urlLang : 'vi';
+  const section = useHomeSection('blog');
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const limit = section.limit > 0 ? section.limit : 3;
+
   useEffect(() => {
+    if (!section.enabled) return undefined;
+
+    let cancelled = false;
     setLoading(true);
+
     publicApi
-      .getPosts({ lang, limit: 3, status: 'published' })
-      .then((r) => setPosts(normalizePosts(r.data)))
-      .catch(() => setPosts([]))
-      .finally(() => setLoading(false));
-  }, [lang]);
+      .getPosts({ lang, limit, status: 'published' })
+      .then((r) => {
+        if (!cancelled) setPosts(normalizePosts(r.data));
+      })
+      .catch(() => {
+        if (!cancelled) setPosts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, limit, section.enabled]);
+
+  if (!section.enabled) return null;
 
   const postsList = Array.isArray(posts) ? posts : [];
 
@@ -73,8 +93,8 @@ const BlogTeaserSection = () => {
       <div className="container-page">
         <SectionHeader
           eyebrow={t('blog.eyebrow', 'Insights')}
-          title={t('blog.title', 'Kiến thức & Cập nhật')}
-          subtitle={t('blog.subtitle', 'Bài viết mới nhất từ đội ngũ kỹ thuật của chúng tôi.')}
+          title={section.title || t('blog.title', 'Kiến thức & Cập nhật')}
+          subtitle={section.subtitle || t('blog.subtitle', 'Bài viết mới nhất từ đội ngũ kỹ thuật của chúng tôi.')}
           align="center"
           className="mb-10"
         />

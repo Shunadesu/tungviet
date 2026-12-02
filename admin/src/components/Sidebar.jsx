@@ -11,7 +11,7 @@ import {
   FiMapPin,
   FiAward,
   FiMessageSquare,
-  FiUsers,
+  FiDownload,
   FiFileText,
   FiActivity,
   FiLayout,
@@ -121,7 +121,8 @@ const interfaceMenu = {
     pathname.startsWith('/members') ||
     pathname.startsWith('/leadership') ||
     pathname.startsWith('/quote-section') ||
-    pathname.startsWith('/partners'),
+    pathname.startsWith('/partners') ||
+    pathname.startsWith('/global-partners'),
   children: [
     {
       type: 'group',
@@ -138,9 +139,10 @@ const interfaceMenu = {
       label: 'Trang chủ',
       children: [
         { type: 'item', key: 'hero', label: 'Hero slider', path: '/settings/appearance/hero', icon: <FiSliders size={14} /> },
-        { type: 'item', key: 'partners', label: 'Đối tác / Khách hàng', path: '/partners', icon: <FiFileText size={14} /> },
+        { type: 'item', key: 'global-partners', label: 'Đối tác toàn cầu', path: '/global-partners', icon: <FiGlobe size={14} /> },
+        { type: 'item', key: 'partners', label: 'Logo đối tác / khách hàng', path: '/partners', icon: <FiFileText size={14} /> },
         { type: 'item', key: 'quote', label: 'Báo giá (hiển thị)', path: '/quote-section', icon: <FiMessageSquare size={14} /> },
-        { type: 'item', key: 'users', label: 'Người dùng', path: '/users', icon: <FiUsers size={14} /> },
+        { type: 'item', key: 'tds-downloads', label: 'Lượt tải TDS', path: '/tds-downloads', icon: <FiDownload size={14} /> },
       ],
     },
     {

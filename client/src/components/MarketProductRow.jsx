@@ -1,9 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiFileText, FiArrowRight, FiFile } from 'react-icons/fi';
+import { FiFileText, FiFile } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LOCALES } from '../i18n';
-import { useQuoteBag } from '../context/QuoteBagContext';
 import { getLocalizedField } from '../utils/i18nField';
 import placeholderProduct from '../assets/placeholder-product.svg';
 
@@ -15,9 +14,7 @@ const MarketProductRow = ({ product, index = 0 }) => {
   const { lang: urlLang } = useParams();
   const lang = SUPPORTED_LOCALES.includes(urlLang) ? urlLang : 'vi';
   const { t } = useTranslation();
-  const { addToQuoteBag, isInBag } = useQuoteBag();
 
-  const inBag = isInBag(product._id);
   const name = getLocalizedField(product, lang, 'name', 'nameEn');
   const industries = Array.isArray(product.industries) ? product.industries : [];
   const productLines = Array.isArray(product.productLines) ? product.productLines : [];
@@ -136,31 +133,24 @@ const MarketProductRow = ({ product, index = 0 }) => {
             </div>
           </div>
         )}
-        <button
-          type="button"
-          onClick={() => addToQuoteBag(product)}
-          disabled={inBag}
-          className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap ${
-            inBag
-              ? 'bg-primary-50 text-primary-700 cursor-default'
-              : 'bg-slate-900 text-white hover:bg-primary active:scale-[0.98]'
-          }`}
+        <Link
+          to={`/${lang}/quote?product=${product._id}`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap bg-slate-900 text-white hover:bg-primary active:scale-[0.98]"
           title={t('product.requestQuote')}
         >
           <FiFileText size={12} />
           <span className="hidden md:inline">
-            {inBag ? t('product.addedToQuote') : t('product.requestQuote')}
+            {t('product.requestQuote')}
           </span>
           <span className="md:hidden">
-            {inBag ? t('product.addedToQuote') : t('product.requestQuote')}
+            {t('product.requestQuote')}
           </span>
-        </button>
+        </Link>
         <Link
           to={`/${lang}/products/${product._id}`}
           className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-700 transition-colors whitespace-nowrap"
         >
           {t('product.viewDetails')}
-          <FiArrowRight size={12} />
         </Link>
       </div>
     </motion.div>

@@ -1,9 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiDownload, FiFileText, FiArrowRight } from 'react-icons/fi';
+import { FiDownload, FiFileText } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { useQuoteBag } from '../context/QuoteBagContext';
-import { useToast } from '../context/ToastContext';
 import placeholderProduct from '../assets/placeholder-product.svg';
 import { useTdsDownload } from '../hooks/useTdsDownload';
 
@@ -12,6 +10,13 @@ import { useTdsDownload } from '../hooks/useTdsDownload';
  *
  * Mỗi dòng là 1 SKU (product) với mã sản phẩm riêng. Desktop hiển thị dạng
  * bảng, mobile chuyển sang dạng card xếp dọc.
+ *
+ * Cột thông số:
+ *  - Nếu truyền `columns` (danh sách cột do Admin cấu hình ở "Cột thông số
+ *    sản phẩm"), bảng render đúng các cột đó, đọc giá trị từ
+ *    `attributes[key]` hoặc field trực tiếp trên product.
+ *  - Nếu không truyền `columns`, fallback về 3 thông số cố định
+ *    (điểm làm mềm / chỉ số axit / màu sắc).
  */
 const formatPrice = (product, lang) => {
   if (product.priceVisible === false) return null;
@@ -23,20 +28,62 @@ const formatPrice = (product, lang) => {
   }).format(product.price);
 };
 
-const SkuTable = ({ skus = [], lang = 'vi' }) => {
+const LEGACY_SPECS = [
+  { key: 'softeningPoint', labelKey: 'product.softeningPoint' },
+  { key: 'acidValue', labelKey: 'product.acidValue' },
+  { key: 'color', labelKey: 'product.color' },
+];
+
+/**
+ * Admin có thể nhập tên cột / đơn vị kèm HTML (ví dụ `<p></p>`, `&nbsp;`).
+ * Cần bỏ thẻ và giải mã entity trước khi đưa vào ô bảng.
+ */
+const stripHtml = (value) => {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+const readSpecValue = (product, key) => {
+  const value = product?.attributes?.[key] ?? product?.[key];
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') return '';
+  return String(value).trim();
+};
+
+/** Ghép giá trị thông số với đơn vị tính (nếu cột có cấu hình `unit`). */
+const formatSpecValue = (product, spec) => {
+  const value = readSpecValue(product, spec.key);
+  if (!value) return '';
+  return spec.unit ? `${value} ${spec.unit}` : value;
+};
+
+const SkuTable = ({ skus = [], lang = 'vi', columns = [] }) => {
   const { t } = useTranslation();
   const { download: downloadTds } = useTdsDownload();
-  const { addToQuoteBag, isInBag } = useQuoteBag();
-  const toast = useToast();
-
-  const handleAdd = (e, product) => {
-    e.preventDefault();
-    e.stopPropagation();
-    addToQuoteBag(product);
-    toast.success(t('toast.addedToQuoteBag'));
-  };
+  const navigate = useNavigate();
 
   if (!skus.length) return null;
+
+  const activeColumns = (Array.isArray(columns) ? columns : []).filter(
+    (column) => column && column.isActive !== false && column.key
+  );
+
+  // Nhãn hiển thị của từng cột thông số.
+  const specs = activeColumns.length
+    ? activeColumns.map((column) => ({
+        key: column.key,
+        label: stripHtml(lang === 'en' ? column.nameEn || column.name : column.name),
+        unit: stripHtml(column.unit || ''),
+      }))
+    : LEGACY_SPECS.map((spec) => ({ key: spec.key, label: t(spec.labelKey), unit: '' }));
 
   return (
     <div className="w-full">
@@ -51,15 +98,14 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
               <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3">
                 {t('product.skuName')}
               </th>
-              <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap">
-                {t('product.softeningPoint')}
-              </th>
-              <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap">
-                {t('product.acidValue')}
-              </th>
-              <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap">
-                {t('product.color')}
-              </th>
+              {specs.map((spec) => (
+                <th
+                  key={spec.key}
+                  className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap"
+                >
+                  {spec.label}
+                </th>
+              ))}
               <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap">
                 {t('product.price')}
               </th>
@@ -70,7 +116,6 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
           </thead>
           <tbody>
             {skus.map((sku, index) => {
-              const inBag = isInBag(sku._id);
               const priceLabel = formatPrice(sku, lang);
               return (
                 <motion.tr
@@ -78,11 +123,13 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.28 }}
-                  className="border-b border-gray-100 hover:bg-slate-50/70 transition-colors"
+                  onClick={() => navigate(`/${lang}/products/${sku._id}`)}
+                  className="border-b border-gray-100 hover:bg-slate-50/70 transition-colors cursor-pointer"
                 >
                   <td className="py-3 pr-3 align-middle">
                     <Link
                       to={`/${lang}/products/${sku._id}`}
+                      onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-2.5 min-w-0 group"
                     >
                       <img
@@ -102,20 +149,20 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
                   <td className="py-3 px-3 align-middle">
                     <Link
                       to={`/${lang}/products/${sku._id}`}
-                      className="text-sm text-slate-800 hover:text-primary transition-colors font-medium line-clamp-2 block"
+                      onClick={(e) => e.stopPropagation()}
+                      className="block text-sm text-slate-800 hover:text-primary transition-colors font-medium whitespace-nowrap"
                     >
                       {sku.name}
                     </Link>
                   </td>
-                  <td className="py-3 px-3 align-middle text-xs text-slate-600 whitespace-nowrap">
-                    {sku.softeningPoint || '—'}
-                  </td>
-                  <td className="py-3 px-3 align-middle text-xs text-slate-600 whitespace-nowrap">
-                    {sku.acidValue || '—'}
-                  </td>
-                  <td className="py-3 px-3 align-middle text-xs text-slate-600 whitespace-nowrap">
-                    {sku.color || '—'}
-                  </td>
+                  {specs.map((spec) => (
+                    <td
+                      key={spec.key}
+                      className="py-3 px-3 align-middle text-xs text-slate-600 whitespace-nowrap"
+                    >
+                      {formatSpecValue(sku, spec) || '—'}
+                    </td>
+                  ))}
                   <td className="py-3 px-3 align-middle text-xs font-semibold text-slate-900 whitespace-nowrap">
                     {priceLabel || (
                       <span className="font-normal text-primary">
@@ -123,40 +170,31 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
                       </span>
                     )}
                   </td>
-                  <td className="py-3 pl-3 align-middle">
+                  <td className="py-3 pl-3 align-middle whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
                       {sku.tdsUrl && (
                         <a
                           href={sku.tdsUrl}
-                          onClick={(e) => downloadTds(e, { productId: sku._id, tdsUrl: sku.tdsUrl })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            downloadTds(e, { productId: sku._id, tdsUrl: sku.tdsUrl });
+                          }}
                           target="_blank"
                           rel="noopener noreferrer"
                           title={t('product.downloadTds')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-accent/10 text-accent hover:bg-accent hover:text-white transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-accent/10 text-accent hover:bg-accent hover:text-white transition-colors whitespace-nowrap flex-shrink-0"
                         >
                           <FiDownload size={11} />
                           TDS
                         </a>
                       )}
-                      <button
-                        type="button"
-                        onClick={(e) => handleAdd(e, sku)}
-                        disabled={inBag}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
-                          inBag
-                            ? 'bg-primary-50 text-primary-700 cursor-default'
-                            : 'bg-slate-900 text-white hover:bg-primary'
-                        }`}
-                      >
-                        <FiFileText size={11} />
-                        {inBag ? t('product.addedToQuote') : t('product.requestQuote')}
-                      </button>
                       <Link
-                        to={`/${lang}/products/${sku._id}`}
-                        aria-label={t('product.viewDetails')}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-primary hover:bg-primary-50 transition-colors"
+                        to={`/${lang}/quote?product=${sku._id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 text-white hover:bg-primary transition-colors whitespace-nowrap flex-shrink-0"
                       >
-                        <FiArrowRight size={13} />
+                        <FiFileText size={11} className="flex-shrink-0" />
+                        <span className="whitespace-nowrap">{t('product.requestQuote')}</span>
                       </Link>
                     </div>
                   </td>
@@ -170,8 +208,10 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
       {/* ── Mobile: card ───────────────────────────────────────────────── */}
       <div className="md:hidden space-y-3">
         {skus.map((sku, index) => {
-          const inBag = isInBag(sku._id);
           const priceLabel = formatPrice(sku, lang);
+          const specEntries = specs
+            .map((spec) => ({ ...spec, value: formatSpecValue(sku, spec) }))
+            .filter((spec) => spec.value);
           return (
             <motion.div
               key={sku._id}
@@ -201,40 +241,33 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
                   </span>
                   <Link
                     to={`/${lang}/products/${sku._id}`}
-                    className="block text-sm font-medium text-slate-900 hover:text-primary transition-colors line-clamp-2 mt-1"
+                    className="block text-sm font-medium text-slate-900 hover:text-primary transition-colors mt-1"
                   >
                     {sku.name}
                   </Link>
                 </div>
               </div>
 
-              {(sku.softeningPoint || sku.acidValue || sku.color) && (
+              {specEntries.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-3">
-                  {sku.softeningPoint && (
-                    <span className="text-[11px] text-orange-700 bg-orange-50 px-2 py-0.5 rounded-md">
-                      {t('product.softeningPoint')}: {sku.softeningPoint}
+                  {specEntries.map((spec) => (
+                    <span
+                      key={spec.key}
+                      className="text-[11px] text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md"
+                    >
+                      {spec.label}: {spec.value}
                     </span>
-                  )}
-                  {sku.acidValue && (
-                    <span className="text-[11px] text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
-                      {t('product.acidValue')}: {sku.acidValue}
-                    </span>
-                  )}
-                  {sku.color && (
-                    <span className="text-[11px] text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
-                      {t('product.color')}: {sku.color}
-                    </span>
-                  )}
+                  ))}
                 </div>
               )}
 
               <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
-                <span className="text-xs font-semibold text-slate-900">
+                <span className="text-xs font-semibold text-slate-900 whitespace-nowrap">
                   {priceLabel || (
                     <span className="font-normal text-primary">{t('product.contactUs')}</span>
                   )}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-shrink-0">
                   {sku.tdsUrl && (
                     <a
                       href={sku.tdsUrl}
@@ -247,19 +280,13 @@ const SkuTable = ({ skus = [], lang = 'vi' }) => {
                       TDS
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={(e) => handleAdd(e, sku)}
-                    disabled={inBag}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium ${
-                      inBag
-                        ? 'bg-primary-50 text-primary-700 cursor-default'
-                        : 'bg-slate-900 text-white hover:bg-primary'
-                    }`}
+                  <Link
+                    to={`/${lang}/quote?product=${sku._id}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 text-white hover:bg-primary whitespace-nowrap flex-shrink-0"
                   >
-                    <FiFileText size={11} />
-                    {inBag ? t('product.addedToQuote') : t('product.requestQuote')}
-                  </button>
+                    <FiFileText size={11} className="flex-shrink-0" />
+                    <span className="whitespace-nowrap">{t('product.requestQuote')}</span>
+                  </Link>
                 </div>
               </div>
             </motion.div>

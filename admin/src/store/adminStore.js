@@ -72,6 +72,7 @@ export const useAdminStore = create(
           remove: adminApi.deleteProduct,
           removeMany: adminApi.deleteProducts,
           reorder: undefined,
+          bulkUpdate: adminApi.bulkUpdateProducts,
         })(set, get),
 
         // ── 9 new slices ──────────────────────────────────────

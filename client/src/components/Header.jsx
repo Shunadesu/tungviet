@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiSearch,
   FiFileText,
-  FiUser,
   FiMenu,
   FiX,
   FiMapPin,
@@ -16,9 +15,6 @@ import {
 } from 'react-icons/fi';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext';
-import { useAuthDrawer } from '../context/AuthDrawerContext';
-import { useQuoteBag } from '../context/QuoteBagContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
@@ -220,9 +216,6 @@ const MarketsDropdown = ({ onClose, lang, markets, marketsLoading }) => {
 // ─── Main Header ──────────────────────────────────────────────────────────────
 const Header = () => {
   const { t, i18n } = useTranslation();
-  const { user, logout } = useAuth();
-  const { openAuthDrawer } = useAuthDrawer();
-  const { count } = useQuoteBag();
   const { count: wishlistCount } = useWishlist();
   const { count: compareCount } = useCompare();
   const { logoUrl, loading: configLoading, heroSlides } = useSiteConfig();
@@ -384,10 +377,6 @@ const Header = () => {
           active ? 'bg-primary text-white' : 'text-gray-500 hover:text-primary'
         }`;
 
-  const loginClass = transparent
-    ? 'text-xs font-medium text-white hover:underline ml-1 hidden sm:inline'
-    : 'text-xs font-medium text-primary hover:underline ml-1 hidden sm:inline';
-
   const mobileLinkClass = transparent
     ? 'py-2 px-1 text-sm text-white/90 hover:text-white hover:bg-white/10'
     : 'py-2 px-1 text-sm text-gray-700 hover:text-primary hover:bg-gray-50';
@@ -502,20 +491,20 @@ const Header = () => {
               <FiSearch size={18} />
             </button>
 
-            {user && (
-              <Link
-                to={`/${currentLang}/wishlist`}
-                className={`${iconClass} relative hidden sm:inline-flex`}
-                aria-label={t('nav.wishlist')}
-              >
-                <FiHeart size={18} />
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-medium">
-                    {wishlistCount}
-                  </span>
-                )}
-              </Link>
-            )}
+            {/* Yêu thích lưu trong trình duyệt (localStorage) nên hiện với mọi khách,
+                không phụ thuộc tài khoản. */}
+            <Link
+              to={`/${currentLang}/wishlist`}
+              className={`${iconClass} relative hidden sm:inline-flex`}
+              aria-label={t('nav.wishlist')}
+            >
+              <FiHeart size={18} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-medium">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
 
             <Link
               to={`/${currentLang}/products/compare`}
@@ -530,13 +519,8 @@ const Header = () => {
               )}
             </Link>
 
-            <Link to={`/${currentLang}/quote`} className={`${iconClass} relative`} aria-label={t('nav.quote')}>
+            <Link to={`/${currentLang}/quote`} className={iconClass} aria-label={t('nav.quote')}>
               <FiFileText size={18} />
-              {count > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-accent text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-medium">
-                  {count}
-                </span>
-              )}
             </Link>
 
             <div className={localePillClass}>
@@ -552,30 +536,6 @@ const Header = () => {
                 </button>
               ))}
             </div>
-
-            {user ? (
-              <div className="relative group">
-                <button className={iconClass} aria-label={t('nav.account')}>
-                  <FiUser size={18} />
-                </button>
-                <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg shadow-lg border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 text-gray-800">
-                  <div className="p-2 border-b">
-                    <p className="text-xs font-medium truncate">{user.name}</p>
-                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                  </div>
-                  <Link to={`/${currentLang}/orders`} className="block px-3 py-2 text-xs hover:bg-gray-50">
-                    {t('header.orders')}
-                  </Link>
-                  <button onClick={logout} className="w-full text-left px-3 py-2 text-xs text-red-500 hover:bg-gray-50">
-                    {t('header.logout')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" onClick={() => openAuthDrawer('login')} className={loginClass}>
-                {t('header.login')}
-              </button>
-            )}
 
             <button onClick={() => setMenuOpen(!menuOpen)} className={`md:hidden ${iconClass}`} aria-label={t('header.openMenu')}>
               {menuOpen ? <FiX size={18} /> : <FiMenu size={18} />}
@@ -681,24 +641,6 @@ const Header = () => {
                     </button>
                   ))}
                 </div>
-                {!user && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => { openAuthDrawer('login'); setMenuOpen(false); }}
-                      className={`py-2 px-1 text-sm font-medium text-left ${transparent ? 'text-white' : 'text-primary'}`}
-                    >
-                      {t('header.login')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { openAuthDrawer('register'); setMenuOpen(false); }}
-                      className={`py-2 px-1 text-sm font-medium text-left ${transparent ? 'text-white' : 'text-primary'}`}
-                    >
-                      {t('header.register')}
-                    </button>
-                  </>
-                )}
               </div>
             </motion.nav>
           )}

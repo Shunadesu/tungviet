@@ -6,6 +6,7 @@ import { AppError } from '../utils/AppError.js';
 import { resolveLocale } from '../utils/i18n.js';
 import { toAbsoluteUploadUrls } from '../utils/imageUrl.js';
 import { logger } from '../utils/logger.js';
+import { cloneSampleGlobalPartners } from '../data/globalPartners.sample.js';
 
 const requireString = (value, field) => {
   if (typeof value !== 'string') {
@@ -471,21 +472,16 @@ export const updateEcovadis = async (req, res, next) => {
   }
 };
 
-const sanitizeTestimonial = (body = {}) => {
-  let rating = Number(body.rating);
-  if (!Number.isFinite(rating)) rating = 5;
-  rating = Math.max(1, Math.min(5, rating));
-  return {
-    author: localePair(body.author, 120),
-    role: localePair(body.role, 120),
-    company: localePair(body.company, 200),
-    quote: localePair(body.quote, 1000),
-    avatarUrl: trimText(body.avatarUrl, 500),
-    rating,
-    order: Number.isFinite(Number(body.order)) ? Number(body.order) : 0,
-    active: body.active === false ? false : true,
-  };
-};
+const sanitizeTestimonial = (body = {}) => ({
+  author: localePair(body.author, 120),
+  role: localePair(body.role, 120),
+  company: localePair(body.company, 200),
+  quote: localePair(body.quote, 1000),
+  country: localePair(body.country, 80),
+  avatarUrl: trimText(body.avatarUrl, 500),
+  order: Number.isFinite(Number(body.order)) ? Number(body.order) : 0,
+  active: body.active === false ? false : true,
+});
 
 export const updateTestimonials = async (req, res, next) => {
   try {
@@ -501,10 +497,96 @@ export const updateTestimonials = async (req, res, next) => {
   }
 };
 
+/** Lấy danh sách testimonial (dạng song ngữ, dùng cho trang quản trị Admin). */
+export const getTestimonials = async (req, res, next) => {
+  try {
+    const items = await siteConfigService.getTestimonials();
+    return apiResponse.ok(res, items);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Thêm một testimonial mới. */
+export const addTestimonial = async (req, res, next) => {
+  try {
+    const payload = sanitizeTestimonial(req.body || {});
+    // `order` do server quyết định (luôn thêm vào cuối).
+    delete payload.order;
+    const created = await siteConfigService.addTestimonial(payload);
+    return apiResponse.ok(res, created, 'Thêm đánh giá thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Cập nhật một testimonial theo id. */
+export const updateTestimonialById = async (req, res, next) => {
+  try {
+    const payload = sanitizeTestimonial(req.body || {});
+    delete payload.order;
+    const updated = await siteConfigService.updateTestimonial(req.params.id, payload);
+    if (!updated) {
+      throw AppError.notFound('Không tìm thấy đánh giá');
+    }
+    return apiResponse.ok(res, updated, 'Cập nhật đánh giá thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Xoá một testimonial theo id. */
+export const deleteTestimonial = async (req, res, next) => {
+  try {
+    const removed = await siteConfigService.removeTestimonial(req.params.id);
+    if (!removed) {
+      throw AppError.notFound('Không tìm thấy đánh giá');
+    }
+    return apiResponse.ok(res, null, 'Xoá đánh giá thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Nạp dữ liệu mẫu cho section "Đối tác toàn cầu".
+ * body: { mode?: 'append' | 'replace' } — mặc định 'append'.
+ */
+export const seedTestimonials = async (req, res, next) => {
+  try {
+    const mode = req.body?.mode === 'replace' ? 'replace' : 'append';
+    const samples = cloneSampleGlobalPartners().map((item, idx) => ({
+      ...sanitizeTestimonial(item),
+      order: idx,
+    }));
+    const result = await siteConfigService.seedTestimonials(samples, mode);
+    return apiResponse.ok(
+      res,
+      result,
+      mode === 'replace'
+        ? `Đã thay thế danh sách bằng ${result.added} đối tác mẫu`
+        : `Đã thêm ${result.added} đối tác mẫu`,
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Đặt lại thứ tự hiển thị (body: { order: [id1, id2, ...] }). */
+export const reorderTestimonials = async (req, res, next) => {
+  try {
+    const order = Array.isArray(req.body?.order) ? req.body.order : [];
+    const items = await siteConfigService.reorderTestimonials(order);
+    return apiResponse.ok(res, items, 'Cập nhật thứ tự thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const HOME_SECTION_KEYS = [
   'hero', 'whyUs', 'process', 'featuredProducts', 'newProducts', 'popularProducts',
   'markets', 'industries', 'fastFacts', 'coreValues', 'certificates', 'testimonials',
-  'blog', 'partners', 'members', 'quoteSection', 'locations',
+  'blog', 'partners', 'members', 'quoteSection', 'locations', 'ecovadis',
 ];
 
 const sanitizeHomeSection = (body = {}) => {

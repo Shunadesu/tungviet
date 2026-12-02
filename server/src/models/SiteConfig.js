@@ -158,8 +158,11 @@ const testimonialSchema = new mongoose.Schema(
       vi: { type: String, trim: true, default: '' },
       en: { type: String, trim: true, default: '' },
     },
+    country: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
     avatarUrl: { type: String, default: '' },
-    rating: { type: Number, min: 1, max: 5, default: 5 },
     order: { type: Number, default: 0 },
     active: { type: Boolean, default: true },
   },

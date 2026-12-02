@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import QuoteSection from './QuoteSection';
+import SolutionBannerSection from './SolutionBannerSection';
 import SeoMeta from './SeoMeta';
 import FloatingContactBar from './FloatingContactBar';
 import SkipLink from './SkipLink';
@@ -47,6 +48,8 @@ const Layout = () => {
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <Outlet />
       </main>
+      {/* Banner ảnh full-bleed, nằm ngay phía trên section "Nhận báo giá" */}
+      <SolutionBannerSection />
       {quoteSection && (
         <QuoteSection
           data={quoteSection}

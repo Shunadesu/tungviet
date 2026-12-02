@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FiSearch, FiX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import ProductLineCard from '../components/ProductLineCard';
+import ProductLineTable from '../components/ProductLineTable';
 import PageHero from '../components/PageHero';
 import ProductFilterTopBar from '../components/ProductFilterTopBar';
 import ActiveFilterChips from '../components/ActiveFilterChips';
@@ -254,6 +254,18 @@ const ProductList = () => {
       });
     });
 
+    // 2b. Tổng số SKU của mỗi product line, KHÔNG áp bộ lọc — dùng để hiển thị
+    //     "x / y SKU" giống chế độ gom nhóm ở server.
+    const totalByLine = new Map();
+    skus.forEach((sku) => {
+      const lines = Array.isArray(sku.productLines) ? sku.productLines : [];
+      lines.forEach((line) => {
+        const lineId = String(typeof line === 'object' ? line._id : line);
+        if (!lineId) return;
+        totalByLine.set(lineId, (totalByLine.get(lineId) || 0) + 1);
+      });
+    });
+
     // 3. Ghép với thông tin product line đầy đủ (ảnh, mô tả, tên)
     let result = productLines
       .map((line) => {
@@ -277,6 +289,7 @@ const ProductList = () => {
           line,
           skus: countedSkus,
           skuCount: countedSkus.length,
+          totalSkuCount: totalByLine.get(String(line._id)) || countedSkus.length,
           // SKU mới nhất / nhiều view nhất — dùng cho sắp xếp
           newestAt: countedSkus.reduce(
             (max, s) => Math.max(max, new Date(s.createdAt || 0).getTime()),
@@ -512,17 +525,7 @@ const ProductList = () => {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-              {visibleGroups.map((group, index) => (
-                <ProductLineCard
-                  key={group.line._id}
-                  productLine={group.line}
-                  skuCount={group.skuCount}
-                  index={index}
-                  lang={lang}
-                />
-              ))}
-            </div>
+            <ProductLineTable groups={visibleGroups} lang={lang} />
             <LoadMore
               hasMore={hasMore}
               loading={serverMode ? serverLoadingMore : false}

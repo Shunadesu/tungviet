@@ -102,7 +102,7 @@ const Locations = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen pb-16"
+      className="min-h-screen"
     >
       <SEO
         title={heroTitle}

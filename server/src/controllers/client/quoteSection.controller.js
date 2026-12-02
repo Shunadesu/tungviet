@@ -1,20 +1,5 @@
-import jwt from 'jsonwebtoken';
 import QuoteSubmission from '../../models/QuoteSubmission.js';
-import User from '../../models/User.js';
 import { apiResponse } from '../../utils/apiResponse.js';
-
-// Đọc token nếu có; token sai/hết hạn thì coi như khách vãng lai, không chặn gửi.
-const optionalUserId = async (req) => {
-  const token = req.header('Authorization')?.replace('Bearer ', '');
-  if (!token) return null;
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.userId).select('_id isActive');
-    return user && user.isActive ? user._id : null;
-  } catch {
-    return null;
-  }
-};
 
 const sanitizeItems = (raw) => {
   if (!Array.isArray(raw)) return [];
@@ -39,8 +24,8 @@ export const submitQuote = async (req, res, next) => {
       email,
       phone,
       company,
+      productInfo,
       message,
-      preferredContact,
       items,
       productType,
       market,
@@ -51,18 +36,22 @@ export const submitQuote = async (req, res, next) => {
     if (!phone?.trim()) return apiResponse.badRequest(res, 'Số điện thoại là bắt buộc');
 
     const sanitizedItems = sanitizeItems(items);
-    // items[] là optional — chỉ bắt buộc với QuoteBag flow (QuoteRequest).
-    // Form CTA trên Home (QuoteSection.jsx) và form sidebar (QuoteForm) chỉ
-    // gửi productType/market hoặc product text, không có items[].
+    // items[] là optional — form báo giá mới chỉ gửi productInfo (text).
+    // Field items vẫn được nhận để tương thích với các client cũ và để
+    // các bản ghi lịch sử trong admin vẫn hiển thị được.
 
     const submission = new QuoteSubmission({
-      userId: await optionalUserId(req),
+      // Trang khách hàng không có tài khoản nên bản ghi không gắn user.
+      // Field userId giữ lại cho các bản ghi cũ đã tồn tại trong DB.
+      userId: null,
       name: String(name).trim().slice(0, 120),
       email: String(email).trim().toLowerCase().slice(0, 160),
       phone: String(phone).trim().slice(0, 30),
       company: typeof company === 'string' ? company.trim().slice(0, 160) : '',
+      productInfo: typeof productInfo === 'string' ? productInfo.trim().slice(0, 2000) : '',
       message: typeof message === 'string' ? message.trim().slice(0, 2000) : '',
-      preferredContact: preferredContact === 'phone' ? 'phone' : 'email',
+      // Yêu cầu báo giá luôn được xử lý qua email.
+      preferredContact: 'email',
       items: sanitizedItems,
       productType: typeof productType === 'string' ? productType.slice(0, 200) : '',
       market: typeof market === 'string' ? market.slice(0, 200) : '',

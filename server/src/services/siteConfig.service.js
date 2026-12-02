@@ -1,5 +1,6 @@
 import SiteConfig, { SITE_CONFIG_ID } from '../models/SiteConfig.js';
 import { cacheStore, invalidatePublicCache, invalidateHomeCache } from '../utils/cache.js';
+import { localizeTestimonial } from '../utils/publicLocalize.js';
 
 const PUBLIC_KEY = (locale) => `public:site-config:${locale}`;
 
@@ -124,26 +125,6 @@ const localizeCertificate = (c, locale) => {
     externalUrl: c.externalUrl || '',
     order: typeof c.order === 'number' ? c.order : 0,
     active: c.active !== false,
-  };
-};
-
-const localizeTestimonial = (t, locale) => {
-  if (!t) return t;
-  const pick = (field) => {
-    const vi = t?.[field]?.vi || '';
-    const en = t?.[field]?.en || '';
-    return locale === 'en' && en.trim() ? en : vi;
-  };
-  return {
-    _id: t._id,
-    author: pick('author'),
-    role: pick('role'),
-    company: pick('company'),
-    quote: pick('quote'),
-    avatarUrl: t.avatarUrl || '',
-    rating: typeof t.rating === 'number' ? t.rating : 5,
-    order: typeof t.order === 'number' ? t.order : 0,
-    active: t.active !== false,
   };
 };
 
@@ -565,6 +546,107 @@ export const siteConfigService = {
     invalidatePublicCache();
     invalidateHomeCache();
     return config;
+  },
+
+  /** Đọc mảng testimonial hiện tại (dạng plain object) để thao tác từng item. */
+  async getTestimonials() {
+    const config = await this.getConfig();
+    return (config.testimonials || []).map((t) => ({
+      _id: t._id,
+      author: { vi: t.author?.vi || '', en: t.author?.en || '' },
+      role: { vi: t.role?.vi || '', en: t.role?.en || '' },
+      company: { vi: t.company?.vi || '', en: t.company?.en || '' },
+      quote: { vi: t.quote?.vi || '', en: t.quote?.en || '' },
+      country: { vi: t.country?.vi || '', en: t.country?.en || '' },
+      avatarUrl: t.avatarUrl || '',
+      order: typeof t.order === 'number' ? t.order : 0,
+      active: t.active !== false,
+    }));
+  },
+
+  /** Thêm một testimonial mới, tự gán order = cuối danh sách. */
+  async addTestimonial(payload) {
+    const items = await this.getTestimonials();
+    items.push({ ...payload, order: items.length });
+    const config = await this.updateTestimonials(items);
+    const list = config.testimonials || [];
+    return list[list.length - 1];
+  },
+
+  /** Cập nhật một testimonial theo id. Trả về null nếu không tìm thấy. */
+  async updateTestimonial(id, payload) {
+    const items = await this.getTestimonials();
+    const idx = items.findIndex((t) => String(t._id) === String(id));
+    if (idx === -1) return null;
+    items[idx] = { ...items[idx], ...payload, _id: items[idx]._id };
+    await this.updateTestimonials(items);
+    return items[idx];
+  },
+
+  /** Xoá một testimonial theo id. */
+  async removeTestimonial(id) {
+    const items = await this.getTestimonials();
+    const next = items.filter((t) => String(t._id) !== String(id));
+    if (next.length === items.length) return null;
+    await this.updateTestimonials(next.map((t, idx) => ({ ...t, order: idx })));
+    return true;
+  },
+
+  /** Đặt lại thứ tự theo danh sách id đưa vào (body.order). */
+  async reorderTestimonials(orderIds) {
+    const items = await this.getTestimonials();
+    const byId = new Map(items.map((t) => [String(t._id), t]));
+    const next = [];
+    (orderIds || []).forEach((id) => {
+      const item = byId.get(String(id));
+      if (item) {
+        next.push(item);
+        byId.delete(String(id));
+      }
+    });
+    // Giữ lại các item không có trong danh sách id (an toàn dữ liệu).
+    byId.forEach((item) => next.push(item));
+    await this.updateTestimonials(next.map((t, idx) => ({ ...t, order: idx })));
+    return next;
+  },
+
+  /**
+   * Nạp dữ liệu mẫu cho section "Đối tác toàn cầu".
+   *
+   * @param {Array}  samples danh sách mẫu (đã sanitize)
+   * @param {'append'|'replace'} mode
+   *   - 'append'  : bổ sung các mục chưa có, giữ nguyên mục cũ
+   *   - 'replace' : ghi đè toàn bộ danh sách bằng dữ liệu mẫu
+   */
+  async seedTestimonials(samples, mode = 'append') {
+    // Khoá nhận diện: cùng tác giả + công ty => cùng một đối tác.
+    const keyOf = (t) =>
+      [t.author?.vi || t.author?.en, t.company?.vi || t.company?.en]
+        .join('|')
+        .trim()
+        .toLowerCase();
+
+    const existing = mode === 'replace' ? [] : await this.getTestimonials();
+    const seen = new Set(existing.map(keyOf));
+    const next = [...existing];
+    let added = 0;
+
+    samples.forEach((s) => {
+      const key = keyOf(s);
+      if (seen.has(key)) return;
+      seen.add(key);
+      next.push({ ...s, order: next.length });
+      added += 1;
+    });
+
+    const config = await this.updateTestimonials(next);
+    const items = config.testimonials || [];
+    return {
+      added,
+      skipped: samples.length - added,
+      total: items.length,
+      items,
+    };
   },
 
   async updateHomeSections(items) {

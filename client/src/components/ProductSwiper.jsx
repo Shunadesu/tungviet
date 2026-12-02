@@ -6,32 +6,46 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-const ProductSwiper = ({ products, title }) => {
+/**
+ * ProductSwiper - carousel sản phẩm (khối "Slide" của wireframe).
+ *
+ * Component này chỉ lo render giao diện; nguồn dữ liệu do component cha
+ * (`FeaturedProductsCarousel`) cung cấp qua prop `products`.
+ */
+const ProductSwiper = ({ products = [], title, subtitle, eyebrow }) => {
+  if (!products || products.length === 0) return null;
+
   return (
-    <div className="py-4">
-      {title && (
-        <motion.h2
+    <div>
+      {(title || eyebrow) && (
+        <motion.div
           initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="section-title"
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.45 }}
+          className="mb-8"
         >
-          {title}
-        </motion.h2>
+          {eyebrow && (
+            <span className="heading-eyebrow mb-2 inline-block">{eyebrow}</span>
+          )}
+          <h2 className="heading-section">{title}</h2>
+          {subtitle && <p className="mt-3 text-sm md:text-base text-slate-600 max-w-2xl">{subtitle}</p>}
+        </motion.div>
       )}
-      
+
       <Swiper
         modules={[Navigation, Pagination, Autoplay]}
         spaceBetween={16}
-        slidesPerView={2}
+        slidesPerView={1}
         navigation
         pagination={{ clickable: true }}
-        autoplay={{ delay: 3000, disableOnInteraction: false }}
+        autoplay={{ delay: 4000, disableOnInteraction: false }}
         breakpoints={{
-          640: { slidesPerView: 3 },
-          768: { slidesPerView: 4 },
-          1024: { slidesPerView: 5 },
+          480: { slidesPerView: 2 },
+          768: { slidesPerView: 3 },
+          1280: { slidesPerView: 4 },
         }}
-        className="pb-8"
+        className="pb-10"
       >
         {products.map((product, index) => (
           <SwiperSlide key={product._id}>
