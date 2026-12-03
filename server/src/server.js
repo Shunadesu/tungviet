@@ -105,6 +105,8 @@ const PRODUCTION_ALLOWED_ORIGINS = [
 const DEV_ALLOWED_ORIGINS = [
   'http://localhost:3000',
   'http://localhost:3001',
+  // App báo giá (estimate/) chạy dev ở cổng 5174.
+  'http://localhost:5174',
 ];
 
 const parseList = (value) =>

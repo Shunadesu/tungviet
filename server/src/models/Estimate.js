@@ -10,6 +10,11 @@ const estimateSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  featureEn: {
+    type: String,
+    default: '',
+    trim: true,
+  },
   requirement: {
     type: String,
     default: '',
@@ -23,11 +28,10 @@ const estimateSchema = new mongoose.Schema({
     enum: ['Low', 'Medium', 'High'],
     default: 'Medium',
   },
-  estimatedHours: {
-    type: Number,
-    required: true,
-    min: 0,
-    default: 0,
+  group: {
+    type: String,
+    default: 'Phát triển website',
+    trim: true,
   },
   hourlyRate: {
     type: Number,
@@ -36,12 +40,6 @@ const estimateSchema = new mongoose.Schema({
     default: 0,
   },
   totalCost: {
-    type: Number,
-    required: true,
-    min: 0,
-    default: 0,
-  },
-  estimatedDays: {
     type: Number,
     required: true,
     min: 0,

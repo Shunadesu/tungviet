@@ -18,6 +18,34 @@ body {
   color: #1B5E20;
 }
 
+/* ── Ẩn thanh scrollbar nhưng vẫn cuộn được ─────────────────────────
+   Dùng cho toàn bộ admin: thanh cuộn bị ẩn hoàn toàn, chuột/làn phím
+   vẫn cuộn bình thường. `scrollbar-width` cho Firefox, `::-webkit-scrollbar`
+   cho Chrome/Edge/Safari, `-ms-overflow-style` cho Edge cũ.
+   ------------------------------------------------------------------ */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Áp dụng cho mọi phần tử cuộn được (sidebar, bảng, vùng nội dung) */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 @layer components {
   .btn-primary {
     @apply bg-primary text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-primary-light;

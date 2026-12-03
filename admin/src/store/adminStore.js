@@ -166,16 +166,6 @@ export const useAdminStore = create(
           removeMany: undefined,
           reorder: undefined,
         })(set, get),
-
-        estimates: createEntitySlice('estimates', {
-          getOne: adminApi.getEstimate,
-          getAll: adminApi.getEstimates,
-          create: adminApi.createEstimate,
-          update: adminApi.updateEstimate,
-          remove: adminApi.deleteEstimate,
-          removeMany: undefined,
-          reorder: undefined,
-        })(set, get),
       }),
       {
         name: 'admin-store',

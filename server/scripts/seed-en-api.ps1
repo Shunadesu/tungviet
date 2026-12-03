@@ -1,5 +1,5 @@
 $token = ""
-$base = "http://localhost:9007"
+$base = "https://tungviet.fun"
 
 $loginBody = '{"email":"admin@zuna.vn","password":"admin123"}'
 $loginRes = Invoke-WebRequest -Uri "$base/api/auth/login" -Method POST -Body $loginBody -ContentType "application/json" -UseBasicParsing

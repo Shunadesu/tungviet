@@ -13,11 +13,11 @@ XLSX.set_fs(fs);
 
 const COLUMN_MAPPING = {
   'STT': 'stt',
+  'Nhóm': 'group',
   'Nội dung': 'feature',
+  'Nội dung (EN)': 'featureEn',
   'Phạm vi công việc': 'description',
   'Độ phức tạp': 'complexity',
-  'Thời gian ước tính': 'estimatedHours',
-  'Ngày': 'estimatedDays',
   'Đơn giá': 'hourlyRate',
   'Thành tiền': 'totalCost',
   'Ghi chú': 'notes',
@@ -29,7 +29,7 @@ function parseValue(key, value) {
     return null;
   }
 
-  const numKeys = ['stt', 'estimatedHours', 'estimatedDays', 'hourlyRate', 'totalCost'];
+  const numKeys = ['stt', 'hourlyRate', 'totalCost'];
   if (numKeys.includes(key)) {
     if (typeof value === 'number') return value;
     const parsed = parseFloat(String(value).replace(/[^\d.-]/g, ''));
@@ -51,12 +51,12 @@ function transformRow(row, headers) {
 
   return {
     stt: transformed.stt ?? 0,
+    group: transformed.group || 'Phát triển website',
     feature: transformed.feature || '',
+    featureEn: transformed.featureEn || '',
     description: transformed.description || '',
     complexity: ['Low', 'Medium', 'High'].includes(transformed.complexity)
       ? transformed.complexity : 'Medium',
-    estimatedHours: transformed.estimatedHours ?? 0,
-    estimatedDays: transformed.estimatedDays ?? 0,
     hourlyRate: transformed.hourlyRate ?? 0,
     totalCost: transformed.totalCost ?? 0,
     notes: transformed.notes || '',
@@ -102,15 +102,11 @@ async function importEstimate(filePath) {
 
     const summary = {
       totalItems: saved.length,
-      totalHours: saved.reduce((sum, e) => sum + (e.estimatedHours || 0), 0),
-      totalDays: saved.reduce((sum, e) => sum + (e.estimatedDays || 0), 0),
       totalCost: saved.reduce((sum, e) => sum + (e.totalCost || 0), 0),
     };
 
     console.log('\n--- Summary ---');
     console.log(`Total Items: ${summary.totalItems}`);
-    console.log(`Total Hours: ${summary.totalHours}`);
-    console.log(`Total Days: ${summary.totalDays}`);
     console.log(`Total Cost: ${summary.totalCost.toLocaleString('vi-VN')} VND`);
 
     await mongoose.disconnect();

@@ -39,8 +39,6 @@ import PostCategoryList from './pages/postCategories/PostCategoryList';
 import CategoryList from './pages/categories/CategoryList';
 import CategoryForm from './pages/categories/CategoryForm';
 import OrderList from './pages/orders/OrderList';
-import EstimateList from './pages/estimates/EstimateList';
-import EstimateForm from './pages/estimates/EstimateForm';
 import Analytics from './pages/analytics/Analytics';
 import AppearanceOverview from './pages/settings/AppearanceOverview';
 import HeroSlidesSettings from './pages/settings/HeroSlidesSettings';
@@ -287,21 +285,6 @@ function App() {
               <Route path="/orders" element={
                 <ProtectedRoute>
                   <OrderList />
-                </ProtectedRoute>
-              } />
-              <Route path="/estimates" element={
-                <ProtectedRoute>
-                  <EstimateList />
-                </ProtectedRoute>
-              } />
-              <Route path="/estimates/new" element={
-                <ProtectedRoute>
-                  <EstimateForm />
-                </ProtectedRoute>
-              } />
-              <Route path="/estimates/:id/edit" element={
-                <ProtectedRoute>
-                  <EstimateForm />
                 </ProtectedRoute>
               } />
               <Route path="/analytics" element={

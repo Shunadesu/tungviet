@@ -24,7 +24,6 @@ import {
   FiLayers,
   FiList,
   FiGlobe,
-  FiClipboard,
 } from 'react-icons/fi';
 import { GiPlantRoots } from 'react-icons/gi';
 import { useEffect } from 'react';
@@ -170,7 +169,6 @@ const interfaceMenu = {
 const standaloneItems = [
   { path: '/locations', icon: <FiMapPin size={18} />, label: 'Địa điểm' },
   { path: '/orders', icon: <FiShoppingBag size={18} />, label: 'Đơn hàng' },
-  { path: '/estimates', icon: <FiClipboard size={18} />, label: 'Báo giá' },
   { path: '/analytics', icon: <FiActivity size={18} />, label: 'Thống kê truy cập' },
 ];
 

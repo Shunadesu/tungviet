@@ -45,8 +45,6 @@ const buildDoc = (item) => ({
   requirement: item.requirement,
   description: item.description,
   complexity: 'Medium',
-  estimatedHours: 0,
-  estimatedDays: 0,
   hourlyRate: HOURLY_RATE,
   totalCost: 0,
   notes: '',
@@ -78,7 +76,7 @@ const run = async () => {
     all.forEach((doc) => {
       console.log(
         `  ${String(doc.stt).padStart(2)}. ${doc.feature} ` +
-          `(${doc.estimatedHours}h / ${doc.estimatedDays} ngày / ${doc.totalCost.toLocaleString('vi-VN')} đ)`
+          `(${doc.totalCost.toLocaleString('vi-VN')} đ)`
       );
     });
 

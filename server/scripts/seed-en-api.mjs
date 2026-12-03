@@ -30,7 +30,7 @@ const PRODUCT_EN = [
   { vi: 'Cây Sen Đá', nameEn: 'Succulent', descriptionEn: 'Various succulent species with beautifully arranged fleshy leaves. Easy to care for, perfect for desks and shelves.' },
 ];
 
-const BASE = 'http://localhost:9007';
+const BASE = 'https://tungviet.fun';
 
 async function login() {
   const res = await fetch(`${BASE}/api/auth/login`, {

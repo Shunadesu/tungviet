@@ -9,6 +9,7 @@ zuna-tungviet/
 ├── server/          # Backend API (Express + MongoDB)
 ├── client/          # Frontend cho khách hàng (React + Vite)
 ├── admin/           # Dashboard quản trị (React + Vite)
+├── estimate/        # Trang báo giá dự án (React + Vite) — xem công khai
 ├── README.md        # Tài liệu chi tiết
 ├── install.bat      # Script cài đặt (Windows)
 └── install.sh       # Script cài đặt (Linux/Mac)
@@ -83,7 +84,7 @@ cd server
 npm run dev
 ```
 
-Server chạy tại: http://localhost:9007
+Server chạy tại: https://tungviet.fun
 
 ### 4. Chạy Client (Terminal mới)
 
@@ -102,6 +103,18 @@ npm run dev
 ```
 
 Admin chạy tại: http://localhost:3001
+
+### 6. Chạy App Báo giá (Terminal mới)
+
+```bash
+cd estimate
+npm run dev
+```
+
+App báo giá chạy tại: http://localhost:5174
+
+> Trang báo giá xem **công khai**. Chỉ tài khoản nội bộ (quản trị viên / biên tập viên)
+> đăng nhập mới thêm / sửa / xoá được hạng mục.
 
 ## Tài khoản Demo
 

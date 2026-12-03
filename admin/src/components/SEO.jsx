@@ -12,7 +12,7 @@ const SEO = ({
   const siteName = ' Tungviet Admin';
   const defaultTitle = ' Tungviet - Admin Dashboard';
   const defaultDescription =
-    'Admin dashboard for managing products, categories, orders, and estimates at  Tungviet.';
+    'Admin dashboard for managing products, categories, and orders at Tungviet.';
   const siteUrl = 'https://admin.tungviet.fun';
 
   const finalTitle = title ? `${title} | ${siteName}` : defaultTitle;

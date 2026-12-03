@@ -2,15 +2,16 @@ import Estimate from '../models/Estimate.js';
 import { AppError } from '../utils/AppError.js';
 
 const ALLOWED_COMPLEXITY = ['Low', 'Medium', 'High'];
+const DEFAULT_GROUP = 'Phát triển website';
 
 const toDoc = (item) => ({
   stt: Number(item.stt) || 0,
   feature: item.feature,
+  featureEn: item.featureEn || '',
   requirement: item.requirement || '',
   description: item.description || '',
   complexity: ALLOWED_COMPLEXITY.includes(item.complexity) ? item.complexity : 'Medium',
-  estimatedHours: Number(item.estimatedHours) || 0,
-  estimatedDays: Number(item.estimatedDays) || 0,
+  group: item.group || DEFAULT_GROUP,
   hourlyRate: Number(item.hourlyRate) || 0,
   totalCost: Number(item.totalCost) || 0,
   notes: item.notes || '',
