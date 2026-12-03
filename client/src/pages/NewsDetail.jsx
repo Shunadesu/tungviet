@@ -132,7 +132,7 @@ const NewsDetail = () => {
               )}
               <span className="text-sm text-gray-400">{formatDate(post.publishedAt || post.createdAt)}</span>
               {post.viewCount > 0 && (
-                <span className="text-sm text-gray-400">{post.viewCount} {isVi ? 'lượt xem' : 'views'}</span>
+                <span className="text-sm text-gray-400">{t('news.views', { n: post.viewCount })}</span>
               )}
             </div>
 
@@ -145,7 +145,7 @@ const NewsDetail = () => {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                 </svg>
-                {isVi ? 'Xem tren Facebook' : 'View on Facebook'}
+                {t('news.facebookCta')}
               </a>
             )}
 
@@ -160,14 +160,14 @@ const NewsDetail = () => {
             {/* Image Gallery */}
             {post.images?.length > 0 && (
               <div className="mb-8">
-                <h3 className="font-semibold text-gray-800 mb-4">{isVi ? 'Thu vien hinh anh' : 'Image Gallery'}</h3>
+                <h3 className="font-semibold text-gray-800 mb-4">{t('news.galleryTitle')}</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {post.images.map((url, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setLightbox(url)}
-                      aria-label={isVi ? `Xem ảnh ${idx + 1}` : `View image ${idx + 1}`}
+                      aria-label={t('news.viewImage', { n: idx + 1 })}
                       className="block w-full h-40 overflow-hidden rounded-lg border border-gray-200 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <img src={url} alt="" className="w-full h-full object-cover" loading="lazy" />
@@ -180,10 +180,10 @@ const NewsDetail = () => {
             {/* Related posts */}
             {related.length > 0 && (
               <div className="border-t pt-8">
-                <h3 className="font-semibold text-gray-800 mb-4">{isVi ? 'Bai viet lien quan' : 'Related Posts'}</h3>
+                <h3 className="font-semibold text-gray-800 mb-4">{t('news.relatedTitle')}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {related.map((r) => (
-                    <Link key={r._id} to={`/news/${r.slug}`} className="group">
+                    <Link key={r._id} to={`/${lang}/news/${r.slug}`} className="group">
                       {r.thumbnail && (
                         <img src={r.thumbnail} alt={r.title} className="w-full h-32 object-cover rounded-lg mb-2 group-hover:opacity-80 transition-opacity" />
                       )}

@@ -203,6 +203,14 @@ export const adminApi = {
   deletePostCategory: (id) => axiosClient.delete(`/admin/post-categories/${id}`),
   reorderPostCategories: (order) => axiosClient.post('/admin/post-categories/reorder', { order }),
 
+  // Estimates (bảng báo giá dự án) — API mount ở /api/estimates (không có
+  // tiền tố /admin vì route này dùng chung với app estimate/ cũ).
+  getEstimates: () => axiosClient.get('/estimates'),
+  getEstimate: (id) => axiosClient.get(`/estimates/${id}`),
+  createEstimate: (data) => axiosClient.post('/estimates/item', data),
+  updateEstimate: (id, data) => axiosClient.put(`/estimates/item/${id}`, data),
+  deleteEstimate: (id) => axiosClient.delete(`/estimates/item/${id}`),
+
   // Analytics
   getOnlineUsers: () => axiosClient.get('/admin/analytics/online'),
   getOnlineCount: () => axiosClient.get('/admin/analytics/online/count'),

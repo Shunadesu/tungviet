@@ -10,6 +10,16 @@ export const getEstimates = async (req, res, next) => {
   }
 };
 
+export const getEstimate = async (req, res, next) => {
+  try {
+    const doc = await estimateService.getById(req.params.id);
+    if (!doc) return apiResponse.notFound(res, 'Không tìm thấy hạng mục báo giá');
+    return apiResponse.ok(res, doc);
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const saveEstimateBatch = async (req, res, next) => {
   try {
     const saved = await estimateService.saveBatch(req.body.items);

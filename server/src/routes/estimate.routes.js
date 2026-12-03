@@ -3,6 +3,7 @@ import { adminAuth } from '../middlewares/auth.js';
 import {
   saveEstimateBatch,
   getEstimates,
+  getEstimate,
   createEstimate,
   updateEstimate,
   deleteEstimate,
@@ -36,6 +37,7 @@ const router = express.Router();
  *       201: { description: OK }
  */
 router.get('/', getEstimates);
+router.get('/:id', getEstimate);
 router.post('/', adminAuth, saveEstimateBatch);
 
 /**

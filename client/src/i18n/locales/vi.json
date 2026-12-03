@@ -184,7 +184,12 @@
     "noResultsDesc": "Thử từ khoá khác hoặc xoá bộ lọc để xem tất cả bài viết.",
     "clearSearch": "Xoá tìm kiếm",
     "categoryLabel": "Danh mục",
-    "publishedOn": "Ngày đăng"
+    "publishedOn": "Ngày đăng",
+    "relatedTitle": "Bài viết liên quan",
+    "galleryTitle": "Thư viện hình ảnh",
+    "viewImage": "Xem ảnh {{n}}",
+    "facebookCta": "Xem trên Facebook",
+    "views": "{{n}} lượt xem"
   },
   "home": {
     "featuredProducts": "Sản phẩm nổi bật",
