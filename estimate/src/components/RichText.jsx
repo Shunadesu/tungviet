@@ -9,7 +9,7 @@ import { sanitizeHtml, stripEmptyBlocks, htmlToText } from '../utils/sanitize';
  * Props:
  *  - html: string (HTML gốc)
  *  - className: class cho wrapper
- *  - clamp: số dòng tối đa (undefined = không giới hạn)
+ *  - clamp: số dòng tối đa (undefined = không giới hạn), cắt bằng "…"
  *  - fallback: nội dung khi rỗng (mặc định '—')
  *  - title: nội dung tooltip (mặc định lấy text thuần đã rút gọn)
  */
@@ -37,10 +37,17 @@ const RichText = ({ html, className = '', clamp, fallback = '—', title }) => {
     return <span className="text-gray-400">{fallback}</span>;
   }
 
-  // Giới hạn theo số dòng bằng max-height (line-clamp không hoạt động tốt với block con <p>/<ul>).
-  // rich-text-content dùng leading-normal = 1.5em mỗi dòng.
+  // Cắt bằng line-clamp thật (-webkit-line-clamp) để hiện dấu "…" ở cuối,
+  // thay vì max-height cắt cụt giữa dòng.
+  // `display: -webkit-box` + `-webkit-box-orient: vertical` là bắt buộc để
+  // line-clamp hoạt động.
   const style = clamp
-    ? { maxHeight: `${clamp * 1.5}em`, overflow: 'hidden' }
+    ? {
+        display: '-webkit-box',
+        WebkitBoxOrient: 'vertical',
+        WebkitLineClamp: clamp,
+        overflow: 'hidden',
+      }
     : undefined;
 
   return (

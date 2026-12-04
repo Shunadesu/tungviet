@@ -46,6 +46,40 @@ body::-webkit-scrollbar {
   height: 0;
 }
 
+/* ── Vùng cuộn ngang của bảng báo giá ──────────────────────────
+   Rule `*` ở trên ẩn thanh cuộn của mọi phần tử. Bảng báo giá là
+   ngoại lệ: các cột trượt ngang được nhờ thanh cuộn này.
+   `overscroll-behavior-x: contain` chặn việc cuộn ngang bị "chạy"
+   sang trang ngoài khi đã tới biên.
+   ------------------------------------------------------------------ */
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid #f1f5f9;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
 @layer components {
   .btn-primary {
     @apply bg-primary text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 hover:bg-primary-light;
@@ -125,4 +159,40 @@ body::-webkit-scrollbar {
 
 .rich-text-content pre {
   @apply bg-gray-50 rounded p-2 overflow-x-auto text-[11px];
+}
+
+/* Bản rich text kích thước lớn — dùng ở trang chi tiết hạng mục.
+   Khai báo sau .rich-text-content nên đè được font-size mặc định (text-xs). */
+.rich-text-content-lg {
+  @apply text-sm leading-relaxed text-gray-700;
+}
+
+.rich-text-content-lg p {
+  @apply mb-2 last:mb-0;
+}
+
+.rich-text-content-lg ul,
+.rich-text-content-lg ol {
+  @apply my-1.5 pl-5;
+}
+
+.rich-text-content-lg h1,
+.rich-text-content-lg h2,
+.rich-text-content-lg h3,
+.rich-text-content-lg h4 {
+  @apply text-sm font-semibold text-gray-900 mt-2 mb-1;
+}
+
+/* Bản rich text bị cắt dòng (line-clamp) — dùng cho cột Yêu cầu / Mô tả
+   trong bảng báo giá. Siết margin/padding của block con để 3 dòng bị cắt
+   không bị "thưa", và danh sách vẫn thụt lề đúng cách. */
+.rich-text-clamp p,
+.rich-text-clamp ul,
+.rich-text-clamp ol {
+  margin: 0;
+}
+
+.rich-text-clamp ul,
+.rich-text-clamp ol {
+  padding-left: 1rem;
 }

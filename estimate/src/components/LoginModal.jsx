@@ -6,8 +6,11 @@ import { useAuth } from '../context/AuthContext';
 /**
  * Modal đăng nhập cho tài khoản nội bộ (admin / editor).
  * Dùng chung route `POST /api/auth/login` với app admin.
+ *
+ * `onSuccess` được gọi sau khi đăng nhập thành công — dùng để tiếp tục
+ * thao tác mà khách vừa yêu cầu (VD: bấm "Sửa" thì mở luôn form sửa).
  */
-const LoginModal = ({ isOpen, onClose }) => {
+const LoginModal = ({ isOpen, onClose, onSuccess }) => {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,6 +37,7 @@ const LoginModal = ({ isOpen, onClose }) => {
     setError('');
     try {
       await login(email.trim(), password);
+      onSuccess?.();
       onClose();
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Đăng nhập thất bại');

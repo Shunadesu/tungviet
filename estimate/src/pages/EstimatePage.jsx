@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { FiPlus, FiDownload, FiDollarSign, FiList, FiLogIn, FiCode, FiFileText } from 'react-icons/fi';
+import { FiPlus } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import Header from '../components/Header';
 import LoginModal from '../components/LoginModal';
-import StatCard from '../components/StatCard';
 import ConfirmModal from '../components/ConfirmModal';
-import EstimateTable, { formatCurrency, GROUP_OPTIONS } from '../components/EstimateTable';
+import EstimateTable from '../components/EstimateTable';
 import EstimateFormModal from '../components/EstimateFormModal';
 import EstimateSkeleton from '../components/Skeleton';
 import estimateApi from '../api/estimateApi';
@@ -25,6 +24,12 @@ const EstimatePage = () => {
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  /**
+   * Hành động khách muốn thực hiện sau khi đăng nhập.
+   * null = không có hành động nào đang chờ.
+   */
+  const [pendingAction, setPendingAction] = useState(null);
 
   const canEdit = Boolean(user);
 
@@ -46,27 +51,15 @@ const EstimatePage = () => {
   }, [load]);
 
   /**
-   * Tổng theo nhóm. Nhóm "tuỳ chọn" có totalCost = 0 nên không ảnh hưởng
-   * tổng chung — tổng báo giá vẫn là 10.000.000 đ.
+   * Tổng tiền toàn bộ bảng báo giá. Nhóm "tuỳ chọn" có totalCost = 0 nên
+   * không ảnh hưởng tổng chung — tổng báo giá vẫn là 10.000.000 đ.
    */
   const totals = useMemo(
-    () =>
-      items.reduce(
-        (acc, item) => {
-          const group = item.group || GROUP_OPTIONS[0].value;
-          const cost = Number(item.totalCost) || 0;
-          acc.cost += cost;
-          acc.byGroup[group] = (acc.byGroup[group] || 0) + cost;
-          return acc;
-        },
-        { cost: 0, byGroup: {} }
-      ),
+    () => ({
+      cost: items.reduce((sum, item) => sum + (Number(item.totalCost) || 0), 0),
+    }),
     [items]
   );
-
-  const groupTotal = (group) => totals.byGroup[group] || 0;
-  const GROUP_DEV = GROUP_OPTIONS[0].value;
-  const GROUP_CONTENT = GROUP_OPTIONS[1].value;
 
   /** STT gợi ý khi thêm mới = max(stt hiện có) + 1. */
   const nextStt = useMemo(() => {
@@ -74,18 +67,44 @@ const EstimatePage = () => {
     return maxStt + 1;
   }, [items]);
 
+  /**
+   * Chạy hành động sửa/xoá. Nếu khách chưa đăng nhập thì mở form đăng nhập
+   * và ghi nhớ hành động đó, đăng nhập xong sẽ chạy tiếp.
+   */
+  const runOrLogin = (action) => {
+    if (canEdit) {
+      action();
+      return;
+    }
+    setPendingAction(() => action);
+    setLoginOpen(true);
+  };
+
   const handleCreate = () => {
-    setEditing(null);
-    setFormOpen(true);
+    runOrLogin(() => {
+      setEditing(null);
+      setFormOpen(true);
+    });
   };
 
   const handleEdit = (item) => {
-    setEditing(item);
-    setFormOpen(true);
+    runOrLogin(() => {
+      setEditing(item);
+      setFormOpen(true);
+    });
   };
 
   const handleDelete = (item) => {
-    setDeleting(item);
+    runOrLogin(() => {
+      setDeleting(item);
+    });
+  };
+
+  /** Đăng nhập xong → chạy tiếp hành động khách đang chờ (nếu có). */
+  const handleLoginSuccess = () => {
+    const action = pendingAction;
+    setPendingAction(null);
+    action?.();
   };
 
   const confirmDelete = async () => {
@@ -104,138 +123,25 @@ const EstimatePage = () => {
     }
   };
 
-  /**
-   * Xuất CSV — BOM UTF-8 để Excel mở đúng tiếng Việt.
-   * Nội dung rich-text được làm phẳng về text trước khi ghi.
-   */
-  const handleExport = () => {
-    const strip = (html) =>
-      String(html || '')
-        .replace(/<br\s*\/?>/gi, ' ')
-        .replace(/<\/p>/gi, ' ')
-        .replace(/<[^>]*>/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-    const headers = [
-      'STT',
-      'Nhóm',
-      'Hạng mục',
-      'Hạng mục (EN)',
-      'Yêu cầu',
-      'Mô tả',
-      'Độ phức tạp',
-      'Đơn giá',
-      'Thành tiền',
-      'Ghi chú',
-      'Sản phẩm',
-    ];
-
-    const rows = items.map((item) => [
-      item.stt ?? '',
-      item.group || '',
-      item.feature || '',
-      item.featureEn || '',
-      strip(item.requirement),
-      strip(item.description),
-      item.complexity || '',
-      item.hourlyRate ?? 0,
-      item.totalCost ?? 0,
-      item.notes || '',
-      item.product || '',
-    ]);
-
-    const escapeCell = (value) => `"${String(value).replace(/"/g, '""')}"`;
-    const csv = [
-      headers.map(escapeCell).join(','),
-      ...rows.map((row) => row.map(escapeCell).join(',')),
-    ].join('\n');
-
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'bao-gia-du-an.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen">
       <SEO title="Báo giá dự án" />
-      <Header
-        user={user}
-        onLoginClick={() => setLoginOpen(true)}
-        onLogout={logout}
-      />
+      <Header user={user} onLogout={logout} />
 
       <main className="max-w-[1400px] mx-auto px-4 py-5 space-y-4">
-        {/* Tiêu đề trang */}
-        <div className="card p-4">
-          <h1 className="text-lg font-semibold text-primary">Báo giá dự án</h1>
-          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-            Bảng báo giá chi tiết theo từng hạng mục: yêu cầu, mô tả, độ phức tạp,
-            đơn giá và thành tiền. Nội dung song ngữ tiếng Việt và tiếng Anh.
-          </p>
-        </div>
-
         {loading ? (
           <EstimateSkeleton />
         ) : (
           <>
-            {/* Thống kê tổng quan */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard icon={<FiList size={18} />} label="Tổng hạng mục" value={items.length} />
-              <StatCard
-                icon={<FiCode size={18} />}
-                label={GROUP_DEV}
-                value={formatCurrency(groupTotal(GROUP_DEV))}
-                color="blue"
-                delay={0.05}
-              />
-              <StatCard
-                icon={<FiFileText size={18} />}
-                label={GROUP_CONTENT}
-                value={formatCurrency(groupTotal(GROUP_CONTENT))}
-                color="yellow"
-                delay={0.1}
-              />
-              <StatCard
-                icon={<FiDollarSign size={18} />}
-                label="Tổng thành tiền"
-                value={formatCurrency(totals.cost)}
-                color="green"
-                delay={0.15}
-              />
-            </div>
-
-            {/* Thanh công cụ */}
+            {/* Thanh công cụ — bấm khi chưa đăng nhập sẽ mở form đăng nhập */}
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
-                onClick={handleExport}
-                disabled={items.length === 0}
-                className="btn-secondary flex items-center gap-2 text-sm disabled:opacity-50"
+                onClick={handleCreate}
+                className="btn-primary flex items-center gap-2 text-sm"
               >
-                <FiDownload size={15} /> Xuất CSV
+                <FiPlus size={15} /> Thêm hạng mục
               </button>
-              {canEdit ? (
-                <button
-                  type="button"
-                  onClick={handleCreate}
-                  className="btn-primary flex items-center gap-2 text-sm"
-                >
-                  <FiPlus size={15} /> Thêm hạng mục
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setLoginOpen(true)}
-                  className="btn-primary flex items-center gap-2 text-sm"
-                >
-                  <FiLogIn size={15} /> Đăng nhập để chỉnh sửa
-                </button>
-              )}
             </div>
 
             {loadError && (
@@ -254,7 +160,6 @@ const EstimatePage = () => {
             <EstimateTable
               items={items}
               totals={totals}
-              canEdit={canEdit}
               onEdit={handleEdit}
               onDelete={handleDelete}
               deletingId={deletingId}
@@ -264,7 +169,14 @@ const EstimatePage = () => {
       </main>
 
       {/* Modal đăng nhập */}
-      <LoginModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
+      <LoginModal
+        isOpen={loginOpen}
+        onClose={() => {
+          setLoginOpen(false);
+          setPendingAction(null);
+        }}
+        onSuccess={handleLoginSuccess}
+      />
 
       {/* Modal thêm / sửa */}
       <EstimateFormModal

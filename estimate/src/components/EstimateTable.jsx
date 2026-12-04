@@ -1,4 +1,5 @@
-import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiChevronRight } from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
 import RichText from './RichText';
 
 export const COMPLEXITY_OPTIONS = [
@@ -24,20 +25,20 @@ export const ComplexityBadge = ({ value }) => {
     COMPLEXITY_OPTIONS.find((opt) => opt.value === value) || COMPLEXITY_OPTIONS[1];
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${option.color}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${option.color}`}
     >
       {option.label}
     </span>
   );
 };
 
-/** Nhãn nhóm hạng mục (màu nhạt, hiển thị dưới tên hạng mục). */
+/** Nhãn nhóm hạng mục (màu nhạt, hiển thị cạnh tên hạng mục). */
 export const GroupBadge = ({ value }) => {
   if (!value) return null;
   const option = GROUP_OPTIONS.find((opt) => opt.value === value);
   return (
     <span
-      className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium ${
+      className={`inline-flex items-center whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium ${
         option ? option.color : 'bg-gray-100 text-gray-600'
       }`}
     >
@@ -48,9 +49,24 @@ export const GroupBadge = ({ value }) => {
 
 /**
  * Bảng báo giá.
- * Cột "Thao tác" chỉ hiện khi `canEdit` = true (người dùng đã đăng nhập nội bộ).
+ *
+ * Cột "Thao tác" luôn hiện để khách có thể bấm "Sửa"/"Xóa". Khi chưa đăng nhập,
+ * thao tác đó sẽ mở form đăng nhập (xử lý ở `EstimatePage`).
+ *
+ * Bấm vào STT hoặc tên hạng mục sẽ mở trang chi tiết của hạng mục đó
+ * (`/estimate/:id`).
+ *
+ * Bảng có bề rộng cố định (xem `<colgroup>`): nội dung dài ở cột "Yêu cầu" /
+ * "Mô tả" được cắt còn tối đa 3 dòng kèm dấu "…", nhờ vậy mỗi hàng gọn đều.
+ * Khi màn hình hẹp hơn bảng thì vùng `.table-scroll` cho phép trượt ngang.
  */
-const EstimateTable = ({ items, totals, canEdit, onEdit, onDelete, deletingId }) => {
+const EstimateTable = ({ items, totals, onEdit, onDelete, deletingId }) => {
+  const navigate = useNavigate();
+
+  const goDetail = (item) => {
+    navigate(`/estimate/${item._id}`);
+  };
+
   return (
     <div className="card overflow-hidden p-0">
       {items.length === 0 ? (
@@ -58,69 +74,106 @@ const EstimateTable = ({ items, totals, canEdit, onEdit, onDelete, deletingId })
           Chưa có hạng mục báo giá nào
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px]">
-            <thead>
-              <tr className="table-header">
-                <th className="px-3 py-2 w-14 text-center">STT</th>
-                <th className="px-3 py-2 text-left">Hạng mục</th>
-                <th className="px-3 py-2 text-left w-[24%]">Yêu cầu</th>
-                <th className="px-3 py-2 text-left w-[28%]">Mô tả</th>
-                <th className="px-3 py-2 w-28 text-center">Độ phức tạp</th>
-                <th className="px-3 py-2 w-32 text-right">Đơn giá (VND)</th>
-                <th className="px-3 py-2 w-32 text-right">Thành tiền</th>
-                {canEdit && <th className="px-3 py-2 w-24 text-right">Thao tác</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item._id} className="table-row align-top">
-                  <td className="px-3 py-2 text-center text-xs font-medium text-gray-700">
-                    {item.stt}
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="text-xs font-medium text-gray-800 leading-snug">
-                      {item.feature}
-                    </div>
-                    {item.featureEn && (
-                      <div className="text-[10px] text-gray-400 mt-0.5 italic">
-                        {item.featureEn}
+        <>
+          <div className="table-scroll">
+            <table className="w-full min-w-[1388px] table-fixed">
+              <colgroup>
+                <col className="w-[64px]" />
+                <col className="w-[260px]" />
+                <col className="w-[320px]" />
+                <col className="w-[360px]" />
+                <col className="w-[120px]" />
+                <col className="w-[160px]" />
+                <col className="w-[104px]" />
+              </colgroup>
+              <thead>
+                <tr className="table-header">
+                  <th className="px-3 py-2 whitespace-nowrap text-center">STT</th>
+                  <th className="px-3 py-2 whitespace-nowrap text-left">Hạng mục</th>
+                  <th className="px-3 py-2 whitespace-nowrap text-left">Yêu cầu</th>
+                  <th className="px-3 py-2 whitespace-nowrap text-left">Mô tả</th>
+                  <th className="px-3 py-2 whitespace-nowrap text-center">
+                    Độ phức tạp
+                  </th>
+                  <th className="px-3 py-2 whitespace-nowrap text-right">Thành tiền</th>
+                  <th className="px-3 py-2 whitespace-nowrap text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item._id} className="table-row align-top">
+                    <td className="px-3 py-2 text-center text-xs font-medium text-gray-700">
+                      <button
+                        type="button"
+                        onClick={() => goDetail(item)}
+                        title="Xem chi tiết"
+                        className="inline-flex items-center gap-0.5 whitespace-nowrap rounded px-1 py-0.5 text-primary hover:bg-primary-50 transition-colors"
+                      >
+                        {item.stt}
+                        <FiChevronRight size={11} />
+                      </button>
+                    </td>
+
+                    {/* Hạng mục — 3 hàng: Tên (VI) / Tên (EN) / Nhóm + Ghi chú + Sản phẩm */}
+                    <td className="px-3 py-2">
+                      <div className="flex flex-col gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => goDetail(item)}
+                          title="Xem chi tiết"
+                          className="text-left text-xs font-medium text-gray-800 leading-snug hover:text-primary hover:underline transition-colors"
+                        >
+                          {item.feature}
+                        </button>
+                        {item.featureEn && (
+                          <span className="text-[10px] text-gray-400 italic">
+                            {item.featureEn}
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <GroupBadge value={item.group} />
+                          {item.notes && (
+                            <span className="text-[10px] text-gray-400">{item.notes}</span>
+                          )}
+                          {item.product && (
+                            <span className="text-[10px] text-gray-400">{item.product}</span>
+                          )}
+                        </div>
                       </div>
-                    )}
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      <GroupBadge value={item.group} />
-                    </div>
-                    {item.notes && (
-                      <div className="text-[10px] text-gray-400 mt-0.5">{item.notes}</div>
-                    )}
-                    {item.product && (
-                      <div className="text-[10px] text-gray-400 mt-0.5">{item.product}</div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-xs text-gray-600">
-                    {item.requirement ? (
-                      <RichText html={item.requirement} clamp={4} fallback="—" />
-                    ) : (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-xs text-gray-600">
-                    {item.description ? (
-                      <RichText html={item.description} clamp={5} fallback="—" />
-                    ) : (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <ComplexityBadge value={item.complexity} />
-                  </td>
-                  <td className="px-3 py-2 text-xs text-right text-gray-600 whitespace-nowrap">
-                    {item.hourlyRate ? formatCurrency(item.hourlyRate) : '—'}
-                  </td>
-                  <td className="px-3 py-2 text-xs text-right font-semibold text-gray-900 whitespace-nowrap">
-                    {formatCurrency(item.totalCost)}
-                  </td>
-                  {canEdit && (
+                    </td>
+
+                    {/* Yêu cầu / Mô tả — tối đa 3 dòng, cắt bằng "…" */}
+                    <td className="px-3 py-2 text-xs text-gray-600">
+                      {item.requirement ? (
+                        <RichText
+                          html={item.requirement}
+                          clamp={3}
+                          className="rich-text-clamp"
+                          fallback="—"
+                        />
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-xs text-gray-600">
+                      {item.description ? (
+                        <RichText
+                          html={item.description}
+                          clamp={3}
+                          className="rich-text-clamp"
+                          fallback="—"
+                        />
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
+                    </td>
+
+                    <td className="px-3 py-2 text-center">
+                      <ComplexityBadge value={item.complexity} />
+                    </td>
+                    <td className="px-3 py-2 text-xs text-right font-semibold text-gray-900 whitespace-nowrap">
+                      {formatCurrency(item.totalCost)}
+                    </td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-1">
                         <button
@@ -142,27 +195,27 @@ const EstimateTable = ({ items, totals, canEdit, onEdit, onDelete, deletingId })
                         </button>
                       </div>
                     </td>
-                  )}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-primary-50/60">
+                  <td
+                    className="px-3 py-2 text-center text-xs font-semibold text-gray-700"
+                    colSpan={4}
+                  >
+                    Tổng cộng
+                  </td>
+                  <td className="px-3 py-2" />
+                  <td className="px-3 py-2 text-xs text-right font-bold text-primary whitespace-nowrap">
+                    {formatCurrency(totals.cost)}
+                  </td>
+                  <td className="px-3 py-2" />
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="bg-primary-50/60">
-                <td
-                  className="px-3 py-2 text-center text-xs font-semibold text-gray-700"
-                  colSpan={4}
-                >
-                  Tổng cộng
-                </td>
-                <td className="px-3 py-2" />
-                <td className="px-3 py-2 text-xs text-right font-bold text-primary whitespace-nowrap">
-                  {formatCurrency(totals.cost)}
-                </td>
-                {canEdit && <td className="px-3 py-2" />}
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+              </tfoot>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

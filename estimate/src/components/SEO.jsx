@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 /**
  * SEO bản public — trang báo giá được index (index, follow), khác với bản
@@ -13,6 +15,22 @@ const SEO = ({
   type = 'website',
   noindex = false,
 }) => {
+  const { faviconUrl } = useSiteConfig();
+
+  // Favicon lấy từ Admin (Cài đặt → Giao diện → Favicon) — cùng nguồn với app client.
+  useEffect(() => {
+    if (!faviconUrl) return;
+    const existing = document.querySelector("link[rel='icon']");
+    if (existing) {
+      existing.href = faviconUrl;
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.href = faviconUrl;
+      document.head.appendChild(link);
+    }
+  }, [faviconUrl]);
+
   const siteName = 'Tung Viet';
   const defaultTitle = 'Báo giá dự án | Tung Viet';
   const defaultDescription =
