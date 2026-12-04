@@ -50,6 +50,10 @@ export const GroupBadge = ({ value }) => {
 /**
  * Bảng báo giá.
  *
+ * Bảng gồm 18 hạng mục chia làm 3 nhóm: "Phát triển website" (11 mục),
+ * "Dịch vụ nội dung song ngữ" (3 mục) và "Dịch vụ phát sinh (tuỳ chọn)"
+ * (4 mục, không tính vào tổng). Tổng gói: 9.000.000 đ.
+ *
  * Cột "Thao tác" luôn hiện để khách có thể bấm "Sửa"/"Xóa". Khi chưa đăng nhập,
  * thao tác đó sẽ mở form đăng nhập (xử lý ở `EstimatePage`).
  *

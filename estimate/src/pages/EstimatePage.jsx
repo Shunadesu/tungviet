@@ -52,7 +52,7 @@ const EstimatePage = () => {
 
   /**
    * Tổng tiền toàn bộ bảng báo giá. Nhóm "tuỳ chọn" có totalCost = 0 nên
-   * không ảnh hưởng tổng chung — tổng báo giá vẫn là 10.000.000 đ.
+   * không ảnh hưởng tổng chung — tổng báo giá vẫn là 9.000.000 đ.
    */
   const totals = useMemo(
     () => ({

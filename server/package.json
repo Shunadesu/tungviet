@@ -10,7 +10,6 @@
     "seed": "node src/seed.js",
     "seed:global-partners": "node src/scripts/seed-global-partners.js",
     "import:estimate": "node src/scripts/importEstimate.js",
-    "seed:estimate:fill": "node src/scripts/fillMissingEstimates.js",
     "seed:estimate:pricing": "node src/scripts/seedEstimatePricing.js"
   },
   "dependencies": {

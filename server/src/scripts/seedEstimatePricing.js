@@ -6,9 +6,9 @@
  * cho kết quả giống nhau.
  *
  * Kiểm tra số liệu ngay trong script:
- *   - Tổng chung phải = 10.000.000đ
- *   - Nhóm "Phát triển website" phải = 4.000.000đ
- *   - Nhóm "Dịch vụ nội dung song ngữ" phải = 6.000.000đ
+ *   - Tổng chung phải = 9.000.000đ
+ *   - Nhóm "Phát triển website" phải = 3.500.000đ
+ *   - Nhóm "Dịch vụ nội dung song ngữ" phải = 5.500.000đ
  *   - Nhóm "Dịch vụ phát sinh (tuỳ chọn)" phải = 0đ (không tính vào tổng)
  *
  * Chạy:  cd server && npm run seed:estimate:pricing
@@ -134,7 +134,7 @@ const run = async () => {
       process.exit(1);
     }
 
-    console.log('Số liệu khớp: tổng 10.000.000 đ — phát triển 4.000.000 đ — nội dung 6.000.000 đ.');
+    console.log('Số liệu khớp: tổng 9.000.000 đ — phát triển 3.500.000 đ — nội dung 5.500.000 đ.');
     console.log('Done.');
 
     await mongoose.disconnect();

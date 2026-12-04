@@ -192,7 +192,7 @@ const EstimateDetailPage = () => {
 
             {/* Giá & thông tin chung */}
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <InfoItem label="Đơn giá (VND)">
+              <InfoItem label="Đơn giá đơn vị (VND)">
                 <span className="text-sm font-medium">
                   {item.hourlyRate ? formatCurrency(item.hourlyRate) : '—'}
                 </span>

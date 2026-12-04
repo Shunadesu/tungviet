@@ -225,10 +225,12 @@ const EstimateFormModal = ({ isOpen, onClose, item, nextStt, onSaved }) => {
           </div>
         </div>
 
-        {/* Đơn giá + thành tiền */}
+        {/* Đơn giá đơn vị + thành tiền */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Đơn giá (VND)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Đơn giá đơn vị (VND)
+            </label>
             <input
               type="number"
               min={0}
@@ -238,7 +240,8 @@ const EstimateFormModal = ({ isOpen, onClose, item, nextStt, onSaved }) => {
               className="input-field"
             />
             <p className="text-[10px] text-gray-400 mt-1">
-              Đơn giá trên 1 đơn vị tính (VD: 1 bài, 1 sản phẩm).
+              Chỉ dùng cho nhóm phát sinh: đơn giá trên 1 đơn vị tính (VD: 1 bài, 1 sản phẩm).
+              Hạng mục trọn gói để 0, giá nằm ở ô Thành tiền.
             </p>
           </div>
           <div>

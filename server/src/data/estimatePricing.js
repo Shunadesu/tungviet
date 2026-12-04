@@ -2,13 +2,18 @@
  * DỮ LIỆU BÁO GIÁ — WEBSITE TÙNG VIỆT
  *
  * Bảng báo giá được chia làm 3 nhóm:
- *   1. GROUP_DEV      — Phát triển website (11 hạng mục, tổng 4.000.000đ)
- *   2. GROUP_CONTENT  — Dịch vụ nội dung song ngữ (3 hạng mục, tổng 6.000.000đ)
+ *   1. GROUP_DEV      — Phát triển website (11 hạng mục, tổng 3.500.000đ)
+ *   2. GROUP_CONTENT  — Dịch vụ nội dung song ngữ (3 hạng mục, tổng 5.500.000đ)
  *   3. GROUP_OPTIONAL — Dịch vụ phát sinh, tuỳ chọn (4 hạng mục, KHÔNG tính vào tổng)
  *
  * Toàn bộ nội dung `requirement` / `description` đều SONG NGỮ:
  * đoạn `<p>` tiếng Việt nằm trên, đoạn `<p>` tiếng Anh nằm dưới — hiển thị
  * chung một ô trong bảng (xem estimate/src/components/EstimateTable.jsx).
+ *
+ * Các hạng mục được viết theo ĐÚNG tính năng trang đang chạy: catalog sản phẩm
+ * + yêu cầu báo giá, đa ngôn ngữ Việt/Anh. Vì vậy KHÔNG có các hạng mục
+ * giỏ hàng, checkout, thanh toán, vận chuyển, tài khoản khách hàng,
+ * máy chủ & cơ sở dữ liệu (chi phí hạ tầng do khách hàng chủ trì).
  *
  * `hourlyRate` KHÔNG còn là VND/giờ (đã bỏ cột số giờ/số ngày) mà là
  * "đơn giá đơn vị" của hạng mục:
@@ -30,36 +35,22 @@ export const GROUPS = {
 export const GROUP_ORDER = [GROUPS.DEV, GROUPS.CONTENT, GROUPS.OPTIONAL];
 
 /** Tổng tiền mục tiêu của bảng báo giá. */
-export const TARGET_TOTAL = 10000000;
-export const DEV_TOTAL = 4000000;
-export const CONTENT_TOTAL = 6000000;
+export const TARGET_TOTAL = 9000000;
+export const DEV_TOTAL = 3500000;
+export const CONTENT_TOTAL = 5500000;
 
 /**
- * Nhóm 1 — PHÁT TRIỂN WEBSITE (11 hạng mục, tổng 4.000.000đ)
+ * Nhóm 1 — PHÁT TRIỂN WEBSITE (11 hạng mục, tổng 3.500.000đ)
  *
- * Tiền được phân bổ theo mức độ công sức; các hạng mục từng để 0đ
- * (Server và Database, Thanh toán & Vận chuyển, Thông báo & Upload media,
- * QA/Triển khai) được bổ sung để tổng nhóm đạt 4.000.000đ.
+ * Mỗi hạng mục bám sát tính năng thực tế đang chạy trên website:
+ * trang chủ dựng động, trang doanh nghiệp, catalog sản phẩm nhiều chiều lọc,
+ * tìm kiếm toàn cục + so sánh + yêu thích, cây ngành & cây thị trường,
+ * tin tức, form yêu cầu báo giá, đa ngôn ngữ Việt/Anh, quản trị nội dung,
+ * SEO & hiệu năng & bảo mật, rồi QA – triển khai – bàn giao.
  */
 export const DEV_ITEMS = [
   {
     stt: 0,
-    group: GROUPS.DEV,
-    feature: 'Server và Database',
-    featureEn: 'Server & Database',
-    totalCost: 200000,
-    complexity: 'Medium',
-    requirement:
-      '<p>Thiết lập máy chủ, cơ sở dữ liệu và sao lưu định kỳ.</p>' +
-      '<p>Set up the server, database and scheduled backups.</p>',
-    description:
-      '<p>Cài đặt môi trường server (Node.js, Nginx, HTTPS), kết nối cơ sở dữ liệu MongoDB, tạo index và cấu hình sao lưu tự động hằng ngày.</p>' +
-      '<p>Deploy server environment (Node.js, Nginx, HTTPS), connect the MongoDB database, create indexes and configure daily automatic backups.</p>',
-    notes: '',
-    product: '',
-  },
-  {
-    stt: 1,
     group: GROUPS.DEV,
     feature: 'Khảo sát & Thiết kế UI/UX',
     featureEn: 'Discovery & UI/UX Design',
@@ -75,114 +66,130 @@ export const DEV_ITEMS = [
     product: '',
   },
   {
-    stt: 2,
+    stt: 1,
     group: GROUPS.DEV,
-    feature: 'Trang chủ, Giới thiệu, Liên hệ',
-    featureEn: 'Home, About & Contact Pages',
+    feature: 'Trang chủ & Trang doanh nghiệp',
+    featureEn: 'Home & Corporate Pages',
     totalCost: 400000,
     complexity: 'Medium',
     requirement:
-      '<p>3 trang tĩnh với hero, gallery và form liên hệ.</p>' +
-      '<p>3 static pages with hero, gallery and contact form.</p>',
+      '<p>Trang chủ dựng động + Giới thiệu, HĐQT, Ban lãnh đạo, Chi nhánh (bản đồ), liên hệ nổi.</p>' +
+      '<p>Dynamic home page plus About, Board of Directors, Leadership, Locations (map) and a floating contact bar.</p>',
     description:
-      '<p>Xây dựng 3 trang nội dung tĩnh: Trang chủ (hero, sản phẩm nổi bật, blog teaser, newsletter); Trang giới thiệu (câu chuyện công ty, đội ngũ, gallery); Trang liên hệ (form, Google Maps, Zalo, hotline).</p>' +
-      '<p>Build 3 static content pages: Home (hero, featured products, blog teaser, newsletter); About (company story, team, gallery); Contact (form, Google Maps, Zalo, hotline).</p>',
+      '<p>Trang chủ với các section cấu hình động (hero slider, lý do chọn, thị trường nổi bật, sản phẩm tiêu biểu, đối tác, chứng nhận, tin tức) — quản trị thay đổi trực tiếp trên trang quản trị mà không cần sửa mã nguồn. Các trang doanh nghiệp: Giới thiệu (câu chuyện, năng lực, chứng nhận), Hội đồng quản trị, Ban lãnh đạo, Chi nhánh/Địa điểm kèm bản đồ nhúng; thanh liên hệ nổi (hotline, email, Zalo) hiển thị trên mọi trang.</p>' +
+      '<p>The home page is built from configurable sections (hero slider, why-us, featured markets, highlighted products, partners, certificates, news teaser) that the client edits directly from the admin panel without touching any code. Corporate pages: About (story, capabilities, certifications), Board of Directors, Leadership, and Locations with an embedded map; a floating contact bar (hotline, email, Zalo) is shown across every page.</p>',
+    notes: '',
+    product: '',
+  },
+  {
+    stt: 2,
+    group: GROUPS.DEV,
+    feature: 'Danh mục & Chi tiết sản phẩm',
+    featureEn: 'Product Catalog & Detail Pages',
+    totalCost: 400000,
+    complexity: 'Medium',
+    requirement:
+      '<p>Danh sách + bộ lọc đa chiều + chi tiết sản phẩm + tải tài liệu TDS/SDS.</p>' +
+      '<p>Listing + multi-dimensional filters + product detail + TDS/SDS download.</p>',
+    description:
+      '<p>Trang danh sách sản phẩm với bộ lọc theo ngành ứng dụng, nhóm sản phẩm, thị trường, công nghệ, ứng dụng và khoảng điểm hóa mềm; sắp xếp và phân trang (tải thêm). Trang chi tiết sản phẩm gồm thư viện ảnh, bảng thông số kỹ thuật, bảng mã sản phẩm, sản phẩm liên quan, đếm lượt xem và chức năng tải tài liệu TDS/SDS kèm biểu mẫu thu thập thông tin liên hệ trước khi tải.</p>' +
+      '<p>The product listing page supports filtering by industry, product line, market, technology, application and softening-point range, plus sorting and pagination (load more). The product detail page includes an image gallery, a technical specification table, an SKU table, related products, a view counter and a TDS/SDS download function that collects contact information before the file is released.</p>',
     notes: '',
     product: '',
   },
   {
     stt: 3,
     group: GROUPS.DEV,
-    feature: 'Catalog & Chi tiết sản phẩm',
-    featureEn: 'Product Catalog & Detail Pages',
-    totalCost: 300000,
+    feature: 'Tìm kiếm toàn cục, So sánh & Yêu thích sản phẩm',
+    featureEn: 'Global Search, Compare & Wishlist',
+    totalCost: 250000,
     complexity: 'Medium',
     requirement:
-      '<p>Danh sách + bộ lọc + chi tiết + tìm kiếm.</p>' +
-      '<p>Listing + filters + detail page + search.</p>',
+      '<p>Tìm kiếm Cmd/Ctrl+K + lịch sử tìm kiếm + so sánh tối đa 4 sản phẩm + danh sách yêu thích.</p>' +
+      '<p>Cmd/Ctrl+K search + search history + compare up to 4 products + wishlist.</p>',
     description:
-      '<p>Trang danh sách sản phẩm (sidebar danh mục, bộ lọc, sắp xếp, phân trang); trang chi tiết (gallery, biến thể, sản phẩm liên quan, thêm giỏ, chia sẻ); thanh tìm kiếm với auto-suggest.</p>' +
-      '<p>Product listing page (category sidebar, filters, sorting, pagination); product detail page (gallery, variants, related products, add to cart, share); search bar with auto-suggest.</p>',
+      '<p>Ô tìm kiếm toàn cục mở bằng phím tắt Cmd/Ctrl+K, gợi ý đồng thời sản phẩm, tin tức và thị trường, lưu lịch sử tìm kiếm trên trình duyệt. Chức năng so sánh tối đa 4 sản phẩm: chọn từ danh sách, so sánh thông số song song trên bảng, khung so sánh nổi trên màn hình. Danh sách yêu thích lưu cục bộ, cho phép lưu và xóa nhanh sản phẩm quan tâm.</p>' +
+      '<p>A global search box opened with the Cmd/Ctrl+K shortcut suggests products, articles and markets at the same time and keeps a search history in the browser. The compare function lets visitors pick up to 4 products and review their specifications side by side in a comparison table, with a floating compare bar on screen. The wishlist is stored locally so visitors can save and remove products of interest quickly.</p>',
     notes: '',
     product: '',
   },
   {
     stt: 4,
     group: GROUPS.DEV,
-    feature: 'Giỏ hàng & Thanh toán',
-    featureEn: 'Cart & Checkout',
-    totalCost: 500000,
-    complexity: 'Medium',
+    feature: 'Cây ngành & Cây thị trường tra cứu',
+    featureEn: 'Industry & Market Tree Lookup',
+    totalCost: 450000,
+    complexity: 'High',
     requirement:
-      '<p>Giỏ hàng + checkout nhiều bước + xác nhận đơn.</p>' +
-      '<p>Cart + multi-step checkout + order confirmation.</p>',
+      '<p>Cây ngành, cây thị trường, bảng tra cứu, bộ lọc theo công nghệ & ứng dụng.</p>' +
+      '<p>Industry tree, market tree, lookup tables, filtering by technology and application.</p>',
     description:
-      '<p>Giỏ hàng persistent (localStorage + server), áp mã giảm giá, ước tính phí ship, mini-cart. Luồng checkout đa bước: thông tin/địa chỉ → vận chuyển → thanh toán → xác nhận đơn. Hỗ trợ khách vãng lai và đã đăng nhập.</p>' +
-      '<p>Persistent cart (localStorage + server), discount codes, shipping fee estimate, mini-cart. Multi-step checkout flow: information/address → shipping → payment → order confirmation. Supports both guest and signed-in customers.</p>',
+      '<p>Hệ thống cây ngành và cây thị trường: quản lý cấu trúc phân cấp ngành ứng dụng và thị trường (công nghệ, ứng dụng, nhóm sản phẩm liên quan) trên trang quản trị; phía người dùng là các trang tra cứu dạng bảng, tab chi tiết theo thị trường và modal xem tài liệu chi tiết, kèm liên kết tới sản phẩm tương ứng. Bộ lọc sản phẩm dựa trên cây ngành và cây thị trường được áp dụng thống nhất cho danh sách, tìm kiếm và trang chi tiết.</p>' +
+      '<p>The industry and market tree system: the hierarchical structure of industries and markets (technologies, applications, related product lines) is managed from the admin panel; on the visitor side it is exposed as lookup tables, per-market detail tabs and sub-document modals, each linked to the relevant products. Product filtering driven by the industry and market trees is applied consistently across listings, search and detail pages.</p>',
     notes: '',
     product: '',
   },
   {
     stt: 5,
     group: GROUPS.DEV,
-    feature: 'Tài khoản & Lịch sử đơn',
-    featureEn: 'Customer Accounts & Order History',
-    totalCost: 500000,
-    complexity: 'Medium',
+    feature: 'Tin tức & Bài viết',
+    featureEn: 'News & Articles',
+    totalCost: 200000,
+    complexity: 'Low',
     requirement:
-      '<p>Đăng ký/đăng nhập + hồ sơ + sổ địa chỉ + lịch sử đơn.</p>' +
-      '<p>Sign up / sign in + profile + address book + order history.</p>',
+      '<p>Danh sách tin tức + chuyên mục + trang chi tiết + phân trang + teaser trên trang chủ.</p>' +
+      '<p>News listing + categories + article detail + pagination + home page teaser.</p>',
     description:
-      '<p>Hệ thống tài khoản khách hàng: đăng ký/đăng nhập bằng email, hồ sơ cá nhân, đổi mật khẩu, sổ địa chỉ giao hàng, lịch sử đơn hàng với chi tiết trạng thái.</p>' +
-      '<p>Customer account system: email sign up / sign in, personal profile, password change, shipping address book, order history with status details.</p>',
+      '<p>Chuyên mục tin tức, danh sách bài viết có phân trang, trang chi tiết bài viết với nội dung rich text, hình ảnh và bài liên quan; phần teaser tin tức hiển thị trên trang chủ và các nút liên hệ nhúng trong bài viết để khách hàng gửi yêu cầu báo giá ngay khi đang đọc.</p>' +
+      '<p>News categories, an article listing with pagination, and an article detail page with rich-text content, imagery and related articles; a news teaser appears on the home page, and contact buttons embedded in articles let visitors send a quote request while reading.</p>',
     notes: '',
     product: '',
   },
   {
     stt: 6,
     group: GROUPS.DEV,
-    feature: 'Quản trị nội dung & đơn hàng (Admin)',
-    featureEn: 'Admin Dashboard — Content & Order Management',
-    totalCost: 1000000,
-    complexity: 'High',
+    feature: 'Form yêu cầu báo giá & Thu thập khách hàng tiềm năng',
+    featureEn: 'Quote Request & Lead Capture',
+    totalCost: 250000,
+    complexity: 'Medium',
     requirement:
-      '<p>Auth + Dashboard + CRUD Sản phẩm/Danh mục/Đơn hàng/Khách hàng + CMS.</p>' +
-      '<p>Auth + Dashboard + CRUD for products, categories, orders, customers + CMS.</p>',
+      '<p>Form báo giá + tự lưu dữ liệu + hệ thống quản lý yêu cầu trên admin.</p>' +
+      '<p>Quote form + autosave + request management in the admin panel.</p>',
     description:
-      '<p>Đăng nhập admin (JWT, phân quyền Admin/Staff), dashboard thống kê, CRUD sản phẩm và danh mục, quản lý đơn hàng với workflow trạng thái, quản lý khách hàng (lịch sử, ghi chú, blacklist), CMS nội dung tĩnh (banner, blog, footer), mã giảm giá và trang cài đặt hệ thống.</p>' +
-      '<p>Admin authentication (JWT, Admin/Staff roles), analytics dashboard, product and category CRUD, order management with status workflow, customer management (history, notes, blacklist), static content CMS (banner, blog, footer), discount codes and system settings page.</p>',
+      '<p>Form yêu cầu báo giá (họ tên, điện thoại, email, công ty, thông tin sản phẩm, thị trường và dòng sản phẩm quan tâm) với cơ chế tự lưu nháp để khách không mất dữ liệu; section kêu gọi báo giá hiển thị trên mọi trang với hotline cấu hình được. Mọi yêu cầu, lượt tải tài liệu và thông tin liên hệ được lưu vào hệ thống để đội ngũ Tung Việt theo dõi và phản hồi trên trang quản trị.</p>' +
+      '<p>The quote request form (name, phone, email, company, product information, markets and product lines of interest) autosaves drafts so visitors never lose their input; a configurable quote CTA with a hotline is shown across all pages. Every request, document download and contact record is stored in the system so the Tung Viet team can follow up and respond from the admin panel.</p>',
     notes: '',
     product: '',
   },
   {
     stt: 7,
     group: GROUPS.DEV,
-    feature: 'Thanh toán & Vận chuyển',
-    featureEn: 'Payment & Shipping Integration',
-    totalCost: 150000,
-    complexity: 'Medium',
+    feature: 'Đa ngôn ngữ Việt – Anh',
+    featureEn: 'Vietnamese – English Bilingual',
+    totalCost: 300000,
+    complexity: 'High',
     requirement:
-      '<p>COD + 1 cổng online (VNPay/MoMo) + 1 đơn vị vận chuyển (GHN/GHTK).</p>' +
-      '<p>COD + 1 online gateway (VNPay/MoMo) + 1 courier API (GHN/GHTK).</p>',
+      '<p>Song ngữ toàn trang + dữ liệu song ngữ + SEO hreflang + chuyển ngôn ngữ tức thì.</p>' +
+      '<p>Fully bilingual UI + bilingual data + hreflang SEO + instant language switching.</p>',
     description:
-      '<p>Tích hợp COD và 1 cổng thanh toán online phổ biến (VNPay hoặc MoMo) xử lý callback/IPN, đối soát giao dịch. Tích hợp API đơn vị vận chuyển (GHN hoặc GHTK) để tính phí, tạo đơn và theo dõi trạng thái đơn.</p>' +
-      '<p>Integrate COD and one popular online payment gateway (VNPay or MoMo) with callback/IPN handling and transaction reconciliation. Integrate a courier API (GHN or GHTK) for shipping fee calculation, order creation and delivery tracking.</p>',
+      '<p>Toàn bộ giao diện song ngữ Việt/Anh với tiền tố URL riêng cho từng ngôn ngữ, chuyển đổi tức thì và tự nhớ lựa chọn của người dùng. Dữ liệu cũng được quản lý song ngữ ngay trong trang quản trị: tên, mô tả, thông số và hình ảnh kèm bản tiếng Anh tương ứng; server trả dữ liệu đúng ngôn ngữ theo tham số và chuẩn hoá hiển thị. SEO đa ngôn ngữ gồm canonical, hreflang và sitemap riêng cho từng phiên bản.</p>' +
+      '<p>The entire interface is bilingual in Vietnamese and English with a dedicated URL prefix per language, instant switching and persistence of the visitor preference. Data is bilingual too, managed from the admin panel where each record carries its English counterpart for names, descriptions, specifications and imagery; the server returns the correct language version and normalises the display. Multilingual SEO covers canonical tags, hreflang annotations and a separate sitemap per language version.</p>',
     notes: '',
     product: '',
   },
   {
     stt: 8,
     group: GROUPS.DEV,
-    feature: 'Thông báo & Upload media',
-    featureEn: 'Notifications & Media Upload',
-    totalCost: 100000,
-    complexity: 'Low',
+    feature: 'Quản trị nội dung (Admin CMS)',
+    featureEn: 'Content Management (Admin)',
+    totalCost: 400000,
+    complexity: 'High',
     requirement:
-      '<p>Email SMTP + SMS provider + Upload ảnh lên cloud (Cloudinary/S3).</p>' +
-      '<p>SMTP email + SMS provider + cloud image upload (Cloudinary/S3).</p>',
+      '<p>Đăng nhập + phân quyền + CRUD sản phẩm/danh mục/cây ngành/cây thị trường/tin tức + cấu hình site + upload media + thống kê.</p>' +
+      '<p>Auth + roles + CRUD for products, categories, industry/market trees and news + site configuration + media upload + analytics.</p>',
     description:
-      '<p>Tích hợp SMTP (SendGrid/Mailgun) gửi email tự động: xác nhận đơn, cập nhật vận chuyển, abandoned cart, newsletter. SMS provider cho thông báo quan trọng. Module upload media lên cloud storage với tối ưu ảnh tự động.</p>' +
-      '<p>SMTP integration (SendGrid/Mailgun) for automated emails: order confirmation, shipping updates, abandoned cart, newsletter. SMS provider for critical notifications. Media upload module to cloud storage with automatic image optimization.</p>',
+      '<p>Trang quản trị với đăng nhập và phân quyền (quản trị viên/biên tập viên): quản lý sản phẩm, nhóm sản phẩm, cây ngành, cây thị trường, tin tức và chuyên mục, hội đồng quản trị, ban lãnh đạo, chi nhánh, đối tác và chứng nhận; cấu hình toàn bộ nội dung trang chủ, liên hệ nổi, footer và thông tin công ty; thư viện media upload lên cloud storage kèm tối ưu ảnh; quản lý yêu cầu báo giá và lượt tải tài liệu; dashboard thống kê truy cập với dữ liệu địa lý.</p>' +
+      '<p>An admin panel with authentication and role-based access (administrator/editor) covering products, product lines, industry tree, market tree, news and categories, board of directors, leadership, locations, partners and certificates; configuration of all home page content, the floating contact bar, the footer and company information; a media library backed by cloud storage with automatic image optimisation; management of quote requests and document downloads; and an analytics dashboard with visitor and geo data.</p>',
     notes: '',
     product: '',
   },
@@ -191,14 +198,14 @@ export const DEV_ITEMS = [
     group: GROUPS.DEV,
     feature: 'SEO, Hiệu năng & Bảo mật',
     featureEn: 'SEO, Performance & Security',
-    totalCost: 500000,
+    totalCost: 300000,
     complexity: 'High',
     requirement:
-      '<p>On-page SEO + Lighthouse &gt;= 90 + HTTPS/CSP/rate-limit.</p>' +
-      '<p>On-page SEO + Lighthouse &gt;= 90 + HTTPS/CSP/rate limiting.</p>',
+      '<p>On-page SEO + schema.org + sitemap + Lighthouse &gt;= 90 + HTTPS/CSP/rate-limit.</p>' +
+      '<p>On-page SEO + schema.org + sitemap + Lighthouse &gt;= 90 + HTTPS/CSP/rate limiting.</p>',
     description:
-      '<p>SEO on-page và kỹ thuật (meta, schema.org, sitemap, robots, canonical); tối ưu hiệu năng (code-splitting, lazy-load, CDN, cache) đạt Lighthouse từ 90 điểm; bảo mật nền tảng: HTTPS, HSTS, CSP, rate limiting, kiểm tra input chống XSS/NoSQL injection, nhật ký audit.</p>' +
-      '<p>On-page and technical SEO (meta tags, schema.org, sitemap, robots, canonical); performance optimization (code-splitting, lazy-load, CDN, cache) targeting a Lighthouse score of 90+; baseline security: HTTPS, HSTS, CSP, rate limiting, input validation against XSS/NoSQL injection, audit logging.</p>',
+      '<p>SEO on-page và kỹ thuật (meta, schema.org cho sản phẩm/bài viết/breadcrumb, sitemap.xml, robots.txt, canonical); tối ưu hiệu năng (lazy-load ảnh, code-splitting, cache) đạt Lighthouse từ 90 điểm; bảo mật nền tảng: HTTPS, HSTS, CSP, CORS theo danh sách miền, rate limiting, kiểm tra input chống XSS/NoSQL injection, sanitize nội dung rich text và nhật ký truy cập.</p>' +
+      '<p>On-page and technical SEO (meta tags, schema.org for products, articles and breadcrumbs, sitemap.xml, robots.txt, canonical URLs); performance optimisation (lazy-loaded images, code splitting, caching) targeting a Lighthouse score of 90+; baseline security: HTTPS, HSTS, CSP, a domain allow-list for CORS, rate limiting, input validation against XSS and NoSQL injection, rich-text sanitisation and access logging.</p>',
     notes: '',
     product: '',
   },
@@ -207,21 +214,21 @@ export const DEV_ITEMS = [
     group: GROUPS.DEV,
     feature: 'QA, Triển khai & Bàn giao',
     featureEn: 'QA, Deployment & Handover',
-    totalCost: 50000,
+    totalCost: 250000,
     complexity: 'Medium',
     requirement:
-      '<p>Test + CI/CD + Deploy production + Đào tạo admin + 30 ngày hỗ trợ.</p>' +
+      '<p>Test + CI/CD + triển khai production + đào tạo admin + 30 ngày hỗ trợ.</p>' +
       '<p>Testing + CI/CD + production deploy + admin training + 30 days of support.</p>',
     description:
-      '<p>Kiểm thử toàn diện (functional, cross-browser, responsive, load test); thiết lập CI/CD trên GitHub Actions; triển khai production (Vercel/Railway/AWS), chuyển DNS; đào tạo admin; bàn giao tài liệu kỹ thuật; 30 ngày hỗ trợ sau bàn giao.</p>' +
-      '<p>Comprehensive testing (functional, cross-browser, responsive, load test); CI/CD setup with GitHub Actions; production deployment (Vercel/Railway/AWS) and DNS cutover; admin training; handover of technical documentation; 30 days of post-launch support.</p>',
+      '<p>Kiểm thử toàn diện (functional, cross-browser, responsive, hiệu năng); thiết lập CI/CD; triển khai production (Vercel/Railway/AWS) và trỏ tên miền; đào tạo đội ngũ Tùng Việt sử dụng trang quản trị; bàn giao tài liệu kỹ thuật và hướng dẫn cập nhật nội dung; 30 ngày hỗ trợ sau bàn giao.</p>' +
+      '<p>Comprehensive testing (functional, cross-browser, responsive and performance); CI/CD setup; production deployment (Vercel/Railway/AWS) and domain cutover; training for the Tung Viet team on using the admin panel; handover of technical documentation and content update guidelines; 30 days of post-launch support.</p>',
     notes: '',
     product: '',
   },
 ];
 
 /**
- * Nhóm 2 — DỊCH VỤ NỘI DUNG SONG NGỮ (3 hạng mục, tổng 6.000.000đ)
+ * Nhóm 2 — DỊCH VỤ NỘI DUNG SONG NGỮ (3 hạng mục, tổng 5.500.000đ)
  *
  * Nội dung lấy đúng theo bảng báo giá dịch vụ nội dung của Tùng Việt.
  * Mỗi hạng mục bao phủ cả hai ngôn ngữ Việt và Anh.
@@ -232,11 +239,11 @@ export const CONTENT_ITEMS = [
     group: GROUPS.CONTENT,
     feature: 'Nội dung doanh nghiệp',
     featureEn: 'Corporate Content',
-    totalCost: 1800000,
+    totalCost: 1700000,
     complexity: 'Medium',
     requirement:
-      '<p>Tổng hợp và chuẩn hóa nội dung; biên tập các trang Trang chủ, Giới thiệu, Lĩnh vực hoạt động, Năng lực (các ngành nghề, thị trường, quốc gia đang bán và phát triển), Chứng nhận, Liên hệ; điều chỉnh văn phong phù hợp với website và tối ưu trải nghiệm đọc.</p>' +
-      '<p>Consolidate and standardise the content; edit the Home, About, Business Lines, Capabilities (industries, markets, countries served and under development), Certifications and Contact pages; adjust the tone of voice to fit the website and optimise the reading experience.</p>',
+      '<p>Tổng hợp và chuẩn hóa nội dung; biên tập các trang Trang chủ, Giới thiệu, Lĩnh vực hoạt động, Năng lực (các ngành nghề, thị trường, quốc gia đang bán và phát triển), Chứng nhận, Hội đồng quản trị, Ban lãnh đạo, Chi nhánh; điều chỉnh văn phong phù hợp với website và tối ưu trải nghiệm đọc.</p>' +
+      '<p>Consolidate and standardise the content; edit the Home, About, Business Lines, Capabilities (industries, markets, countries served and under development), Certifications, Board of Directors, Leadership and Locations pages; adjust the tone of voice to fit the website and optimise the reading experience.</p>',
     description:
       '<p>Nội dung doanh nghiệp bao gồm: hồ sơ năng lực, profile, tài liệu và hình ảnh. Quy trình gồm thu thập và tổng hợp tài liệu từ Tùng Việt, chuẩn hóa cấu trúc và giọng văn, biên tập lại toàn bộ các trang nội dung tĩnh, đồng thời tối ưu cấu trúc đoạn văn và mật độ thông tin cho trải nghiệm đọc trên cả bản tiếng Việt và tiếng Anh.</p>' +
       '<p>Corporate content covers the capability profile, company profile, documentation and imagery. The workflow includes collecting and consolidating the materials supplied by Tung Viet, standardising structure and tone of voice, editing all static content pages, and optimising paragraph structure and information density for the reading experience in both Vietnamese and English.</p>',
@@ -248,7 +255,7 @@ export const CONTENT_ITEMS = [
     group: GROUPS.CONTENT,
     feature: 'Cập nhật dữ liệu sản phẩm',
     featureEn: 'Product Data Update',
-    totalCost: 3700000,
+    totalCost: 3300000,
     complexity: 'High',
     requirement:
       '<p>Biên tập và trình bày nội dung sản phẩm theo cấu trúc website; phân loại sản phẩm theo nhóm sản phẩm, ngành nghề/thị trường, ứng dụng và công năng, các nhóm sản phẩm thông dụng; cập nhật nội dung và hình ảnh (do Tùng Việt cung cấp) lên website; kiểm tra tính thống nhất về bố cục, định dạng và hiển thị của toàn bộ dữ liệu.</p>' +
@@ -280,7 +287,7 @@ export const CONTENT_ITEMS = [
 /**
  * Nhóm 3 — DỊCH VỤ PHÁT SINH (TUỲ CHỌN)
  *
- * KHÔNG tính vào tổng 10.000.000đ — `totalCost = 0`.
+ * KHÔNG tính vào tổng 9.000.000đ — `totalCost = 0`.
  * `hourlyRate` lưu đơn giá trên 1 đơn vị tính (1 bài / 1 sản phẩm),
  * `notes` ghi rõ đơn giá đó cho khách hàng.
  */
