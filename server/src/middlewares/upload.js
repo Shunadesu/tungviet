@@ -11,9 +11,17 @@ const __dirname = path.dirname(__filename);
 
 const UPLOAD_DIR = path.resolve(__dirname, '../../public/uploads');
 
+// CV ứng viên là dữ liệu cá nhân: lưu NGOÀI thư mục public để không ai tải
+// trực tiếp qua /uploads. Chỉ route admin có xác thực mới đọc được file.
+const CV_UPLOAD_DIR = path.resolve(__dirname, '../../private/uploads/cv');
+
 // Ensure upload directory exists at startup
 fs.mkdir(UPLOAD_DIR, { recursive: true }).catch((err) => {
   console.error('[upload] Failed to create upload directory:', err.message);
+});
+
+fs.mkdir(CV_UPLOAD_DIR, { recursive: true }).catch((err) => {
+  console.error('[upload] Failed to create CV directory:', err.message);
 });
 
 // Image upload config
@@ -33,18 +41,23 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_PDF_MIME = ['application/pdf'];
 const MAX_PDF_SIZE = 10 * 1024 * 1024; // 10MB
 
+// Video upload config
+const ALLOWED_VIDEO_MIME = ['video/mp4', 'video/webm', 'video/quicktime'];
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
+
 const ALLOWED_IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico']);
 const ALLOWED_PDF_EXT = new Set(['.pdf']);
+const ALLOWED_VIDEO_EXT = new Set(['.mp4', '.webm', '.mov']);
 
 /**
  * Generate a safe unique filename using UUID v4 + sanitized extension.
  * Returns: "<uuid>.<ext>" — guaranteed no path traversal, no dupe-risk timestamp.
  */
-const buildFilename = (originalName, allowedExts) => {
+const buildFilename = (originalName, allowedExts, defaultExt = '.jpg') => {
   const ext = path.extname(originalName || '').toLowerCase();
   const safeExt = allowedExts.has(ext) ? ext : '';
-  // Default to .jpg when ext unknown.
-  const finalExt = safeExt || '.jpg';
+  // Default to `defaultExt` when ext unknown.
+  const finalExt = safeExt || defaultExt;
   return `${randomUUID()}${finalExt}`;
 };
 
@@ -66,6 +79,24 @@ const pdfStorage = multer.diskStorage({
   },
 });
 
+const videoStorage = multer.diskStorage({
+  destination(req, file, cb) {
+    cb(null, UPLOAD_DIR);
+  },
+  filename(req, file, cb) {
+    cb(null, buildFilename(file.originalname, ALLOWED_VIDEO_EXT, '.mp4'));
+  },
+});
+
+const cvStorage = multer.diskStorage({
+  destination(req, file, cb) {
+    cb(null, CV_UPLOAD_DIR);
+  },
+  filename(req, file, cb) {
+    cb(null, buildFilename(file.originalname, ALLOWED_PDF_EXT, '.pdf'));
+  },
+});
+
 export const uploadImage = multer({
   storage: imageStorage,
   limits: { fileSize: MAX_IMAGE_SIZE, files: 10, fields: 20 },
@@ -83,6 +114,39 @@ export const uploadPDF = multer({
   fileFilter(req, file, cb) {
     if (!ALLOWED_PDF_MIME.includes(file.mimetype)) {
       return cb(AppError.badRequest('Chỉ chấp nhận file PDF', 'INVALID_PDF_TYPE'));
+    }
+    cb(null, true);
+  },
+});
+
+export const uploadVideoMulter = multer({
+  storage: videoStorage,
+  limits: { fileSize: MAX_VIDEO_SIZE, files: 1, fields: 10 },
+  fileFilter(req, file, cb) {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (!ALLOWED_VIDEO_MIME.includes(file.mimetype) && !ALLOWED_VIDEO_EXT.has(ext)) {
+      return cb(
+        AppError.badRequest(
+          'Chỉ chấp nhận video MP4, WebM hoặc MOV',
+          'INVALID_VIDEO_TYPE'
+        )
+      );
+    }
+    cb(null, true);
+  },
+});
+
+const MAX_CV_SIZE = 10 * 1024 * 1024; // 10MB
+
+export const uploadCV = multer({
+  storage: cvStorage,
+  limits: { fileSize: MAX_CV_SIZE, files: 1, fields: 20 },
+  fileFilter(req, file, cb) {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (!ALLOWED_PDF_MIME.includes(file.mimetype) || !ALLOWED_PDF_EXT.has(ext)) {
+      return cb(
+        AppError.badRequest('CV phải là file PDF', 'INVALID_CV_TYPE')
+      );
     }
     cb(null, true);
   },
@@ -142,4 +206,22 @@ export const uploadSinglePDF = (fieldName = 'file') => (req, res, next) => {
   });
 };
 
-export { UPLOAD_DIR };
+export const uploadSingleVideo = (fieldName = 'file') => (req, res, next) => {
+  uploadVideoMulter.single(fieldName)(req, res, (err) => {
+    if (!err) return next();
+    const normalized = normalizeUploadError(err, 100);
+    if (normalized) return next(normalized);
+    next(err);
+  });
+};
+
+export const uploadSingleCV = (fieldName = 'cv') => (req, res, next) => {
+  uploadCV.single(fieldName)(req, res, (err) => {
+    if (!err) return next();
+    const normalized = normalizeUploadError(err, 10);
+    if (normalized) return next(normalized);
+    next(err);
+  });
+};
+
+export { UPLOAD_DIR, CV_UPLOAD_DIR };

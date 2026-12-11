@@ -110,8 +110,7 @@ const localizeAbout = (about, locale) => {
   };
 };
 
-const localizeCertificate = (c, locale) => {
-  if (!c) return c;
+const localizeCertificate = (c, locale) => {  if (!c) return c;
   const pick = (field) => {
     const vi = c?.[field]?.vi || '';
     const en = c?.[field]?.en || '';
@@ -125,6 +124,66 @@ const localizeCertificate = (c, locale) => {
     externalUrl: c.externalUrl || '',
     order: typeof c.order === 'number' ? c.order : 0,
     active: c.active !== false,
+  };
+};
+
+const localizeWidelyUsed = (item, locale) => {
+  if (!item) return item;
+  const pick = (field) => {
+    const vi = item?.[field]?.vi || '';
+    const en = item?.[field]?.en || '';
+    return locale === 'en' && String(en).trim() ? en : vi || en || '';
+  };
+  return {
+    _id: item._id,
+    imageUrl: item.imageUrl || '',
+    title: pick('title'),
+    description: pick('description'),
+    order: typeof item.order === 'number' ? item.order : 0,
+  };
+};
+
+const localizeWhyChoose = (item, locale) => {
+  if (!item) return item;
+  const pick = (field) => {
+    const vi = item?.[field]?.vi || '';
+    const en = item?.[field]?.en || '';
+    return locale === 'en' && String(en).trim() ? en : vi || en || '';
+  };
+  return {
+    _id: item._id,
+    imageUrl: item.imageUrl || '',
+    title: pick('title'),
+    description: pick('description'),
+    order: typeof item.order === 'number' ? item.order : 0,
+  };
+};
+
+const localizeStrengths = (s, locale) => {
+  if (!s) return null;
+  const pick = (field) => {
+    const vi = s?.[field]?.vi || '';
+    const en = s?.[field]?.en || '';
+    return locale === 'en' && String(en).trim() ? en : vi;
+  };
+  return {
+    title: pick('title'),
+    heading: pick('heading'),
+    videoUrl: s.videoUrl || '',
+    videoKind: s.videoKind === 'upload' ? 'upload' : 'youtube',
+    items: (s.items || [])
+      .filter((it) => it && it.active !== false)
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((it) => ({
+        _id: it._id,
+        title: locale === 'en' && String(it?.title?.en || '').trim() ? it.title.en : it?.title?.vi || '',
+        description:
+          locale === 'en' && String(it?.description?.en || '').trim()
+            ? it.description.en
+            : it?.description?.vi || '',
+        order: typeof it.order === 'number' ? it.order : 0,
+      })),
   };
 };
 
@@ -164,6 +223,23 @@ const localizeEcovadis = (e, locale) => {
     link2Label: pick('link2Label'),
     link2Href: e.link2Href || '',
     active: e.active !== false,
+  };
+};
+
+const localizeCareer = (c, locale) => {
+  if (!c) return null;
+  const pick = (field) => {
+    const vi = c?.[field]?.vi || '';
+    const en = c?.[field]?.en || '';
+    return locale === 'en' && en.trim() ? en : vi || en || '';
+  };
+  return {
+    imageUrl: c.imageUrl || '',
+    heading: pick('heading'),
+    subtitle: pick('subtitle'),
+    ctaLabel: pick('ctaLabel'),
+    ctaHref: c.ctaHref || '/career',
+    active: c.active !== false,
   };
 };
 
@@ -216,11 +292,23 @@ const toClient = (doc, locale = 'vi') => {
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map((t) => localizeTestimonial(t, locale)),
+    widelyUsed: (obj.widelyUsed || [])
+      .filter((w) => w.active !== false)
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((w) => localizeWidelyUsed(w, locale)),
+    whyChoose: (obj.whyChoose || [])
+      .filter((w) => w.active !== false)
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((w) => localizeWhyChoose(w, locale)),
     homeSections: (obj.homeSections || [])
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map((s) => localizeHomeSection(s, locale)),
     ecovadis: obj.ecovadis ? localizeEcovadis(obj.ecovadis, locale) : null,
+    career: obj.career ? localizeCareer(obj.career, locale) : null,
+    strengths: localizeStrengths(obj.strengths, locale),
     updatedAt: obj.updatedAt || null,
   };
 };
@@ -248,8 +336,18 @@ const toAdmin = (doc) => {
       .map(normalizeId),
     certificates: (obj.certificates || []).map(normalizeId),
     testimonials: (obj.testimonials || []).map(normalizeId),
+    widelyUsed: (obj.widelyUsed || [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map(normalizeId),
+    whyChoose: (obj.whyChoose || [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map(normalizeId),
     homeSections: (obj.homeSections || []).map(normalizeId),
     ecovadis: obj.ecovadis || null,
+    strengths: obj.strengths || null,
+    career: obj.career || null,
     footer: obj.footer || null,
     seo: obj.seo || null,
     faviconUrl: obj.faviconUrl || null,
@@ -537,6 +635,28 @@ export const siteConfigService = {
     return config;
   },
 
+  async updateCareer(payload) {
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { career: payload || {} } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    invalidateHomeCache();
+    return config;
+  },
+
+  async updateStrengths(payload) {
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { strengths: payload || {} } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    invalidateHomeCache();
+    return config;
+  },
+
   async updateTestimonials(items) {
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
@@ -649,6 +769,102 @@ export const siteConfigService = {
     };
   },
 
+  /** Ghi đè toàn bộ mảng "Widely used in" (dùng nội bộ cho các thao tác từng item). */
+  async updateWidelyUsedList(items) {
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { widelyUsed: items || [] } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    invalidateHomeCache();
+    return config;
+  },
+
+  /** Đọc mảng "Widely used in" dạng plain object (song ngữ) cho Admin. */
+  async getWidelyUsed() {
+    const config = await this.getConfig();
+    return (config.widelyUsed || []).map((w) => ({
+      _id: w._id,
+      imageUrl: w.imageUrl || '',
+      title: { vi: w.title?.vi || '', en: w.title?.en || '' },
+      description: { vi: w.description?.vi || '', en: w.description?.en || '' },
+      order: typeof w.order === 'number' ? w.order : 0,
+      active: w.active !== false,
+    }));
+  },
+
+  /** Thêm một mục mới, order = cuối danh sách. */
+  async addWidelyUsed(payload) {
+    const items = await this.getWidelyUsed();
+    items.push({ ...payload, order: items.length });
+    const config = await this.updateWidelyUsedList(items);
+    const list = config.widelyUsed || [];
+    return list[list.length - 1];
+  },
+
+  /** Cập nhật một mục theo id. Trả về null nếu không tìm thấy. */
+  async updateWidelyUsed(id, payload) {
+    const items = await this.getWidelyUsed();
+    const idx = items.findIndex((w) => String(w._id) === String(id));
+    if (idx === -1) return null;
+    items[idx] = { ...items[idx], ...payload, _id: items[idx]._id };
+    await this.updateWidelyUsedList(items);
+    return items[idx];
+  },
+
+  /** Xoá một mục theo id. */
+  async removeWidelyUsed(id) {
+    const items = await this.getWidelyUsed();
+    const next = items.filter((w) => String(w._id) !== String(id));
+    if (next.length === items.length) return null;
+    await this.updateWidelyUsedList(next.map((w, idx) => ({ ...w, order: idx })));
+    return true;
+  },
+
+  /** Xoá nhiều mục theo danh sách id, sau đó đánh lại order liên tục. */
+  async removeManyWidelyUsed(ids = []) {
+    const idSet = new Set((ids || []).map(String));
+    const items = await this.getWidelyUsed();
+    const next = items.filter((w) => !idSet.has(String(w._id)));
+    const removed = items.length - next.length;
+    if (removed > 0) {
+      await this.updateWidelyUsedList(next.map((w, idx) => ({ ...w, order: idx })));
+    }
+    return { removed, remaining: next.length };
+  },
+
+  /** Bật/tắt hiển thị cho nhiều mục cùng lúc. */
+  async setActiveWidelyUsed(ids = [], isActive = true) {
+    const idSet = new Set((ids || []).map(String));
+    const items = await this.getWidelyUsed();
+    let modified = 0;
+    const next = items.map((w) => {
+      if (!idSet.has(String(w._id))) return w;
+      modified += 1;
+      return { ...w, active: isActive === true };
+    });
+    if (modified > 0) await this.updateWidelyUsedList(next);
+    return { modified, remaining: next.length };
+  },
+
+  /** Đặt lại thứ tự theo danh sách id (giữ các mục không có trong danh sách ở cuối). */
+  async reorderWidelyUsed(orderIds) {
+    const items = await this.getWidelyUsed();
+    const byId = new Map(items.map((w) => [String(w._id), w]));
+    const next = [];
+    (orderIds || []).forEach((id) => {
+      const item = byId.get(String(id));
+      if (item) {
+        next.push(item);
+        byId.delete(String(id));
+      }
+    });
+    byId.forEach((item) => next.push(item));
+    await this.updateWidelyUsedList(next.map((w, idx) => ({ ...w, order: idx })));
+    return next;
+  },
+
   async updateHomeSections(items) {
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
@@ -658,5 +874,103 @@ export const siteConfigService = {
     invalidatePublicCache();
     invalidateHomeCache();
     return config;
+  },
+
+  /* ── Why choose Tung Viet ─────────────────────────────────────────────── */
+
+  /** Ghi đè toàn bộ mảng "Why choose" (dùng nội bộ cho các thao tác từng item). */
+  async updateWhyChooseList(items) {
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { whyChoose: items || [] } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    invalidateHomeCache();
+    return config;
+  },
+
+  /** Đọc mảng "Why choose" dạng plain object (song ngữ) cho Admin. */
+  async getWhyChoose() {
+    const config = await this.getConfig();
+    return (config.whyChoose || []).map((w) => ({
+      _id: w._id,
+      imageUrl: w.imageUrl || '',
+      title: { vi: w.title?.vi || '', en: w.title?.en || '' },
+      description: { vi: w.description?.vi || '', en: w.description?.en || '' },
+      order: typeof w.order === 'number' ? w.order : 0,
+      active: w.active !== false,
+    }));
+  },
+
+  /** Thêm một mục mới, order = cuối danh sách. */
+  async addWhyChoose(payload) {
+    const items = await this.getWhyChoose();
+    items.push({ ...payload, order: items.length });
+    const config = await this.updateWhyChooseList(items);
+    const list = config.whyChoose || [];
+    return list[list.length - 1];
+  },
+
+  /** Cập nhật một mục theo id. Trả về null nếu không tìm thấy. */
+  async updateWhyChoose(id, payload) {
+    const items = await this.getWhyChoose();
+    const idx = items.findIndex((w) => String(w._id) === String(id));
+    if (idx === -1) return null;
+    items[idx] = { ...items[idx], ...payload, _id: items[idx]._id };
+    await this.updateWhyChooseList(items);
+    return items[idx];
+  },
+
+  /** Xoá một mục theo id. */
+  async removeWhyChoose(id) {
+    const items = await this.getWhyChoose();
+    const next = items.filter((w) => String(w._id) !== String(id));
+    if (next.length === items.length) return null;
+    await this.updateWhyChooseList(next.map((w, idx) => ({ ...w, order: idx })));
+    return true;
+  },
+
+  /** Xoá nhiều mục theo danh sách id, sau đó đánh lại order liên tục. */
+  async removeManyWhyChoose(ids = []) {
+    const idSet = new Set((ids || []).map(String));
+    const items = await this.getWhyChoose();
+    const next = items.filter((w) => !idSet.has(String(w._id)));
+    const removed = items.length - next.length;
+    if (removed > 0) {
+      await this.updateWhyChooseList(next.map((w, idx) => ({ ...w, order: idx })));
+    }
+    return { removed, remaining: next.length };
+  },
+
+  /** Bật/tắt hiển thị cho nhiều mục cùng lúc. */
+  async setActiveWhyChoose(ids = [], isActive = true) {
+    const idSet = new Set((ids || []).map(String));
+    const items = await this.getWhyChoose();
+    let modified = 0;
+    const next = items.map((w) => {
+      if (!idSet.has(String(w._id))) return w;
+      modified += 1;
+      return { ...w, active: isActive === true };
+    });
+    if (modified > 0) await this.updateWhyChooseList(next);
+    return { modified, remaining: next.length };
+  },
+
+  /** Đặt lại thứ tự theo danh sách id (giữ các mục không có trong danh sách ở cuối). */
+  async reorderWhyChoose(orderIds) {
+    const items = await this.getWhyChoose();
+    const byId = new Map(items.map((w) => [String(w._id), w]));
+    const next = [];
+    (orderIds || []).forEach((id) => {
+      const item = byId.get(String(id));
+      if (item) {
+        next.push(item);
+        byId.delete(String(id));
+      }
+    });
+    byId.forEach((item) => next.push(item));
+    await this.updateWhyChooseList(next.map((w, idx) => ({ ...w, order: idx })));
+    return next;
   },
 };

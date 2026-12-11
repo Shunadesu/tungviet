@@ -169,6 +169,42 @@ const testimonialSchema = new mongoose.Schema(
   { _id: true }
 );
 
+// Section "Widely used in": ảnh tròn + tên ứng dụng + mô tả ngắn (song ngữ).
+const widelyUsedItemSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, default: '' },
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    description: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    order: { type: Number, default: 0 },
+    active: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
+// Section "Why choose Tung Viet": ảnh tròn + tiêu đề + mô tả ngắn (song ngữ).
+const whyChooseItemSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, default: '' },
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    description: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    order: { type: Number, default: 0 },
+    active: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
 const ecovadisSchema = new mongoose.Schema(
   {
     eyebrow: {
@@ -200,12 +236,73 @@ const ecovadisSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const strengthsItemSchema = new mongoose.Schema(
+  {
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    description: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    order: { type: Number, default: 0 },
+    active: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
+const strengthsSchema = new mongoose.Schema(
+  {
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    heading: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    videoUrl: { type: String, default: '' },
+    videoKind: {
+      type: String,
+      enum: ['youtube', 'upload'],
+      default: 'youtube',
+    },
+    items: { type: [strengthsItemSchema], default: [] },
+  },
+  { _id: false }
+);
+
+// Section "Career at Tung Viet" trên trang chủ: ảnh đội ngũ + tiêu đề + CTA.
+// Danh sách vị trí tuyển dụng lấy từ model CareerJob (không lưu trong config).
+const careerSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, default: '' },
+    heading: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    subtitle: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    ctaLabel: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    ctaHref: { type: String, default: '/career' },
+    active: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
 const homeSectionSchema = new mongoose.Schema(
   {
     key: {
       type: String,
       enum: [
         'hero',
+        'strengths',
         'whyUs',
         'process',
         'featuredProducts',
@@ -223,6 +320,9 @@ const homeSectionSchema = new mongoose.Schema(
         'quoteSection',
         'locations',
         'ecovadis',
+        'widelyUsed',
+        'whyChoose',
+        'career',
       ],
       required: true,
     },
@@ -295,8 +395,12 @@ const siteConfigSchema = new mongoose.Schema(
     floatingContacts: { type: [floatingContactSchema], default: [] },
     certificates: { type: [certificateSchema], default: [] },
     testimonials: { type: [testimonialSchema], default: [] },
+    widelyUsed: { type: [widelyUsedItemSchema], default: [] },
+    whyChoose: { type: [whyChooseItemSchema], default: [] },
     homeSections: { type: [homeSectionSchema], default: [] },
+    strengths: { type: strengthsSchema, default: () => ({}) },
     ecovadis: { type: ecovadisSchema, default: () => ({}) },
+    career: { type: careerSchema, default: () => ({}) },
     seo: { type: seoSchema, default: () => ({}) },
     faviconUrl: { type: String, default: null },
     faviconFilename: { type: String, default: null },

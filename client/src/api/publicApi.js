@@ -92,6 +92,23 @@ export const publicApi = {
   getPost: (slug) => axiosClient.get(`/public/posts/${slug}`),
   getPostCategories: () => axiosClient.get('/public/post-categories'),
   submitQuote: (data) => axiosClient.post('/client/quote-section', data),
+
+  // Career (tuyển dụng)
+  getCareerJobs: (params) => {
+    const { lang, ...rest } = params || {};
+    return axiosClient.get('/public/career-jobs', {
+      params: { lang: resolveLang(lang), ...rest },
+    });
+  },
+  getCareerJob: (slug, lang) =>
+    axiosClient.get(`/public/career-jobs/${slug}`, {
+      params: { lang: resolveLang(lang) },
+    }),
+  getCareerJobFilters: () => axiosClient.get('/public/career-jobs/filters'),
+  applyCareerJob: (formData) =>
+    axiosClient.post('/client/career-applications', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
 };
 
 export default publicApi;

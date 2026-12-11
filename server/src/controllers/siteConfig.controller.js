@@ -583,10 +583,254 @@ export const reorderTestimonials = async (req, res, next) => {
   }
 };
 
+const sanitizeStrengthsItem = (body = {}, idx = 0) => ({
+  title: localePair(body.title, 200),
+  description: localePair(body.description, 300),
+  order: Number.isFinite(Number(body.order)) ? Number(body.order) : idx,
+  active: body.active === false ? false : true,
+});
+
+const VIDEO_KINDS = ['youtube', 'upload'];
+
+const sanitizeVideoUrl = (value) => {
+  const url = trimText(value, 1000).trim();
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  if (url.startsWith('/uploads/')) return url;
+  return '';
+};
+
+const sanitizeStrengths = (body = {}) => ({
+  title: localePair(body.title, 200),
+  heading: localePair(body.heading, 200),
+  videoUrl: sanitizeVideoUrl(body.videoUrl),
+  videoKind: VIDEO_KINDS.includes(body.videoKind) ? body.videoKind : 'youtube',
+  items: (Array.isArray(body.items) ? body.items : []).map((item, idx) => ({
+    ...sanitizeStrengthsItem(item, idx),
+    order: Number.isFinite(Number(item?.order)) ? Number(item.order) : idx,
+  })),
+});
+
+export const updateStrengths = async (req, res, next) => {
+  try {
+    const payload = sanitizeStrengths(req.body || {});
+    const config = await siteConfigService.updateStrengths(payload);
+    return apiResponse.ok(res, toAbsoluteUploadUrls(config.strengths), 'Cập nhật Our Strengths thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ── Widely used in ─────────────────────────────────────────────────────── */
+
+const sanitizeWidelyUsedItem = (body = {}) => ({
+  imageUrl: trimText(body.imageUrl, 500),
+  title: localePair(body.title, 200),
+  description: localePair(body.description, 300),
+  active: body.active === false ? false : true,
+});
+
+export const getWidelyUsed = async (req, res, next) => {
+  try {
+    const items = await siteConfigService.getWidelyUsed();
+    return apiResponse.ok(res, items);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const addWidelyUsed = async (req, res, next) => {
+  try {
+    const payload = sanitizeWidelyUsedItem(req.body || {});
+    const created = await siteConfigService.addWidelyUsed(payload);
+    return apiResponse.ok(res, created, 'Thêm mục thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateWidelyUsedById = async (req, res, next) => {
+  try {
+    const payload = sanitizeWidelyUsedItem(req.body || {});
+    const updated = await siteConfigService.updateWidelyUsed(req.params.id, payload);
+    if (!updated) {
+      throw AppError.notFound('Không tìm thấy mục');
+    }
+    return apiResponse.ok(res, updated, 'Cập nhật thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteWidelyUsed = async (req, res, next) => {
+  try {
+    const removed = await siteConfigService.removeWidelyUsed(req.params.id);
+    if (!removed) {
+      throw AppError.notFound('Không tìm thấy mục');
+    }
+    return apiResponse.ok(res, null, 'Xoá thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Thao tác hàng loạt: { ids, action: 'delete' | 'toggleActive', isActive }. */
+export const bulkWidelyUsed = async (req, res, next) => {
+  try {
+    const ids = Array.isArray(req.body?.ids)
+      ? req.body.ids.map(String).filter(Boolean)
+      : [];
+    if (ids.length === 0) {
+      throw AppError.badRequest('ids phải là mảng không rỗng', 'INVALID_FIELD');
+    }
+    const action = req.body?.action;
+    if (action === 'delete') {
+      const result = await siteConfigService.removeManyWidelyUsed(ids);
+      return apiResponse.ok(res, result, `Đã xoá ${result.removed} mục`);
+    }
+    if (action === 'toggleActive') {
+      const result = await siteConfigService.setActiveWidelyUsed(
+        ids,
+        req.body?.isActive === true
+      );
+      return apiResponse.ok(res, result, 'Cập nhật trạng thái thành công');
+    }
+    throw AppError.badRequest(`Unsupported bulk action: ${action}`, 'INVALID_FIELD');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const reorderWidelyUsed = async (req, res, next) => {
+  try {
+    const order = Array.isArray(req.body?.order) ? req.body.order : [];
+    const items = await siteConfigService.reorderWidelyUsed(order);
+    return apiResponse.ok(res, items, 'Cập nhật thứ tự thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ── Why choose Tung Viet ──────────────────────────────────────────────── */
+
+const sanitizeWhyChooseItem = (body = {}) => ({
+  imageUrl: trimText(body.imageUrl, 500),
+  title: localePair(body.title, 200),
+  description: localePair(body.description, 300),
+  active: body.active === false ? false : true,
+});
+
+export const getWhyChoose = async (req, res, next) => {
+  try {
+    const items = await siteConfigService.getWhyChoose();
+    return apiResponse.ok(res, items);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const addWhyChoose = async (req, res, next) => {
+  try {
+    const payload = sanitizeWhyChooseItem(req.body || {});
+    const created = await siteConfigService.addWhyChoose(payload);
+    return apiResponse.ok(res, created, 'Thêm mục thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateWhyChooseById = async (req, res, next) => {
+  try {
+    const payload = sanitizeWhyChooseItem(req.body || {});
+    const updated = await siteConfigService.updateWhyChoose(req.params.id, payload);
+    if (!updated) {
+      throw AppError.notFound('Không tìm thấy mục');
+    }
+    return apiResponse.ok(res, updated, 'Cập nhật thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteWhyChoose = async (req, res, next) => {
+  try {
+    const removed = await siteConfigService.removeWhyChoose(req.params.id);
+    if (!removed) {
+      throw AppError.notFound('Không tìm thấy mục');
+    }
+    return apiResponse.ok(res, null, 'Xoá thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Thao tác hàng loạt: { ids, action: 'delete' | 'toggleActive', isActive }. */
+export const bulkWhyChoose = async (req, res, next) => {
+  try {
+    const ids = Array.isArray(req.body?.ids)
+      ? req.body.ids.map(String).filter(Boolean)
+      : [];
+    if (ids.length === 0) {
+      throw AppError.badRequest('ids phải là mảng không rỗng', 'INVALID_FIELD');
+    }
+    const action = req.body?.action;
+    if (action === 'delete') {
+      const result = await siteConfigService.removeManyWhyChoose(ids);
+      return apiResponse.ok(res, result, `Đã xoá ${result.removed} mục`);
+    }
+    if (action === 'toggleActive') {
+      const result = await siteConfigService.setActiveWhyChoose(
+        ids,
+        req.body?.isActive === true
+      );
+      return apiResponse.ok(res, result, 'Cập nhật trạng thái thành công');
+    }
+    throw AppError.badRequest(`Unsupported bulk action: ${action}`, 'INVALID_FIELD');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const reorderWhyChoose = async (req, res, next) => {
+  try {
+    const order = Array.isArray(req.body?.order) ? req.body.order : [];
+    const items = await siteConfigService.reorderWhyChoose(order);
+    return apiResponse.ok(res, items, 'Cập nhật thứ tự thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ── Career at Tung Viet ───────────────────────────────────────────────── */
+
+const sanitizeCareer = (body = {}) => ({
+  imageUrl: trimText(body.imageUrl, 500),
+  heading: localePair(body.heading, 200),
+  subtitle: localePair(body.subtitle, 500),
+  ctaLabel: localePair(body.ctaLabel, 80),
+  ctaHref: trimText(body.ctaHref, 500) || '/career',
+  active: body.active === false ? false : true,
+});
+
+export const updateCareer = async (req, res, next) => {
+  try {
+    const payload = sanitizeCareer(req.body || {});
+    const config = await siteConfigService.updateCareer(payload);
+    return apiResponse.ok(
+      res,
+      toAbsoluteUploadUrls(config.career),
+      'Cập nhật section Career thành công'
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
 const HOME_SECTION_KEYS = [
-  'hero', 'whyUs', 'process', 'featuredProducts', 'newProducts', 'popularProducts',
+  'hero', 'strengths', 'whyUs', 'process', 'featuredProducts', 'newProducts', 'popularProducts',
   'markets', 'industries', 'fastFacts', 'coreValues', 'certificates', 'testimonials',
-  'blog', 'partners', 'members', 'quoteSection', 'locations', 'ecovadis',
+  'blog', 'partners', 'members', 'quoteSection', 'locations', 'ecovadis', 'widelyUsed',
+  'whyChoose', 'career',
 ];
 
 const sanitizeHomeSection = (body = {}) => {

@@ -31,11 +31,12 @@ export default function HeroSlidesSettings() {
 
   const openCreate = () => { setForm(emptySlide()); setEditing('new'); };
   const openEdit = (slide) => {
+    const defaults = emptySlide();
     setForm({
-      ...emptySlide(),
+      ...defaults,
       ...slide,
       eyebrow: slide.eyebrow || { vi: '', en: '' },
-      ctaPrimary: slide.ctaPrimary || null,
+      ctaPrimary: slide.ctaPrimary || defaults.ctaPrimary,
       ctaSecondary: slide.ctaSecondary || null,
       active: slide.active !== false,
     });
@@ -114,19 +115,13 @@ export default function HeroSlidesSettings() {
     return `${API_BASE_URL}${url}`;
   };
 
-  const variantLabel = (v) => {
-    if (v === 'split') return 'Split';
-    if (v === 'compact') return 'Compact';
-    return 'Fullscreen';
-  };
-
   return (
     <>
       <HeaderWithBreadcrumb title="Hero slider trang chủ" backTo="/settings" backLabel="Cài đặt" />
       <div className="p-4 pt-3">
         <div className="flex items-center justify-between mb-3">
           <p className="text-xs text-gray-500">
-            Quản lý các slide hiển thị ở đầu trang chủ. Thay đổi hiển thị trên client sau khi cache hết hạn (tối đa 5 phút).
+            Quản lý ảnh và tiêu đề trượt ở đầu trang chủ (mỗi ảnh có tiêu đề riêng). Thay đổi hiển thị trên client sau khi cache hết hạn (tối đa 5 phút).
           </p>
           <button type="button" onClick={openCreate} className="btn-primary flex items-center gap-1 text-xs whitespace-nowrap">
             <FiPlus size={14} /> Thêm slide
@@ -137,7 +132,7 @@ export default function HeroSlidesSettings() {
           <div className="flex justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" /></div>
         ) : slides.length === 0 ? (
           <div className="card text-center py-10 text-xs text-gray-500">
-            Chưa có slide nào. Bấm "Thêm slide" để tạo slide đầu tiên. Khi chưa có slide, trang chủ sẽ hiển thị hero mặc định.
+            Chưa có slide nào. Bấm "Thêm slide" để tạo ảnh đầu tiên. Khi chưa có slide, section hero sẽ không hiển thị.
           </div>
         ) : (
           <div className="space-y-2">
@@ -151,9 +146,6 @@ export default function HeroSlidesSettings() {
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${slide.active !== false ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'}`}>
                       {slide.active !== false ? 'Hiển thị' : 'Đã ẩn'}
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-blue-50 text-blue-700">
-                      {variantLabel(slide.variant)}
                     </span>
                     <span className="text-[10px] text-gray-400">Thứ tự: {slide.order ?? idx}</span>
                   </div>

@@ -36,6 +36,7 @@ export const adminApi = {
   // Upload
   uploadImage: (payload) => postUpload('/admin/upload', payload),
   uploadPDF: (payload) => postUpload('/admin/upload/pdf', payload, { compress: false }),
+  uploadVideo: (payload) => postUpload('/admin/upload/video', payload, { compress: false }),
 
   // Products
   getProducts: (params) => axiosClient.get('/admin/products', { params }),
@@ -145,6 +146,57 @@ export const adminApi = {
     axiosClient.post('/admin/site-config/testimonials/seed', { mode }),
   updateHomeSections: (data) => axiosClient.put('/admin/site-config/home-sections', data),
   updateEcovadis: (data) => axiosClient.put('/admin/site-config/ecovadis', data),
+  updateStrengths: (data) => axiosClient.put('/admin/site-config/strengths', data),
+
+  // Widely used in (trang chủ)
+  getWidelyUsed: () => axiosClient.get('/admin/site-config/widely-used'),
+  createWidelyUsed: (data) => axiosClient.post('/admin/site-config/widely-used', data),
+  updateWidelyUsed: (id, data) =>
+    axiosClient.put(`/admin/site-config/widely-used/${id}`, data),
+  deleteWidelyUsed: (id) =>
+    axiosClient.delete(`/admin/site-config/widely-used/${id}`),
+  bulkWidelyUsed: (payload) =>
+    axiosClient.post('/admin/site-config/widely-used/bulk', payload),
+  reorderWidelyUsed: (order) =>
+    axiosClient.post('/admin/site-config/widely-used/reorder', { order }),
+
+  // Why choose Tung Viet (trang chủ)
+  getWhyChoose: () => axiosClient.get('/admin/site-config/why-choose'),
+  createWhyChoose: (data) => axiosClient.post('/admin/site-config/why-choose', data),
+  updateWhyChoose: (id, data) =>
+    axiosClient.put(`/admin/site-config/why-choose/${id}`, data),
+  deleteWhyChoose: (id) =>
+    axiosClient.delete(`/admin/site-config/why-choose/${id}`),
+  bulkWhyChoose: (payload) =>
+    axiosClient.post('/admin/site-config/why-choose/bulk', payload),
+  reorderWhyChoose: (order) =>
+    axiosClient.post('/admin/site-config/why-choose/reorder', { order }),
+
+  // Career at Tung Viet (section trang chủ)
+  updateCareer: (data) => axiosClient.put('/admin/site-config/career', data),
+
+  // Career jobs (tin tuyển dụng)
+  getCareerJobs: (params) => axiosClient.get('/admin/career-jobs', { params }),
+  getCareerJob: (id) => axiosClient.get(`/admin/career-jobs/${id}`),
+  createCareerJob: (data) => axiosClient.post('/admin/career-jobs', data),
+  updateCareerJob: (id, data) => axiosClient.put(`/admin/career-jobs/${id}`, data),
+  deleteCareerJob: (id) => axiosClient.delete(`/admin/career-jobs/${id}`),
+  duplicateCareerJob: (id) => axiosClient.post(`/admin/career-jobs/${id}/duplicate`),
+  bulkCareerJobs: (payload) => axiosClient.post('/admin/career-jobs/bulk', payload),
+  reorderCareerJobs: (order) => axiosClient.post('/admin/career-jobs/reorder', { order }),
+
+  // Career applications (hồ sơ ứng tuyển)
+  getCareerApplications: (params) =>
+    axiosClient.get('/admin/career-applications', { params }),
+  getCareerApplication: (id) => axiosClient.get(`/admin/career-applications/${id}`),
+  updateCareerApplication: (id, data) =>
+    axiosClient.put(`/admin/career-applications/${id}`, data),
+  deleteCareerApplication: (id) => axiosClient.delete(`/admin/career-applications/${id}`),
+  bulkCareerApplications: (payload) =>
+    axiosClient.post('/admin/career-applications/bulk', payload),
+  getCareerApplicationStats: () => axiosClient.get('/admin/career-applications/stats'),
+  downloadCareerCv: (id) =>
+    axiosClient.get(`/admin/career-applications/${id}/cv`, { responseType: 'blob' }),
 
   // Members (Board of Directors)
   getMembers: () => axiosClient.get('/admin/members'),

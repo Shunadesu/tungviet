@@ -24,6 +24,8 @@ import {
   FiLayers,
   FiList,
   FiGlobe,
+  FiBriefcase,
+  FiInbox,
 } from 'react-icons/fi';
 import { GiPlantRoots } from 'react-icons/gi';
 import { useEffect } from 'react';
@@ -110,6 +112,21 @@ const postsMenu = {
   ],
 };
 
+const careersMenu = {
+  type: 'group',
+  key: 'careers',
+  label: 'Tuyển dụng',
+  icon: <FiBriefcase size={18} />,
+  defaultPath: '/career-jobs',
+  isActive: (pathname) =>
+    pathname.startsWith('/career-jobs') ||
+    pathname.startsWith('/career-applications'),
+  children: [
+    { type: 'item', key: 'career-jobs', label: 'Tin tuyển dụng', path: '/career-jobs', icon: <FiBriefcase size={14} /> },
+    { type: 'item', key: 'career-applications', label: 'Hồ sơ ứng tuyển', path: '/career-applications', icon: <FiInbox size={14} /> },
+  ],
+};
+
 const interfaceMenu = {
   type: 'group',
   key: 'interface',
@@ -122,7 +139,9 @@ const interfaceMenu = {
     pathname.startsWith('/leadership') ||
     pathname.startsWith('/quote-section') ||
     pathname.startsWith('/partners') ||
-    pathname.startsWith('/global-partners'),
+    pathname.startsWith('/global-partners') ||
+    pathname.startsWith('/widely-used') ||
+    pathname.startsWith('/why-choose'),
   children: [
     {
       type: 'group',
@@ -140,6 +159,8 @@ const interfaceMenu = {
       children: [
         { type: 'item', key: 'hero', label: 'Hero slider', path: '/settings/appearance/hero', icon: <FiSliders size={14} /> },
         { type: 'item', key: 'global-partners', label: 'Đối tác toàn cầu', path: '/global-partners', icon: <FiGlobe size={14} /> },
+        { type: 'item', key: 'widely-used', label: 'Widely used in', path: '/widely-used', icon: <FiGrid size={14} /> },
+        { type: 'item', key: 'why-choose', label: 'Why choose Tung Viet', path: '/why-choose', icon: <FiGrid size={14} /> },
         { type: 'item', key: 'partners', label: 'Logo đối tác / khách hàng', path: '/partners', icon: <FiFileText size={14} /> },
         { type: 'item', key: 'quote', label: 'Báo giá (hiển thị)', path: '/quote-section', icon: <FiMessageSquare size={14} /> },
         { type: 'item', key: 'tds-downloads', label: 'Lượt tải TDS', path: '/tds-downloads', icon: <FiDownload size={14} /> },
@@ -218,7 +239,7 @@ const Sidebar = () => {
   // user interaction has happened).
   useEffect(() => {
     if (openKeys.length === 0) {
-      const activeKeys = [productsMenu, marketsMenu, postsMenu, interfaceMenu]
+      const activeKeys = [productsMenu, marketsMenu, postsMenu, careersMenu, interfaceMenu]
         .map((m) => findActiveGroupKey(m, location.pathname))
         .filter(Boolean);
       activeKeys.push('main-trees', 'categories');
@@ -436,7 +457,7 @@ const Sidebar = () => {
         </Link>
 
         {/* Top-level dropdowns */}
-        {[productsMenu, marketsMenu, postsMenu, interfaceMenu].map((menu) => (
+        {[productsMenu, marketsMenu, postsMenu, careersMenu, interfaceMenu].map((menu) => (
           <TopLevelMenu key={menu.key} menu={menu} />
         ))}
 

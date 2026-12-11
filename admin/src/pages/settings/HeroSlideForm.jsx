@@ -1,54 +1,36 @@
 import { useRef, useState } from 'react';
-import { FiX, FiUpload, FiSave, FiEye } from 'react-icons/fi';
-import RichEditor from '../../components/RichEditor';
+import { FiX, FiUpload, FiSave, FiEye, FiArrowUpRight } from 'react-icons/fi';
 import adminApi from '../../api/adminApi';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
-const VARIANT_OPTIONS = [
-  { value: 'fullscreen', label: 'Fullscreen (ảnh nền toàn màn hình)' },
-  { value: 'split', label: 'Split (50% ảnh trái / 50% text phải)' },
-  { value: 'compact', label: 'Compact (60vh, dùng cho subpage)' },
-];
+const DEFAULT_CTA = () => ({
+  label: { vi: 'Khám phá doanh nghiệp', en: 'Explore our business' },
+  href: '',
+  style: 'solid',
+});
 
-const HEIGHT_OPTIONS = [
-  { value: 'fullscreen', label: 'Fullscreen (100vh)' },
-  { value: 'large', label: 'Large (80vh)' },
-  { value: 'medium', label: 'Medium (60vh)' },
-];
-
-const THEME_OPTIONS = [
-  { value: 'auto', label: 'Auto (theo ảnh nền)' },
-  { value: 'dark', label: 'Dark (chữ trắng)' },
-  { value: 'light', label: 'Light (chữ đen)' },
-];
-
-const ANIMATION_OPTIONS = [
-  { value: 'fade-up', label: 'Fade up' },
-  { value: 'fade', label: 'Fade' },
-  { value: 'slide', label: 'Slide' },
-];
-
-const CTA_STYLE_OPTIONS = [
-  { value: 'solid', label: 'Solid' },
-  { value: 'outline', label: 'Outline' },
-  { value: 'ghost', label: 'Ghost' },
-];
-
-const emptyCTA = () => ({ label: { vi: '', en: '' }, href: '', style: 'solid' });
-
+/**
+ * Slide hero trang chủ.
+ *
+ * Thiết kế mới chỉ dùng: ảnh nền, tiêu đề VI/EN và CTA. Các field cũ
+ * (variant/height/theme/animation/overlay/eyebrow/description/scrollHint)
+ * vẫn được giữ trong state với giá trị mặc định để không phá dữ liệu và
+ * schema, nhưng không hiển thị trong form nữa.
+ */
 export const emptySlide = () => ({
   imageUrl: '',
   title: { vi: '', en: '' },
   description: { vi: '', en: '' },
-  active: true,
-  variant: 'fullscreen',
   eyebrow: { vi: '', en: '' },
-  ctaPrimary: null,
+  ctaPrimary: DEFAULT_CTA(),
   ctaSecondary: null,
+  active: true,
+  // Legacy fields (không còn hiển thị)
+  variant: 'fullscreen',
   theme: 'auto',
   scrollHint: true,
-  height: 'fullscreen',
+  height: 'large',
   animationPreset: 'fade-up',
   backgroundOverlay: 50,
 });
@@ -60,68 +42,43 @@ const imageUrl = (url) => {
 };
 
 /**
- * Mini preview - shows roughly what the slide will look like.
- * Uses a 4:3 aspect ratio box for compact preview in admin.
+ * Mini preview - mô phỏng layout mới: nền xanh, khung ảnh có dots + bộ đếm,
+ * tiêu đề trắng bên dưới và nút kem.
  */
 const MiniPreview = ({ form }) => {
-  const overlayAlpha = (form.backgroundOverlay ?? 50) / 100;
-  const textClass = form.theme === 'light' ? 'text-slate-900' : 'text-white';
-  const descClass = form.theme === 'light' ? 'text-slate-700' : 'text-white/90';
-  const isSplit = form.variant === 'split';
+  const ctaLabel = form.ctaPrimary?.label?.vi || 'Khám phá doanh nghiệp';
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-gray-900">
+    <div className="rounded-md overflow-hidden p-2 pb-4" style={{ backgroundColor: '#1B5E20' }}>
       <div
-        className={`relative ${isSplit ? 'aspect-[16/9] grid grid-cols-2' : 'aspect-[16/9]'}`}
+        className="relative aspect-[16/9] rounded-sm overflow-hidden bg-gray-200"
         style={{
           backgroundImage: form.imageUrl ? `url(${imageUrl(form.imageUrl)})` : 'none',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
-        <div className="absolute inset-0" style={{ background: `rgba(0,0,0,${overlayAlpha})` }} />
-        {isSplit && (
-          <div
-            className="absolute inset-y-0 left-0 w-1/2 hidden md:block"
-            style={{
-              backgroundImage: form.imageUrl ? `url(${imageUrl(form.imageUrl)})` : 'none',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }}
-          />
+        {!form.imageUrl && (
+          <span className="absolute inset-0 flex items-center justify-center text-[10px] text-gray-400">
+            Chưa có ảnh
+          </span>
         )}
-        <div className={`relative z-10 h-full flex items-center justify-center p-4 ${isSplit ? 'md:col-start-2 md:col-end-3' : ''}`}>
-          <div className={`text-center max-w-md ${textClass}`}>
-            {form.eyebrow?.vi && (
-              <span className="inline-block px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider bg-white/10 rounded-full mb-1">
-                {form.eyebrow.vi}
-              </span>
-            )}
-            {form.title?.vi && (
-              <h3 className="text-sm md:text-base font-bold leading-tight">
-                {form.title.vi}
-              </h3>
-            )}
-            {form.description?.vi && (
-              <div className={`mt-1 text-[10px] ${descClass} line-clamp-2`}
-                   dangerouslySetInnerHTML={{ __html: form.description.vi.replace(/<[^>]+>/g, ' ').slice(0, 100) }} />
-            )}
-            {(form.ctaPrimary?.label?.vi || form.ctaSecondary?.label?.vi) && (
-              <div className="flex justify-center gap-1 mt-2">
-                {form.ctaPrimary?.label?.vi && (
-                  <span className="text-[9px] px-2 py-1 rounded-full bg-primary text-white">
-                    {form.ctaPrimary.label.vi}
-                  </span>
-                )}
-                {form.ctaSecondary?.label?.vi && (
-                  <span className="text-[9px] px-2 py-1 rounded-full border border-white text-white">
-                    {form.ctaSecondary.label.vi}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
+        <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+          <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
+          <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
+          <span className="text-[9px] font-semibold text-white tabular-nums">01 / 03</span>
         </div>
+      </div>
+
+      <div className="mt-3 px-2 text-center">
+        <p className="text-sm font-bold leading-tight text-white line-clamp-2">
+          {form.title?.vi || 'Tiêu đề slide'}
+        </p>
+        <span className="mt-2 inline-flex items-center gap-1 rounded bg-[#F5E9CC] px-2.5 py-1 text-[10px] font-semibold text-[#0D3311]">
+          {ctaLabel}
+          <FiArrowUpRight size={10} />
+        </span>
       </div>
     </div>
   );
@@ -135,6 +92,20 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
   const handleLocaleField = (key, langCode, value) => setForm((prev) => ({
     ...prev,
     [key]: { ...(prev[key] || {}), [langCode]: value },
+  }));
+
+  const cta = form.ctaPrimary || DEFAULT_CTA();
+  const handleCtaLabel = (langCode, value) => setForm((prev) => ({
+    ...prev,
+    ctaPrimary: {
+      ...DEFAULT_CTA(),
+      ...(prev.ctaPrimary || {}),
+      label: { ...((prev.ctaPrimary || DEFAULT_CTA()).label || {}), [langCode]: value },
+    },
+  }));
+  const handleCtaHref = (value) => setForm((prev) => ({
+    ...prev,
+    ctaPrimary: { ...DEFAULT_CTA(), ...(prev.ctaPrimary || {}), href: value },
   }));
 
   const handleFileChange = async (e) => {
@@ -160,35 +131,6 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
     }
   };
 
-  const handleCTA = (which, key, value) => {
-    setForm((prev) => {
-      const next = { ...prev };
-      const current = prev[which] || emptyCTA();
-      next[which] = { ...current, [key]: value };
-      return next;
-    });
-  };
-
-  const handleCTALocale = (which, langCode, value) => {
-    setForm((prev) => {
-      const next = { ...prev };
-      const current = prev[which] || emptyCTA();
-      next[which] = {
-        ...current,
-        label: { ...(current.label || {}), [langCode]: value },
-      };
-      return next;
-    });
-  };
-
-  const clearCTA = (which) => {
-    setForm((prev) => ({ ...prev, [which]: null }));
-  };
-
-  const enableCTA = (which) => {
-    setForm((prev) => ({ ...prev, [which]: emptyCTA() }));
-  };
-
   const onSubmitForm = (e) => {
     e.preventDefault();
     if (!form.imageUrl) {
@@ -200,7 +142,7 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-4 overflow-y-auto" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-5xl my-6">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl my-6">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <h2 className="text-sm font-semibold">{editing === 'new' ? 'Thêm slide mới' : 'Sửa slide'}</h2>
           <button type="button" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600">
@@ -209,9 +151,9 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
         </div>
 
         <form onSubmit={onSubmitForm} className="p-4">
-          <div className="grid lg:grid-cols-[1fr,1fr] gap-4">
+          <div className="grid lg:grid-cols-[1fr,1fr] gap-5">
             {/* LEFT: form fields */}
-            <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+            <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
               {/* Image upload */}
               <div>
                 <label className="block text-xs font-medium mb-1">Ảnh nền *</label>
@@ -234,71 +176,8 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
                         Xoá ảnh
                       </button>
                     )}
-                    <p className="text-[10px] text-gray-400">JPG / PNG / WebP, tối đa 5MB.</p>
+                    <p className="text-[10px] text-gray-400">JPG / PNG / WebP, tối đa 5MB. Nên dùng ảnh ngang tỉ lệ 16:9.</p>
                   </div>
-                </div>
-              </div>
-
-              {/* Variant + Height + Theme */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-medium mb-1">Variant</label>
-                  <select value={form.variant} onChange={(e) => handleField('variant', e.target.value)} className="input-field">
-                    {VARIANT_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Chiều cao</label>
-                  <select value={form.height} onChange={(e) => handleField('height', e.target.value)} className="input-field">
-                    {HEIGHT_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Theme chữ</label>
-                  <select value={form.theme} onChange={(e) => handleField('theme', e.target.value)} className="input-field">
-                    {THEME_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Animation</label>
-                  <select value={form.animationPreset} onChange={(e) => handleField('animationPreset', e.target.value)} className="input-field">
-                    {ANIMATION_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Overlay slider */}
-              <div>
-                <label className="block text-xs font-medium mb-1">
-                  Độ tối overlay: {form.backgroundOverlay}%
-                </label>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={form.backgroundOverlay}
-                  onChange={(e) => handleField('backgroundOverlay', Number(e.target.value))}
-                  className="w-full"
-                />
-              </div>
-
-              {/* Eyebrow */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-medium mb-1">Eyebrow (VI)</label>
-                  <input type="text" value={form.eyebrow?.vi || ''} onChange={(e) => handleLocaleField('eyebrow', 'vi', e.target.value)} className="input-field" maxLength={80} placeholder="VD: Tung Viet" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Eyebrow (EN)</label>
-                  <input type="text" value={form.eyebrow?.en || ''} onChange={(e) => handleLocaleField('eyebrow', 'en', e.target.value)} className="input-field" maxLength={80} />
                 </div>
               </div>
 
@@ -306,85 +185,34 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-medium mb-1">Tiêu đề (VI)</label>
-                  <input type="text" value={form.title.vi} onChange={(e) => handleLocaleField('title', 'vi', e.target.value)} className="input-field" maxLength={200} placeholder="Một dòng tiêu đề" />
+                  <input type="text" value={form.title?.vi || ''} onChange={(e) => handleLocaleField('title', 'vi', e.target.value)} className="input-field" maxLength={200} placeholder="VD: Nguồn cung ổn định. Chất lượng cao." />
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1">Title (EN)</label>
-                  <input type="text" value={form.title.en} onChange={(e) => handleLocaleField('title', 'en', e.target.value)} className="input-field" maxLength={200} />
+                  <input type="text" value={form.title?.en || ''} onChange={(e) => handleLocaleField('title', 'en', e.target.value)} className="input-field" maxLength={200} placeholder="VD: Stable Supply. High Quality." />
                 </div>
               </div>
 
-              {/* Description */}
-              <div className="grid grid-cols-2 gap-2">
+              {/* CTA */}
+              <div className="border rounded p-3 bg-gray-50 space-y-2">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Mô tả (VI)</label>
-                  <RichEditor value={form.description.vi} onChange={(v) => handleLocaleField('description', 'vi', v)} placeholder="Mô tả..." minHeight={100} maxLength={500} />
+                  <span className="text-xs font-medium">Nút CTA</span>
+                  <p className="text-[10px] text-gray-400">
+                    Để trống link để dùng mặc định trang Giới thiệu. Để trống nhãn để dùng "Explore our business".
+                  </p>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Description (EN)</label>
-                  <RichEditor value={form.description.en} onChange={(v) => handleLocaleField('description', 'en', v)} placeholder="Description..." minHeight={100} maxLength={500} />
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="text" placeholder="Nhãn VI" value={cta.label?.vi || ''} onChange={(e) => handleCtaLabel('vi', e.target.value)} className="input-field text-xs" maxLength={80} />
+                  <input type="text" placeholder="Label EN" value={cta.label?.en || ''} onChange={(e) => handleCtaLabel('en', e.target.value)} className="input-field text-xs" maxLength={80} />
                 </div>
+                <input type="text" placeholder="Link (vd: /about, /products, /markets)" value={cta.href || ''} onChange={(e) => handleCtaHref(e.target.value)} className="input-field text-xs" maxLength={500} />
               </div>
 
-              {/* CTA Primary */}
-              <div className="border rounded p-2 bg-gray-50">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium">CTA chính</span>
-                  {form.ctaPrimary ? (
-                    <button type="button" onClick={() => clearCTA('ctaPrimary')} className="text-[10px] text-red-500 hover:underline">Tắt</button>
-                  ) : (
-                    <button type="button" onClick={() => enableCTA('ctaPrimary')} className="text-[10px] text-primary hover:underline">+ Bật</button>
-                  )}
-                </div>
-                {form.ctaPrimary && (
-                  <div className="space-y-1">
-                    <div className="grid grid-cols-2 gap-1">
-                      <input type="text" placeholder="Label VI" value={form.ctaPrimary.label?.vi || ''} onChange={(e) => handleCTALocale('ctaPrimary', 'vi', e.target.value)} className="input-field text-xs" maxLength={80} />
-                      <input type="text" placeholder="Label EN" value={form.ctaPrimary.label?.en || ''} onChange={(e) => handleCTALocale('ctaPrimary', 'en', e.target.value)} className="input-field text-xs" maxLength={80} />
-                    </div>
-                    <input type="text" placeholder="href (vd: /products)" value={form.ctaPrimary.href || ''} onChange={(e) => handleCTA('ctaPrimary', 'href', e.target.value)} className="input-field text-xs" maxLength={500} />
-                    <select value={form.ctaPrimary.style || 'solid'} onChange={(e) => handleCTA('ctaPrimary', 'style', e.target.value)} className="input-field text-xs">
-                      {CTA_STYLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              {/* CTA Secondary */}
-              <div className="border rounded p-2 bg-gray-50">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium">CTA phụ</span>
-                  {form.ctaSecondary ? (
-                    <button type="button" onClick={() => clearCTA('ctaSecondary')} className="text-[10px] text-red-500 hover:underline">Tắt</button>
-                  ) : (
-                    <button type="button" onClick={() => enableCTA('ctaSecondary')} className="text-[10px] text-primary hover:underline">+ Bật</button>
-                  )}
-                </div>
-                {form.ctaSecondary && (
-                  <div className="space-y-1">
-                    <div className="grid grid-cols-2 gap-1">
-                      <input type="text" placeholder="Label VI" value={form.ctaSecondary.label?.vi || ''} onChange={(e) => handleCTALocale('ctaSecondary', 'vi', e.target.value)} className="input-field text-xs" maxLength={80} />
-                      <input type="text" placeholder="Label EN" value={form.ctaSecondary.label?.en || ''} onChange={(e) => handleCTALocale('ctaSecondary', 'en', e.target.value)} className="input-field text-xs" maxLength={80} />
-                    </div>
-                    <input type="text" placeholder="href (vd: /contact)" value={form.ctaSecondary.href || ''} onChange={(e) => handleCTA('ctaSecondary', 'href', e.target.value)} className="input-field text-xs" maxLength={500} />
-                    <select value={form.ctaSecondary.style || 'solid'} onChange={(e) => handleCTA('ctaSecondary', 'style', e.target.value)} className="input-field text-xs">
-                      {CTA_STYLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              {/* Scroll hint + active */}
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2 text-xs text-gray-700">
-                  <input type="checkbox" checked={form.scrollHint !== false} onChange={(e) => handleField('scrollHint', e.target.checked)} className="rounded border-gray-300" />
-                  Hiển thị scroll hint
-                </label>
-                <label className="flex items-center gap-2 text-xs text-gray-700">
-                  <input type="checkbox" checked={form.active !== false} onChange={(e) => handleField('active', e.target.checked)} className="rounded border-gray-300" />
-                  Slide đang hoạt động
-                </label>
-              </div>
+              {/* Active */}
+              <label className="flex items-center gap-2 text-xs text-gray-700">
+                <input type="checkbox" checked={form.active !== false} onChange={(e) => handleField('active', e.target.checked)} className="rounded border-gray-300" />
+                Slide đang hoạt động
+              </label>
             </div>
 
             {/* RIGHT: preview */}

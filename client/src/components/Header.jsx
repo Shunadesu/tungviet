@@ -18,14 +18,12 @@ import { useTranslation } from 'react-i18next';
 import { useWishlist } from '../context/WishlistContext';
 import { useCompare } from '../context/CompareContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
-import useHomeSection from '../hooks/useHomeSection';
 import { SUPPORTED_LOCALES } from '../i18n';
 import publicApi from '../api/publicApi';
 import { getLocalizedField } from '../utils/i18nField';
 import SearchModal from './SearchModal';
 
 const LOCALE_LABELS = { vi: 'VI', en: 'EN' };
-const SCROLL_THRESHOLD = 16;
 
 // ─── Products Dropdown ───────────────────────────────────────────────────────
 /**
@@ -218,12 +216,7 @@ const Header = () => {
   const { t, i18n } = useTranslation();
   const { count: wishlistCount } = useWishlist();
   const { count: compareCount } = useCompare();
-  const { logoUrl, loading: configLoading, heroSlides } = useSiteConfig();
-  const heroSection = useHomeSection('hero');
-  const hasHeroSlides =
-    heroSection.enabled &&
-    Array.isArray(heroSlides) &&
-    heroSlides.some((s) => s && s.active !== false);
+  const { logoUrl, loading: configLoading } = useSiteConfig();
   const navigate = useNavigate();
   const location = useLocation();
   const { lang: urlLang } = useParams();
@@ -231,7 +224,6 @@ const Header = () => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [mainTrees, setMainTrees] = useState([]);
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -330,17 +322,6 @@ const Header = () => {
       });
   }, [marketsDropdownOpen, currentLang]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    setScrolled(window.scrollY > SCROLL_THRESHOLD);
-  }, [location.pathname]);
-
   const switchLocale = (next) => {
     if (!SUPPORTED_LOCALES.includes(next) || next === currentLang) return;
     const rest = location.pathname.replace(/^\/[^/]+/, '') || '';
@@ -348,42 +329,24 @@ const Header = () => {
     navigate(`/${next}${rest}${search}`);
   };
 
-  const isHome = location.pathname === `/${currentLang}` || location.pathname === `/${currentLang}/`;
-  const transparent = isHome && hasHeroSlides && !scrolled && !menuOpen && !searchModalOpen && !productsDropdownOpen && !marketsDropdownOpen;
-
+  // Header luôn dùng theme trắng như mọi trang khác (hero đã tách thành
+  // section riêng nằm dưới header, không còn đè lên nhau).
   const headerBase = 'sticky top-0 z-50 transition-all duration-300';
-  const headerTheme = transparent
-    ? 'bg-transparent text-white'
-    : 'bg-white/95 backdrop-blur shadow-sm text-gray-800 border-b border-gray-200/60';
+  const headerTheme =
+    'bg-white/95 backdrop-blur shadow-sm text-gray-800 border-b border-gray-200/60';
 
-  const iconClass = transparent
-    ? 'p-2 text-white/85 hover:text-white transition-colors'
-    : 'p-2 text-gray-500 hover:text-primary transition-colors';
-
-  const searchButtonClass = transparent
-    ? 'p-2 text-white/85 hover:text-white'
-    : 'p-2 text-gray-500 hover:text-primary';
-
-  const localePillClass = transparent
-    ? 'hidden sm:flex items-center bg-white/15 rounded-full p-0.5 text-[10px] font-semibold text-white'
-    : 'hidden sm:flex items-center bg-gray-100 rounded-full p-0.5 text-[10px] font-semibold';
-
+  const iconClass = 'p-2 text-gray-500 hover:text-primary transition-colors';
+  const searchButtonClass = 'p-2 text-gray-500 hover:text-primary';
+  const localePillClass =
+    'hidden sm:flex items-center bg-gray-100 rounded-full p-0.5 text-[10px] font-semibold';
   const localeBtnClass = (active) =>
-    transparent
-      ? `px-2 py-0.5 rounded-full transition-colors ${
-          active ? 'bg-white text-primary' : 'text-white/85 hover:text-white'
-        }`
-      : `px-2 py-0.5 rounded-full transition-colors ${
-          active ? 'bg-primary text-white' : 'text-gray-500 hover:text-primary'
-        }`;
-
-  const mobileLinkClass = transparent
-    ? 'py-2 px-1 text-sm text-white/90 hover:text-white hover:bg-white/10'
-    : 'py-2 px-1 text-sm text-gray-700 hover:text-primary hover:bg-gray-50';
-
-  const navLinkClass = transparent
-    ? 'text-sm font-medium flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors text-white/85 hover:text-white'
-    : 'text-sm font-medium flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors text-gray-700 hover:text-primary';
+    `px-2 py-0.5 rounded-full transition-colors ${
+      active ? 'bg-primary text-white' : 'text-gray-500 hover:text-primary'
+    }`;
+  const mobileLinkClass =
+    'py-2 px-1 text-sm text-gray-700 hover:text-primary hover:bg-gray-50';
+  const navLinkClass =
+    'text-sm font-medium flex items-center gap-0.5 cursor-pointer whitespace-nowrap transition-colors text-gray-700 hover:text-primary';
 
   const dropdownCloseHandlers = {
     cancel: cancelClose,
@@ -468,6 +431,11 @@ const Header = () => {
             {/* Tin tức */}
             <Link to={`/${currentLang}/news`} className={navLinkClass}>
               {currentLang === 'en' ? 'News' : 'Tin tức'}
+            </Link>
+
+            {/* Tuyển dụng */}
+            <Link to={`/${currentLang}/career`} className={navLinkClass}>
+              {currentLang === 'en' ? 'Careers' : 'Tuyển dụng'}
             </Link>
           </div>
 
@@ -606,7 +574,7 @@ const Header = () => {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className={`md:hidden overflow-hidden ${transparent ? 'border-t border-white/20' : 'border-t border-gray-200'}`}
+              className="md:hidden overflow-hidden border-t border-gray-200"
             >
               <div className="py-2 flex flex-col">
                 <Link to={`/${currentLang}/about`} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
@@ -621,9 +589,12 @@ const Header = () => {
                 <Link to={`/${currentLang}/news`} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
                   {t('nav.news')}
                 </Link>
+                <Link to={`/${currentLang}/career`} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
+                  {t('nav.career')}
+                </Link>
 
                 <div className="flex items-center gap-2 py-2">
-                  <span className={`text-xs ${transparent ? 'text-white/70' : 'text-gray-500'}`}>
+                  <span className="text-xs text-gray-500">
                     {t('header.switchLanguage')}:
                   </span>
                   {SUPPORTED_LOCALES.map((code) => (
@@ -632,9 +603,7 @@ const Header = () => {
                       type="button"
                       onClick={() => { switchLocale(code); setMenuOpen(false); }}
                       className={`px-2 py-0.5 text-xs rounded-full ${
-                        transparent
-                          ? currentLang === code ? 'bg-white text-primary' : 'bg-white/15 text-white'
-                          : currentLang === code ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
+                        currentLang === code ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
                       }`}
                     >
                       {LOCALE_LABELS[code]}

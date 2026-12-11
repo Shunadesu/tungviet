@@ -13,7 +13,9 @@ const isImageField = (key) =>
   key === 'logoUrl' ||
   key === 'imageUrl' ||
   key === 'faviconUrl' ||
-  key === 'ogImage';
+  key === 'ogImage' ||
+  key === 'videoUrl' ||
+  key === 'posterUrl';
 
 /**
  * Convert a Mongoose document/subdocument to a plain JS object,

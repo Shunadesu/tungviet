@@ -59,6 +59,10 @@ import publicHomeRoutes from './routes/public/home.routes.js';
 import publicCommonRoutes from './routes/public/common.routes.js';
 import publicSeoRoutes from './routes/public/seo.routes.js';
 import publicMarketRoutes from './routes/public/market.routes.js';
+import publicCareerJobRoutes from './routes/public/careerJob.routes.js';
+import clientCareerApplicationRoutes from './routes/client/careerApplication.routes.js';
+import adminCareerJobRoutes from './routes/admin/careerJob.routes.js';
+import adminCareerApplicationRoutes from './routes/admin/careerApplication.routes.js';
 
 import Product from './models/Product.js';
 import Category from './models/Category.js';
@@ -81,6 +85,8 @@ import ProductColumn from './models/ProductColumn.js';
 import VisitLog from './models/VisitLog.js';
 import MainTree from './models/MainTree.js';
 import MarketTree from './models/MarketTree.js';
+import CareerJob from './models/CareerJob.js';
+import CareerApplication from './models/CareerApplication.js';
 
 dotenv.config();
 
@@ -209,6 +215,8 @@ connectDB()
         VisitLog.syncIndexes(),
         MainTree.syncIndexes(),
         MarketTree.syncIndexes(),
+        CareerJob.syncIndexes(),
+        CareerApplication.syncIndexes(),
       ]);
       logger.info('MongoDB indexes synced');
 
@@ -261,11 +269,13 @@ app.use('/api/public/post-categories', publicPostCategoryRoutes);
 app.use('/api/public/main-trees', publicMainTreeRoutes);
 app.use('/api/public/market-trees', publicMarketTreeRoutes);
 app.use('/api/public/markets', publicMarketRoutes);
+app.use('/api/public/career-jobs', publicCareerJobRoutes);
 app.use('/api/public/home', publicHomeRoutes);
 app.use('/api/public', publicCommonRoutes);
 app.use('/api/client/orders', clientOrderRoutes);
 app.use('/api/client/tds-downloads', clientTdsDownloadRoutes);
 app.use('/api/client/quote-section', clientQuoteSectionRoutes);
+app.use('/api/client/career-applications', clientCareerApplicationRoutes);
 app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/categories', adminCategoryRoutes);
 app.use('/api/admin/orders', adminOrderRoutes);
@@ -284,6 +294,8 @@ app.use('/api/admin/analytics', analyticsRoutes);
 app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/admin/main-trees', adminMainTreeRoutes);
 app.use('/api/admin/market-trees', adminMarketTreeRoutes);
+app.use('/api/admin/career-jobs', adminCareerJobRoutes);
+app.use('/api/admin/career-applications', adminCareerApplicationRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/estimates', estimateRoutes);
 app.use('/api/project-reports', projectReportRoutes);

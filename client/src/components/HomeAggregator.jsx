@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import HeroSlider from './HeroSlider';
+import StrengthsSection from './StrengthsSection';
 import WhyUsSection from './WhyUsSection';
 import MarketShowcaseSection from './MarketShowcaseSection';
+import WidelyUsedSection from './WidelyUsedSection';
+import WhyChooseSection from './WhyChooseSection';
+import CareerSection from './CareerSection';
 import FeaturedProductsCarousel from './FeaturedProductsCarousel';
 import TestimonialsSection from './TestimonialsSection';
 import PartnersSection from './PartnersSection';
@@ -31,8 +35,20 @@ const HomeAggregator = () => {
       {/* MKT — hero slider */}
       <HeroSlider />
 
+      {/* Our Strengths — video + danh sách điểm mạnh */}
+      <StrengthsSection />
+
       {/* Thị trường */}
       <MarketShowcaseSection />
+
+      {/* Widely used in — lưới ứng dụng */}
+      <WidelyUsedSection />
+
+      {/* Why choose Tung Viet — vòng tròn ảnh so le */}
+      <WhyChooseSection />
+
+      {/* Career at Tung Viet — section 06 */}
+      <CareerSection />
 
       {/* Highlights — 5 ô số liệu */}
       <WhyUsSection />

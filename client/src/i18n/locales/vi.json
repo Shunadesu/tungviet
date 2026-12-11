@@ -45,7 +45,8 @@
     "news": "Tin tức",
     "quote": "Yêu cầu báo giá",
     "wishlist": "Yêu thích",
-    "compare": "So sánh"
+    "compare": "So sánh",
+    "career": "Tuyển dụng"
   },
   "header": {
     "openMenu": "Mở menu",
@@ -133,6 +134,11 @@
     "title": "Chứng chỉ & Tiêu chuẩn",
     "subtitle": "Cam kết chất lượng đạt chuẩn quốc tế"
   },
+  "strengths": {
+    "videoLabel": "Video nhà máy",
+    "play": "Phát video nhà máy",
+    "close": "Đóng video"
+  },
   "process": {
     "eyebrow": "Cách chúng tôi làm việc",
     "title": "Quy trình hợp tác",
@@ -197,6 +203,7 @@
     "featuredProductsSubtitle": "Những sản phẩm nhựa thông được quan tâm nhiều nhất",
     "featuredEmpty": "Chưa có sản phẩm nổi bật",
     "featuredEmptyDesc": "Vui lòng quay lại sau.",
+    "exploreBusiness": "Khám phá doanh nghiệp",
     "newProducts": "Sản phẩm mới",
     "newProductsSubtitle": "Những sản phẩm nhựa thông mới nhất",
     "marketsTitle": "Thị trường ứng dụng",
@@ -251,7 +258,7 @@
     "viewProductLine": "Xem dòng sản phẩm",
     "productsSubtitle": "Khám phá danh mục sản phẩm nhựa thông và nguyên liệu công nghiệp chất lượng cao.",
     "searchResultsSubtitle": "Danh sách sản phẩm phù hợp với từ khóa của bạn.",
-    "searchResultsFor": "Kết quả cho \"{{q}}\"",
+    "searchResultsFor": "Kết quả cho: {{q}}",
     "marketFilteredTitle": "Sản phẩm cho thị trường: {{market}}",
     "marketFilteredSubtitle": "Danh sách sản phẩm được tuyển chọn cho thị trường này.",
     "marketFilteredBadge": "Đang xem theo thị trường",
@@ -288,7 +295,6 @@
     "loadMore": "Xem thêm sản phẩm",
     "noResults": "Không tìm thấy sản phẩm nào",
     "noResultsHint": "Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.",
-    "searchResultsFor": "Kết quả cho: {{q}}",
     "breadcrumbHome": "Trang chủ",
     "breadcrumbProducts": "Sản phẩm",
     "specifications": "Thông số kỹ thuật",
@@ -664,6 +670,49 @@
     }
   },
   "a11y": {
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "goToSlide": "Chuyển đến ảnh"
+  },
+  "career": {
+    "eyebrow": "Tuyển dụng",
+    "title": "Career at Tung Viet",
+    "subtitle": "Cùng phát triển với đội ngũ Tùng Việt.",
+    "openPositions": "Vị trí đang tuyển",
+    "applyNow": "Ứng tuyển ngay",
+    "allJobs": "Xem tất cả vị trí",
+    "searchPlaceholder": "Tìm vị trí, phòng ban...",
+    "allDepartments": "Tất cả phòng ban",
+    "allLocations": "Tất cả địa điểm",
+    "allTypes": "Tất cả hình thức",
+    "deadline": "Hạn nộp",
+    "expired": "Đã hết hạn",
+    "noJobs": "Chưa có vị trí tuyển dụng nào",
+    "noJobsHint": "Vui lòng quay lại sau hoặc gửi CV ứng tuyển tự do.",
+    "backToList": "Danh sách vị trí",
+    "apply": "Ứng tuyển",
+    "jobDescription": "Mô tả công việc",
+    "requirements": "Yêu cầu ứng viên",
+    "benefits": "Quyền lợi",
+    "relatedJobs": "Vị trí liên quan",
+    "expiredNotice": "Vị trí này đã hết hạn ứng tuyển.",
+    "fullName": "Họ và tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "cv": "CV (PDF, tối đa 10MB)",
+    "coverLetter": "Thư giới thiệu",
+    "consent": "Tôi đồng ý cho phép xử lý dữ liệu cá nhân của mình.",
+    "submit": "Gửi hồ sơ",
+    "submitting": "Đang gửi...",
+    "applySuccess": "Gửi hồ sơ thành công! Chúng tôi sẽ liên hệ với bạn sớm.",
+    "applyError": "Không gửi được hồ sơ, vui lòng thử lại.",
+    "requiredConsent": "Vui lòng đồng ý xử lý dữ liệu cá nhân.",
+    "employmentType": "Hình thức",
+    "workMode": "Chế độ",
+    "experienceLevel": "Cấp bậc",
+    "salary": "Lương",
+    "negotiable": "Thương lượng",
+    "quantity": "Số lượng",
+    "department": "Phòng ban",
+    "location": "Địa điểm"
   }
 }

@@ -2,7 +2,13 @@ import heroBanner from '../assets/placeholder-banner.svg';
 
 /**
  * Nội dung trang Giới thiệu (hard-code, song ngữ vi/en).
- * Khi có ảnh thật, thay `heroImage` bằng đường dẫn ảnh mới.
+ *
+ * Ghi chú thay ảnh thật:
+ *  - `hero.slides[].image`  : ảnh toàn cảnh nhà máy (khung swiper bên phải hero).
+ *  - `company.image`        : ảnh doanh nghiệp / nhà máy (cột trái mục Giới thiệu công ty).
+ *  - `company.extraImage`   : ảnh nhà máy bổ sung (dải rộng dưới mục Giới thiệu công ty),
+ *                             để `null` nếu chưa có.
+ * Hiện tại các slot đang dùng ảnh placeholder trong `src/assets`.
  */
 export const aboutCompany = {
   vi: {
@@ -10,20 +16,59 @@ export const aboutCompany = {
     seoDescription:
       'Công Ty Cổ Phần Hóa Phẩm Tùng Việt - nhà sản xuất nhựa thông, rosin và các sản phẩm chế biến từ nhựa thông tại Việt Nam.',
     hero: {
+      badge: 'Giới thiệu',
       title: 'Công Ty Cổ Phần Hóa Phẩm Tùng Việt',
       subtitle: 'Chế biến chuyên sâu nhựa thông từ nguyên liệu trong nước',
-      image: heroBanner,
+      slides: [
+        {
+          id: 'panorama',
+          image: heroBanner,
+          alt: 'Toàn cảnh nhà máy Tùng Việt tại Khu công nghiệp Nhơn Trạch II',
+        },
+        {
+          id: 'production',
+          image: heroBanner,
+          alt: 'Khu vực sản xuất chế biến nhựa thông',
+        },
+        {
+          id: 'warehouse',
+          image: heroBanner,
+          alt: 'Kho nguyên liệu và thành phẩm của nhà máy',
+        },
+      ],
     },
-    intro: [
-      'Chúng tôi bắt đầu sản xuất hóa chất từ năm 2007 với đội ngũ chuyên gia và kỹ sư giỏi, giàu kinh nghiệm.',
-      'Đến đầu năm 2011, với nhu cầu mở rộng sản xuất, Nhà Máy Tùng Việt được xây dựng mới, chuyên về chế biến nhựa thông.',
-      'Là nhà máy của Việt Nam chế biến chuyên sâu từ nguyên liệu nhựa thông thô trong nước, chúng tôi sản xuất các sản phẩm từ nhựa thông như Rosin Modified Maleic Resin, Rosin Glycerin Ester, Nhựa Sơn Giao Thông, Colophan, Tinh Dầu Thông, Pine Oil và nhiều sản phẩm khác.',
-    ],
+    company: {
+      eyebrow: 'Về chúng tôi',
+      title: 'Giới thiệu công ty',
+      paragraphs: [
+        'Chúng tôi bắt đầu sản xuất hóa chất từ năm 2007 với đội ngũ chuyên gia và kỹ sư giỏi, giàu kinh nghiệm.',
+        'Đến đầu năm 2011, với nhu cầu mở rộng sản xuất, Nhà Máy Tùng Việt được xây dựng mới, chuyên về chế biến nhựa thông.',
+        'Là nhà máy của Việt Nam chế biến chuyên sâu từ nguyên liệu nhựa thông thô trong nước, chúng tôi sản xuất các sản phẩm từ nhựa thông như Rosin Modified Maleic Resin, Rosin Glycerin Ester, Nhựa Sơn Giao Thông, Colophan, Tinh Dầu Thông, Pine Oil và nhiều sản phẩm khác.',
+      ],
+      image: heroBanner,
+      imageAlt: 'Nhà máy chế biến nhựa thông Tùng Việt',
+      extraImage: heroBanner,
+      extraImageAlt: 'Toàn cảnh khu sản xuất của nhà máy Tùng Việt',
+    },
+    historyBadge: 'Lịch sử',
     historyTitle: 'Lịch sử',
+    historyIntro: 'Những cột mốc định hình nên Tùng Việt hôm nay',
     history: [
-      { year: '2007', text: 'Bắt đầu sản xuất hóa chất với đội ngũ chuyên gia và kỹ sư giàu kinh nghiệm.' },
-      { year: '2011', text: 'Xây dựng mới Nhà Máy Tùng Việt, chuyên chế biến nhựa thông.' },
-      { year: 'Hiện nay', text: 'Công suất nhà máy đạt 20.000 tấn sản phẩm mỗi năm.' },
+      {
+        year: '2007',
+        title: 'Khởi đầu sản xuất hóa chất',
+        text: 'Bắt đầu sản xuất hóa chất với đội ngũ chuyên gia và kỹ sư giàu kinh nghiệm.',
+      },
+      {
+        year: '2011',
+        title: 'Xây dựng nhà máy nhựa thông',
+        text: 'Xây dựng mới Nhà Máy Tùng Việt, chuyên chế biến nhựa thông.',
+      },
+      {
+        year: 'Hiện nay',
+        title: 'Công suất 20.000 tấn / năm',
+        text: 'Công suất nhà máy đạt 20.000 tấn sản phẩm mỗi năm.',
+      },
     ],
     factsTitle: 'Tùng Việt tính đến nay',
     facts: [
@@ -67,20 +112,59 @@ export const aboutCompany = {
     seoDescription:
       'Tung Viet Chemical Joint Stock Company - producer of rosin, pine resin and pine-based chemical products in Vietnam.',
     hero: {
+      badge: 'About us',
       title: 'Tung Viet Chemical Joint Stock Company',
       subtitle: 'In-depth processing of pine resin from domestic raw materials',
-      image: heroBanner,
+      slides: [
+        {
+          id: 'panorama',
+          image: heroBanner,
+          alt: 'Panorama of the Tung Viet factory in Nhon Trach II Industrial Park',
+        },
+        {
+          id: 'production',
+          image: heroBanner,
+          alt: 'Pine resin processing production area',
+        },
+        {
+          id: 'warehouse',
+          image: heroBanner,
+          alt: 'Raw material and finished goods warehouse',
+        },
+      ],
     },
-    intro: [
-      'We began producing chemicals in 2007 with a team of experienced experts and engineers.',
-      'In early 2011, to expand production, the Tung Viet Factory was newly built, specializing in pine resin processing.',
-      'As a Vietnamese factory that processes crude domestic pine resin in depth, we produce pine-based products such as Rosin Modified Maleic Resin, Rosin Glycerin Ester, Road Marking Resin, Colophony, Pine Oil and more.',
-    ],
+    company: {
+      eyebrow: 'Who we are',
+      title: 'About the company',
+      paragraphs: [
+        'We began producing chemicals in 2007 with a team of experienced experts and engineers.',
+        'In early 2011, to expand production, the Tung Viet Factory was newly built, specializing in pine resin processing.',
+        'As a Vietnamese factory that processes crude domestic pine resin in depth, we produce pine-based products such as Rosin Modified Maleic Resin, Rosin Glycerin Ester, Road Marking Resin, Colophony, Pine Oil and more.',
+      ],
+      image: heroBanner,
+      imageAlt: 'Tung Viet pine resin processing factory',
+      extraImage: heroBanner,
+      extraImageAlt: 'Overall view of the Tung Viet production site',
+    },
+    historyBadge: 'History',
     historyTitle: 'History',
+    historyIntro: 'The milestones that shaped Tung Viet today',
     history: [
-      { year: '2007', text: 'Began chemical production with an experienced team of experts and engineers.' },
-      { year: '2011', text: 'The new Tung Viet Factory was built, specializing in pine resin processing.' },
-      { year: 'Today', text: 'The factory capacity reaches 20,000 tons of product per year.' },
+      {
+        year: '2007',
+        title: 'Chemical production begins',
+        text: 'Began chemical production with an experienced team of experts and engineers.',
+      },
+      {
+        year: '2011',
+        title: 'Pine resin factory built',
+        text: 'The new Tung Viet Factory was built, specializing in pine resin processing.',
+      },
+      {
+        year: 'Today',
+        title: '20,000 tons per year',
+        text: 'The factory capacity reaches 20,000 tons of product per year.',
+      },
     ],
     factsTitle: 'Tung Viet to date',
     facts: [

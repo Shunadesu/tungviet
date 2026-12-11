@@ -1,0 +1,97 @@
+import { useTranslation } from 'react-i18next';
+import { FiImage } from 'react-icons/fi';
+import SectionHeader from './SectionHeader';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import { SUPPORTED_LOCALES } from '../i18n';
+import useHomeSection from '../hooks/useHomeSection';
+
+/**
+ * WidelyUsedSection - lưới ứng dụng "Widely used in" trên trang chủ.
+ *
+ * Dữ liệu lấy từ /public/site-config (quản lý tại Admin > Widely used in).
+ * Mỗi ô gồm ảnh tròn, tên ứng dụng và mô tả ngắn. Desktop hiển thị lưới nhiều
+ * cột; mobile là dải vuốt ngang (scroll-snap).
+ */
+const WidelyUsedItem = ({ item, className = '' }) => (
+  <div className={`flex flex-col items-center text-center ${className}`}>
+    <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
+      {item.imageUrl ? (
+        <img
+          src={item.imageUrl}
+          alt={item.title || ''}
+          loading="lazy"
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      ) : (
+        <div className="flex flex-col items-center gap-1.5 text-slate-400">
+          <FiImage size={22} />
+          <span className="text-[11px] tracking-[0.2em] uppercase">Photo</span>
+        </div>
+      )}
+    </div>
+    {item.title && (
+      <p className="mt-4 text-base font-bold text-primary leading-snug line-clamp-2">
+        {item.title}
+      </p>
+    )}
+    {item.description && (
+      <p className="mt-1.5 text-sm text-slate-500 leading-relaxed line-clamp-2 max-w-[220px]">
+        {item.description}
+      </p>
+    )}
+  </div>
+);
+
+const WidelyUsedSection = () => {
+  const { i18n } = useTranslation();
+  const { widelyUsed = [] } = useSiteConfig();
+  const section = useHomeSection('widelyUsed');
+  const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
+  const isEN = lang === 'en';
+
+  const items = (widelyUsed || []).filter((it) => it && it.title);
+
+  if (!section.enabled) return null;
+  if (items.length === 0) return null;
+
+  return (
+    <section className="bg-white py-14 md:py-16 lg:py-20">
+      <div className="container-page">
+        <SectionHeader
+          eyebrow={isEN ? 'Applications' : 'Ứng dụng'}
+          title={section.title || (isEN ? 'Widely used in' : 'Ứng dụng rộng rãi')}
+          subtitle={section.subtitle || ''}
+          align="left"
+          className="mb-10 md:mb-12"
+        />
+
+        {/* Desktop: lưới 5 cột, tự xuống hàng */}
+        <div className="hidden md:flex flex-wrap justify-center gap-x-8 gap-y-10">
+          {items.map((item) => (
+            <WidelyUsedItem
+              key={item._id || item.title}
+              item={item}
+              className="w-40 lg:w-44"
+            />
+          ))}
+        </div>
+
+        {/* Mobile: dải vuốt ngang */}
+        <div className="flex md:hidden gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {items.map((item) => (
+            <WidelyUsedItem
+              key={item._id || item.title}
+              item={item}
+              className="snap-center shrink-0 w-[42%]"
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default WidelyUsedSection;

@@ -40,6 +40,7 @@ const Footer = () => {
               <li><Link to={`${prefix}/products`} className="text-xs text-gray-300 hover:text-white transition-colors">{t('nav.products')}</Link></li>
               <li><Link to={`${prefix}/markets`} className="text-xs text-gray-300 hover:text-white transition-colors">{t('nav.markets')}</Link></li>
               <li><Link to={`${prefix}/about`} className="text-xs text-gray-300 hover:text-white transition-colors">{t('nav.about')}</Link></li>
+              <li><Link to={`${prefix}/career`} className="text-xs text-gray-300 hover:text-white transition-colors">{t('nav.career')}</Link></li>
               <li><Link to={`${prefix}/quote`} className="text-xs text-gray-300 hover:text-white transition-colors">{t('nav.quote')}</Link></li>
             </ul>
           </div>

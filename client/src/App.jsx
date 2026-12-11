@@ -28,6 +28,8 @@ import MainTreeDetail from './pages/MainTreeDetail';
 import CategoryDetail from './pages/CategoryDetail';
 import Wishlist from './pages/Wishlist';
 import CompareProducts from './pages/CompareProducts';
+import Career from './pages/Career';
+import CareerDetail from './pages/CareerDetail';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -70,6 +72,8 @@ function App() {
                       <Route path="main-trees" element={<MainTrees />} />
                       <Route path="main-trees/:id" element={<MainTreeDetail />} />
                       <Route path="categories/:id" element={<CategoryDetail />} />
+                      <Route path="career" element={<Career />} />
+                      <Route path="career/:slug" element={<CareerDetail />} />
                       {/* Splat route bắt mọi đường dẫn chưa được đăng ký
                           (vd. /vi/khong-ton-tai, /vi/san-pham/abc/xyz) →
                           hiển thị trang 404 kèm nút quay về trang chủ. */}

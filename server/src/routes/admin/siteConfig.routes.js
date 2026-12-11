@@ -30,6 +30,20 @@ import {
   reorderTestimonials,
   seedTestimonials,
   updateHomeSections,
+  updateStrengths,
+  getWidelyUsed,
+  addWidelyUsed,
+  updateWidelyUsedById,
+  deleteWidelyUsed,
+  bulkWidelyUsed,
+  reorderWidelyUsed,
+  getWhyChoose,
+  addWhyChoose,
+  updateWhyChooseById,
+  deleteWhyChoose,
+  bulkWhyChoose,
+  reorderWhyChoose,
+  updateCareer,
 } from '../../controllers/siteConfig.controller.js';
 import { adminAuth } from '../../middlewares/auth.js';
 import { uploadSingle } from '../../middlewares/upload.js';
@@ -390,5 +404,173 @@ router.delete('/testimonials/:id', adminAuth, deleteTestimonial);
  *       200: { description: OK }
  */
 router.put('/home-sections', adminAuth, updateHomeSections);
+
+/**
+ * @openapi
+ * /api/admin/site-config/strengths:
+ *   put:
+ *     tags: [Admin - Site Config]
+ *     summary: Cập nhật section Our Strengths (video + danh sách điểm mạnh)
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/strengths', adminAuth, updateStrengths);
+
+/**
+ * @openapi
+ * /api/admin/site-config/widely-used:
+ *   get:
+ *     tags: [Admin - Site Config]
+ *     summary: Lấy danh sách mục "Widely used in" (song ngữ)
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Thêm một mục "Widely used in"
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.get('/widely-used', adminAuth, getWidelyUsed);
+router.post('/widely-used', adminAuth, addWidelyUsed);
+
+/**
+ * @openapi
+ * /api/admin/site-config/widely-used/bulk:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Thao tác hàng loạt (xoá / bật-tắt hiển thị)
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/widely-used/bulk', adminAuth, bulkWidelyUsed);
+
+/**
+ * @openapi
+ * /api/admin/site-config/widely-used/reorder:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Sắp xếp lại thứ tự "Widely used in" (body { order })
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/widely-used/reorder', adminAuth, reorderWidelyUsed);
+
+/**
+ * @openapi
+ * /api/admin/site-config/widely-used/{id}:
+ *   put:
+ *     tags: [Admin - Site Config]
+ *     summary: Cập nhật một mục "Widely used in"
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: OK }
+ *   delete:
+ *     tags: [Admin - Site Config]
+ *     summary: Xoá một mục "Widely used in"
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/widely-used/:id', adminAuth, updateWidelyUsedById);
+router.delete('/widely-used/:id', adminAuth, deleteWidelyUsed);
+
+/**
+ * @openapi
+ * /api/admin/site-config/why-choose:
+ *   get:
+ *     tags: [Admin - Site Config]
+ *     summary: Lấy danh sách mục "Why choose Tung Viet" (song ngữ)
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Thêm một mục "Why choose Tung Viet"
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.get('/why-choose', adminAuth, getWhyChoose);
+router.post('/why-choose', adminAuth, addWhyChoose);
+
+/**
+ * @openapi
+ * /api/admin/site-config/why-choose/bulk:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Thao tác hàng loạt (xoá / bật-tắt hiển thị)
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/why-choose/bulk', adminAuth, bulkWhyChoose);
+
+/**
+ * @openapi
+ * /api/admin/site-config/why-choose/reorder:
+ *   post:
+ *     tags: [Admin - Site Config]
+ *     summary: Sắp xếp lại thứ tự "Why choose Tung Viet" (body { order })
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.post('/why-choose/reorder', adminAuth, reorderWhyChoose);
+
+/**
+ * @openapi
+ * /api/admin/site-config/why-choose/{id}:
+ *   put:
+ *     tags: [Admin - Site Config]
+ *     summary: Cập nhật một mục "Why choose Tung Viet"
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: OK }
+ *   delete:
+ *     tags: [Admin - Site Config]
+ *     summary: Xoá một mục "Why choose Tung Viet"
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/why-choose/:id', adminAuth, updateWhyChooseById);
+router.delete('/why-choose/:id', adminAuth, deleteWhyChoose);
+
+/**
+ * @openapi
+ * /api/admin/site-config/career:
+ *   put:
+ *     tags: [Admin - Site Config]
+ *     summary: Cập nhật section "Career at Tung Viet" trên trang chủ
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/career', adminAuth, updateCareer);
 
 export default router;

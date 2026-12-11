@@ -47,6 +47,11 @@ import FooterSettings from './pages/settings/FooterSettings';
 import BrandSEOSettings from './pages/settings/BrandSEOSettings';
 import FloatingContactSettings from './pages/settings/FloatingContactSettings';
 import HomeContentSettings from './pages/settings/HomeContentSettings';
+import WidelyUsedList from './pages/widelyUsed/WidelyUsedList';
+import WhyChooseList from './pages/whyChoose/WhyChooseList';
+import CareerJobList from './pages/careerJobs/CareerJobList';
+import CareerJobForm from './pages/careerJobs/CareerJobForm';
+import CareerApplicationList from './pages/careerApplications/CareerApplicationList';
 import Login from './pages/Login';
 
 const ProtectedRoute = ({ children }) => {
@@ -330,6 +335,36 @@ function App() {
               <Route path="/settings/appearance/home-content" element={
                 <ProtectedRoute>
                   <HomeContentSettings />
+                </ProtectedRoute>
+              } />
+              <Route path="/widely-used" element={
+                <ProtectedRoute>
+                  <WidelyUsedList />
+                </ProtectedRoute>
+              } />
+              <Route path="/why-choose" element={
+                <ProtectedRoute>
+                  <WhyChooseList />
+                </ProtectedRoute>
+              } />
+              <Route path="/career-jobs" element={
+                <ProtectedRoute>
+                  <CareerJobList />
+                </ProtectedRoute>
+              } />
+              <Route path="/career-jobs/new" element={
+                <ProtectedRoute>
+                  <CareerJobForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/career-jobs/:id/edit" element={
+                <ProtectedRoute>
+                  <CareerJobForm />
+                </ProtectedRoute>
+              } />
+              <Route path="/career-applications" element={
+                <ProtectedRoute>
+                  <CareerApplicationList />
                 </ProtectedRoute>
               } />
               <Route path="*" element={<Navigate to="/" replace />} />

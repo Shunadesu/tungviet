@@ -8,21 +8,27 @@ import {
   FiLayout,
   FiX,
   FiMove,
+  FiVideo,
 } from 'react-icons/fi';
 import HeaderWithBreadcrumb from './HeaderWithBreadcrumb';
 import SEO from '../../components/SEO';
 import adminApi from '../../api/adminApi';
+import StrengthsTab from './StrengthsTab';
 import { useNotification } from '../../context/NotificationContext';
 import { Link } from 'react-router-dom';
 
 const SECTION_KEYS = [
   { key: 'hero', label: 'Hero slider', defaultLimit: 0 },
+  { key: 'strengths', label: 'Our Strengths (video + text)', defaultLimit: 0 },
   { key: 'whyUs', label: 'Số liệu nổi bật', defaultLimit: 0 },
   { key: 'process', label: 'Quy trình', defaultLimit: 0 },
   { key: 'featuredProducts', label: 'Sản phẩm nổi bật', defaultLimit: 50 },
   { key: 'newProducts', label: 'Sản phẩm mới', defaultLimit: 4 },
   { key: 'popularProducts', label: 'Sản phẩm xem nhiều', defaultLimit: 4 },
   { key: 'markets', label: 'Thị trường', defaultLimit: 6 },
+  { key: 'widelyUsed', label: 'Widely used in', defaultLimit: 0 },
+  { key: 'whyChoose', label: 'Why choose Tung Viet', defaultLimit: 0 },
+  { key: 'career', label: 'Career at Tung Viet', defaultLimit: 3 },
   { key: 'industries', label: 'Ngành hàng', defaultLimit: 0 },
   { key: 'fastFacts', label: 'Số liệu nổi bật', defaultLimit: 0 },
   { key: 'coreValues', label: 'Giá trị cốt lõi', defaultLimit: 0 },
@@ -529,12 +535,192 @@ const EcovadisTab = ({ initial, onSave }) => {
 };
 
 
+const emptyCareer = () => ({
+  imageUrl: '',
+  heading: { vi: '', en: '' },
+  subtitle: { vi: '', en: '' },
+  ctaLabel: { vi: '', en: '' },
+  ctaHref: '/career',
+  active: true,
+});
+
+/**
+ * CareerTab - cấu hình section "Career at Tung Viet" trên trang chủ:
+ * ảnh đội ngũ/văn phòng, heading, phụ đề, nhãn nút và link nút.
+ * Danh sách vị trí tuyển dụng hiển thị lấy động từ "Tin tuyển dụng".
+ */
+const CareerTab = ({ initial, onSave }) => {
+  const [form, setForm] = useState({ ...emptyCareer(), ...(initial || {}) });
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const { addNotification } = useNotification();
+
+  const set = (patch) => setForm((prev) => ({ ...prev, ...patch }));
+
+  const handleUpload = async (file) => {
+    setUploading(true);
+    try {
+      const res = await adminApi.uploadImage(file);
+      const url = res?.data?.data?.url || res?.data?.url;
+      if (url) {
+        set({ imageUrl: url });
+        addNotification('Upload ảnh thành công');
+      } else {
+        addNotification('Upload thất bại', 'error');
+      }
+    } catch {
+      addNotification('Upload thất bại', 'error');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await adminApi.updateCareer(form);
+      const saved = res?.data?.data || form;
+      setForm({ ...emptyCareer(), ...saved });
+      onSave?.(saved);
+      addNotification('Lưu nội dung Career thành công');
+    } catch (err) {
+      addNotification(err.response?.data?.message || 'Lưu thất bại', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card
+      title="Career at Tung Viet"
+      icon={<FiLayout size={16} />}
+      action={
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="btn-primary text-xs flex items-center gap-1"
+        >
+          <FiSave size={12} />
+          {saving ? 'Đang lưu...' : 'Lưu'}
+        </button>
+      }
+    >
+      <p className="text-[10px] text-gray-500">
+        Section tuyển dụng trên trang chủ (ảnh đội ngũ + heading + nút). Danh sách
+        vị trí hiển thị động từ mục <strong>Tuyển dụng &gt; Tin tuyển dụng</strong> — ưu tiên tin nổi bật.
+      </p>
+
+      <div className="space-y-3 mt-3">
+        <div>
+          <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+            Ảnh đội ngũ / văn phòng
+          </label>
+          <div className="flex items-center gap-2">
+            {form.imageUrl ? (
+              <img
+                src={form.imageUrl}
+                alt=""
+                className="w-16 h-12 rounded object-cover border"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            ) : (
+              <div className="w-16 h-12 rounded bg-gray-100 text-gray-400 flex items-center justify-center">
+                <FiLayout size={16} />
+              </div>
+            )}
+            <label className="btn-secondary text-[10px] flex items-center gap-1 cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleUpload(f);
+                  e.target.value = '';
+                }}
+              />
+              {uploading ? 'Đang tải...' : 'Chọn ảnh'}
+            </label>
+            <input
+              type="url"
+              value={form.imageUrl}
+              onChange={(e) => set({ imageUrl: e.target.value })}
+              placeholder="Hoặc URL"
+              className="input-field text-[10px] flex-1"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+            Heading (VI / EN)
+          </label>
+          <LocaleField value={form.heading} onChange={(v) => set({ heading: v })} />
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+            Phụ đề (VI / EN)
+          </label>
+          <LocaleField value={form.subtitle} onChange={(v) => set({ subtitle: v })} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+              Nhãn nút (VI / EN)
+            </label>
+            <LocaleField value={form.ctaLabel} onChange={(v) => set({ ctaLabel: v })} />
+          </div>
+          <div>
+            <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+              Link nút
+            </label>
+            <input
+              type="text"
+              value={form.ctaHref}
+              onChange={(e) => set({ ctaHref: e.target.value })}
+              placeholder="/career"
+              className="input-field text-xs w-full"
+            />
+          </div>
+        </div>
+
+        <label className="flex items-center gap-1 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={form.active !== false}
+            onChange={(e) => set({ active: e.target.checked })}
+            className="rounded w-3 h-3"
+          />
+          <span className="text-[10px] font-medium">Hiển thị section</span>
+        </label>
+      </div>
+    </Card>
+  );
+};
+
 const HomeSectionsTab = ({ initial, onSave }) => {
   const [items, setItems] = useState(() => {
-    const source =
-      initial && initial.length > 0 ? initial : defaultSections();
-    // Chỉ giữ các section còn được dùng ở frontend.
-    return source.filter((s) => SECTION_KEYS.some((k) => k.key === s.key));
+    const source = Array.isArray(initial) ? initial : [];
+    // Dựng danh sách theo đúng SECTION_KEYS để các section mới (vd: strengths)
+    // luôn xuất hiện kể cả khi cấu hình cũ trong DB chưa có key đó.
+    return SECTION_KEYS.map((def, idx) => {
+      const existing = source.find((s) => s && s.key === def.key);
+      return existing
+        ? { ...existing }
+        : {
+            key: def.key,
+            enabled: true,
+            order: idx,
+            title: { vi: '', en: '' },
+            subtitle: { vi: '', en: '' },
+            limit: def.defaultLimit,
+          };
+    });
   });
   const [saving, setSaving] = useState(false);
   const { addNotification } = useNotification();
@@ -618,48 +804,62 @@ const HomeSectionsTab = ({ initial, onSave }) => {
                     </span>
                   </label>
                 </div>
-                <div className="grid md:grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                      Tiêu đề (VI / EN)
-                    </label>
-                    <LocaleField
-                      value={item.title}
-                      onChange={(v) => update(idx, { title: v })}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                      Phụ đề (VI / EN)
-                    </label>
-                    <LocaleField
-                      value={item.subtitle}
-                      onChange={(v) => update(idx, { subtitle: v })}
-                    />
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div>
-                    <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                      Giới hạn hiển thị
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={50}
-                      value={item.limit ?? 0}
-                      onChange={(e) =>
-                        update(idx, {
-                          limit: Math.max(0, Number(e.target.value) || 0),
-                        })
-                      }
-                      className="input-field w-20 text-xs"
-                    />
-                  </div>
-                  <div className="text-[10px] text-gray-400 italic mt-4">
-                    0 = dùng mặc định của section
-                  </div>
-                </div>
+                {item.key === 'strengths' ? (
+                  <p className="text-[10px] text-gray-500 italic">
+                    Tiêu đề và nội dung của section này được chỉnh ở tab "Our Strengths".
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid md:grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+                          Tiêu đề (VI / EN)
+                        </label>
+                        <LocaleField
+                          value={item.title}
+                          onChange={(v) => update(idx, { title: v })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+                          Phụ đề (VI / EN)
+                        </label>
+                        <LocaleField
+                          value={item.subtitle}
+                          onChange={(v) => update(idx, { subtitle: v })}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div>
+                        <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
+                          Giới hạn hiển thị
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={50}
+                          value={item.limit ?? 0}
+                          onChange={(e) =>
+                            update(idx, {
+                              limit: Math.max(0, Number(e.target.value) || 0),
+                            })
+                          }
+                          className="input-field w-20 text-xs"
+                        />
+                      </div>
+                      <div className="text-[10px] text-gray-400 italic mt-4">
+                        0 = dùng mặc định của section
+                      </div>
+                    </div>
+                  </>
+                )}
+                {item.key === 'markets' && (
+                  <p className="text-[10px] text-gray-500 italic">
+                    Hiển thị 2 thị trường đầu tiên (ưu tiên Nổi bật). Nội dung
+                    quản lý tại Thị trường.
+                  </p>
+                )}
               </div>
             );
           })}
@@ -674,6 +874,8 @@ const HomeContentSettings = () => {
   const [certificates, setCertificates] = useState([]);
   const [homeSections, setHomeSections] = useState([]);
   const [ecovadis, setEcovadis] = useState(emptyEcovadis());
+  const [career, setCareer] = useState(emptyCareer());
+  const [strengths, setStrengths] = useState(null);
   const { addNotification } = useNotification();
 
   useEffect(() => {
@@ -688,6 +890,8 @@ const HomeContentSettings = () => {
             : defaultSections()
         );
         setEcovadis({ ...emptyEcovadis(), ...(data.ecovadis || {}) });
+        setCareer({ ...emptyCareer(), ...(data.career || {}) });
+        setStrengths(data.strengths || null);
       } catch (err) {
         addNotification('Không tải được cấu hình', 'error');
       } finally {
@@ -699,8 +903,10 @@ const HomeContentSettings = () => {
   const tabs = useMemo(
     () => [
       { id: 'homeSections', label: 'Sections', icon: <FiLayout size={12} /> },
+      { id: 'strengths', label: 'Our Strengths', icon: <FiVideo size={12} /> },
       { id: 'certificates', label: 'Chứng nhận', icon: <FiAward size={12} /> },
       { id: 'ecovadis', label: 'EcoVadis', icon: <FiAward size={12} /> },
+      { id: 'career', label: 'Career', icon: <FiAward size={12} /> },
     ],
     []
   );
@@ -759,6 +965,9 @@ const HomeContentSettings = () => {
                 onSave={setHomeSections}
               />
             )}
+            {activeTab === 'strengths' && (
+              <StrengthsTab initial={strengths} onSave={setStrengths} />
+            )}
             {activeTab === 'certificates' && (
               <CertificatesTab
                 initial={certificates}
@@ -770,6 +979,9 @@ const HomeContentSettings = () => {
                 initial={ecovadis}
                 onSave={setEcovadis}
               />
+            )}
+            {activeTab === 'career' && (
+              <CareerTab initial={career} onSave={setCareer} />
             )}
           </>
         )}

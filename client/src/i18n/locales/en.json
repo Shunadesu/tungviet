@@ -45,7 +45,8 @@
     "news": "News",
     "quote": "Request quote",
     "wishlist": "Wishlist",
-    "compare": "Compare"
+    "compare": "Compare",
+    "career": "Careers"
   },
   "header": {
     "openMenu": "Open menu",
@@ -133,6 +134,11 @@
     "title": "Certificates & Standards",
     "subtitle": "Quality commitment meeting international standards"
   },
+  "strengths": {
+    "videoLabel": "Factory video",
+    "play": "Play factory video",
+    "close": "Close video"
+  },
   "process": {
     "eyebrow": "How we work",
     "title": "Our collaboration process",
@@ -197,6 +203,7 @@
     "featuredProductsSubtitle": "Our most popular rosin and resin products",
     "featuredEmpty": "No featured products yet",
     "featuredEmptyDesc": "Please check back later.",
+    "exploreBusiness": "Explore our business",
     "newProducts": "New Products",
     "newProductsSubtitle": "Our latest rosin and resin products",
     "marketsTitle": "Application Markets",
@@ -250,15 +257,14 @@
     "otherSkusInLine": "Other SKUs in this product line",
     "viewProductLine": "View product line",
     "productsSubtitle": "Explore our catalog of premium rosin and industrial materials.",
-    "searchResultsSubtitle": "Products matching your keyword.",
-    "searchResultsFor": "Results for \"{{q}}\"",
+    "searchResultsSubtitle": "Products matching your search query.",
+    "searchResultsFor": "Results for: {{q}}",
     "marketFilteredTitle": "Products for market: {{market}}",
     "marketFilteredSubtitle": "A curated list of products suited to this market.",
     "marketFilteredBadge": "Filtered by market",
     "viewMarket": "View market",
     "suggestMarketsTitle": "Or explore other markets",
     "featuredTag": "Featured",
-    "searchResultsSubtitle": "Products matching your search query.",
     "viewDetails": "View details",
     "requestQuoteSubtitle": "Premium rosin products for industrial applications",
     "relatedProducts": "Related products",
@@ -289,7 +295,6 @@
     "loadMore": "Load more products",
     "noResults": "No products found",
     "noResultsHint": "Try changing the filters or search keyword.",
-    "searchResultsFor": "Results for: {{q}}",
     "breadcrumbHome": "Home",
     "breadcrumbProducts": "Products",
     "specifications": "Specifications",
@@ -478,10 +483,10 @@
       "active": "Filtered by",
       "clear": "Clear filter"
     },
-    "noTechnologies": "No technologies described for this market yet.",
-    "noApplications": "No applications described for this market yet.",
+    "noTechnologies": "No technologies listed yet",
+    "noApplications": "No applications listed yet",
     "breadcrumbHome": "Home",
-    "breadcrumbMarkets": "All markets",
+    "breadcrumbMarkets": "Markets",
     "sort": {
       "label": "Sort by",
       "default": "Default",
@@ -506,19 +511,9 @@
       "next": "Next page",
       "page": "Page {{n}} / {{total}}"
     },
-    "breadcrumbHome": "Home",
-    "breadcrumbMarkets": "Markets",
-    "tabs": {
-      "overview": "Overview",
-      "technologies": "Technologies",
-      "applications": "Applications",
-      "products": "Products"
-    },
     "whyThisMarket": "Why this market",
     "requestQuoteForMarket": "Request quote for this market",
     "keySpecs": "Key specifications",
-    "noTechnologies": "No technologies listed yet",
-    "noApplications": "No applications listed yet",
     "viewAllProducts": "View all related products",
     "linkedProductLine": "Linked product line",
     "linkedMainTree": "Linked industry",
@@ -675,6 +670,49 @@
     }
   },
   "a11y": {
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "goToSlide": "Go to slide"
+  },
+  "career": {
+    "eyebrow": "Careers",
+    "title": "Career at Tung Viet",
+    "subtitle": "Grow with the Tung Viet team.",
+    "openPositions": "Open positions",
+    "applyNow": "Apply now",
+    "allJobs": "View all positions",
+    "searchPlaceholder": "Search position, department...",
+    "allDepartments": "All departments",
+    "allLocations": "All locations",
+    "allTypes": "All types",
+    "deadline": "Deadline",
+    "expired": "Expired",
+    "noJobs": "No open positions yet",
+    "noJobsHint": "Please check back later or submit a general application.",
+    "backToList": "All positions",
+    "apply": "Apply",
+    "jobDescription": "Job description",
+    "requirements": "Requirements",
+    "benefits": "Benefits",
+    "relatedJobs": "Related positions",
+    "expiredNotice": "This position is no longer accepting applications.",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone number",
+    "cv": "CV (PDF, max 10MB)",
+    "coverLetter": "Cover letter",
+    "consent": "I consent to the processing of my personal data.",
+    "submit": "Submit application",
+    "submitting": "Submitting...",
+    "applySuccess": "Application submitted successfully! We will contact you soon.",
+    "applyError": "Could not submit application, please try again.",
+    "requiredConsent": "Please consent to personal data processing.",
+    "employmentType": "Employment type",
+    "workMode": "Work mode",
+    "experienceLevel": "Level",
+    "salary": "Salary",
+    "negotiable": "Negotiable",
+    "quantity": "Quantity",
+    "department": "Department",
+    "location": "Location"
   }
 }
