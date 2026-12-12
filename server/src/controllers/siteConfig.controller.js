@@ -352,6 +352,30 @@ export const updateFastFacts = async (req, res, next) => {
   }
 };
 
+/**
+ * Cập nhật ảnh tư liệu cho các mốc lịch sử (chỉ ảnh, mốc do client/admin hard-code).
+ * Body: [{ year: '2011', imageUrl: '/uploads/...' }, ...]
+ */
+export const updateAboutHistory = async (req, res, next) => {
+  try {
+    const items = Array.isArray(req.body) ? req.body : [];
+    const sanitized = items
+      .filter((it) => it && typeof it.year === 'string' && it.year.trim())
+      .map((it) => ({
+        year: it.year.trim().slice(0, 20),
+        imageUrl: typeof it.imageUrl === 'string' ? it.imageUrl.trim().slice(0, 500) : '',
+      }));
+    const config = await siteConfigService.updateAboutHistory(sanitized);
+    return apiResponse.ok(
+      res,
+      toAbsoluteUploadUrls(config.aboutHistory),
+      'Cập nhật ảnh tư liệu thành công'
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const updateCoreValues = async (req, res, next) => {
   try {
     const values = Array.isArray(req.body) ? req.body : [];

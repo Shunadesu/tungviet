@@ -271,6 +271,10 @@ const toClient = (doc, locale = 'vi') => {
     logoUrl: obj.logoUrl || null,
     heroSlides,
     aboutSlides,
+    aboutHistory: (obj.aboutHistory || []).map((h) => ({
+      year: h.year || '',
+      imageUrl: h.imageUrl || '',
+    })),
     about: obj.about ? localizeAbout(obj.about, locale) : null,
     fastFacts: (obj.fastFacts || []).map((f) => localizeFastFact(f, locale)),
     coreValues: (obj.coreValues || []).map((v) => localizeCoreValue(v, locale)),
@@ -327,6 +331,10 @@ const toAdmin = (doc) => {
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map(normalizeId),
+    aboutHistory: (obj.aboutHistory || []).map((h) => ({
+      year: h.year || '',
+      imageUrl: h.imageUrl || '',
+    })),
     about: obj.about || null,
     fastFacts: (obj.fastFacts || []).map(normalizeId),
     coreValues: (obj.coreValues || []).map(normalizeId),
@@ -557,6 +565,20 @@ export const siteConfigService = {
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
       { $set: { fastFacts: facts || [] } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    return config;
+  },
+
+  /**
+   * Ghi đè danh sách ảnh tư liệu của các mốc lịch sử (chỉ ảnh, mốc cố định).
+   * Mỗi item: { year, imageUrl }.
+   */
+  async updateAboutHistory(items) {
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { aboutHistory: items || [] } },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     invalidatePublicCache();

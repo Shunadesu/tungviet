@@ -121,6 +121,7 @@ export const adminApi = {
   reorderAboutSlides: (order) =>
     axiosClient.post('/admin/site-config/about-slides/reorder', { order }),
   updateAbout: (data) => axiosClient.put('/admin/site-config/about', data),
+  updateAboutHistory: (data) => axiosClient.put('/admin/site-config/about-history', data),
   updateFastFacts: (data) => axiosClient.put('/admin/site-config/fast-facts', data),
   updateCoreValues: (data) => axiosClient.put('/admin/site-config/core-values', data),
 

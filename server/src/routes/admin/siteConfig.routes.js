@@ -15,6 +15,7 @@ import {
   reorderAboutSlides,
   updateAbout,
   updateFastFacts,
+  updateAboutHistory,
   updateCoreValues,
   updateSeo,
   uploadFavicon,
@@ -222,6 +223,18 @@ router.delete('/about-slides/:slideId', adminAuth, deleteAboutSlide);
  *       200: { description: OK }
  */
 router.put('/about', adminAuth, updateAbout);
+
+/**
+ * @openapi
+ * /api/admin/site-config/about-history:
+ *   put:
+ *     tags: [Admin - Site Config]
+ *     summary: Cập nhật ảnh tư liệu cho các mốc lịch sử trang Giới thiệu (body là mảng { year, imageUrl })
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/about-history', adminAuth, updateAboutHistory);
 
 /**
  * @openapi

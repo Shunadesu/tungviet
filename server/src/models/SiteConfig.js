@@ -81,6 +81,16 @@ const aboutSlideSchema = new mongoose.Schema(
   { _id: true, timestamps: true }
 );
 
+// Ảnh tư liệu cho từng mốc lịch sử trên trang Giới thiệu.
+// Danh sách mốc (năm) là cố định ở code admin/client; ở đây chỉ lưu ảnh theo năm.
+const aboutHistoryImageSchema = new mongoose.Schema(
+  {
+    year: { type: String, required: true, trim: true },
+    imageUrl: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
 const fastFactSchema = new mongoose.Schema(
   {
     label: {
@@ -378,6 +388,7 @@ const siteConfigSchema = new mongoose.Schema(
     logoFilename: { type: String, default: null },
     heroSlides: { type: [heroSlideSchema], default: [] },
     aboutSlides: { type: [aboutSlideSchema], default: [] },
+    aboutHistory: { type: [aboutHistoryImageSchema], default: [] },
     about: {
       intro: {
         vi: { type: String, default: '' },

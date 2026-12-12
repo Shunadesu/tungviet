@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import SEO from '../components/SEO';
 import { SUPPORTED_LOCALES } from '../i18n';
 import { aboutCompany } from '../data/aboutCompany';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 const ICON_MAP = {
   FiAward,
@@ -245,7 +246,7 @@ function CompanyIntroSection({ company }) {
 // ── Section 3: Lịch sử (section riêng, timeline theo chiều dọc) ─────────────
 // Đường ray tiến trình lớn dần theo scroll (useScroll + scaleY), mỗi cột mốc
 // trượt vào khi cuộn tới; trên desktop so le trái/phải cho thoáng hơn.
-function HistorySection({ content }) {
+function HistorySection({ content, history }) {
   const railRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: railRef,
@@ -264,35 +265,20 @@ function HistorySection({ content }) {
       />
       <div className="container-page relative">
         {/* Tiêu đề section */}
-        <div className="mx-auto max-w-2xl text-center">
-          <motion.span
-            {...fadeUp}
-            transition={{ duration: 0.5, ease: EASE_OUT }}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary shadow-sm md:text-xs"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            {content.historyBadge}
-          </motion.span>
-
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.55, ease: EASE_OUT }}
+        >
           <motion.h2
-            {...fadeUp}
-            transition={{ duration: 0.55, delay: 0.05, ease: EASE_OUT }}
             id="about-history-title"
-            className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl lg:text-5xl"
+            className="text-3xl font-bold tracking-tight text-primary-900 md:text-4xl lg:text-5xl"
           >
             {content.historyTitle}
           </motion.h2>
-
-          {content.historyIntro && (
-            <motion.p
-              {...fadeUp}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE_OUT }}
-              className="mt-3 text-sm text-gray-600 md:text-base"
-            >
-              {content.historyIntro}
-            </motion.p>
-          )}
-        </div>
+          <span className="mt-4 block h-1 w-16 rounded-full bg-primary-300" aria-hidden="true" />
+        </motion.div>
 
         {/* Timeline */}
         <ol ref={railRef} className="relative mt-12 space-y-8 md:mt-16 md:space-y-14">
@@ -308,25 +294,26 @@ function HistorySection({ content }) {
             aria-hidden="true"
           />
 
-          {content.history.map((item, idx) => {
+          {history.map((item, idx) => {
             const onRight = idx % 2 === 1;
             return (
               <li
                 key={`${item.year}-${idx}`}
-                className="relative pl-12 md:grid md:grid-cols-2 md:gap-12 md:pl-0"
+                className="relative pl-12 md:grid md:grid-cols-2 md:items-center md:gap-10 md:pl-0"
               >
                 {/* Điểm mốc */}
                 <span
-                  className="absolute left-[8px] top-6 z-10 h-4 w-4 rounded-full border-2 border-primary bg-white ring-4 ring-primary-100 md:left-1/2 md:-translate-x-1/2"
+                  className="absolute left-[8px] top-6 z-10 h-4 w-4 rounded-full border-2 border-primary bg-white ring-4 ring-primary-100 md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
                   aria-hidden="true"
                 />
 
+                {/* Thẻ nội dung cột mốc */}
                 <motion.div
                   initial={{ opacity: 0, y: 28 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.4 }}
                   transition={{ duration: 0.6, ease: EASE_OUT }}
-                  className={`rounded-2xl border border-white bg-white p-5 shadow-card md:p-7 ${
+                  className={`rounded-2xl border border-white bg-white p-5 shadow-card md:row-start-1 md:p-7 ${
                     onRight ? 'md:col-start-2' : 'md:col-start-1 md:text-right'
                   }`}
                 >
@@ -339,6 +326,34 @@ function HistorySection({ content }) {
                     </h3>
                   )}
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.text}</p>
+                </motion.div>
+
+                {/* Ảnh tư liệu đối diện — thay `image` trong data để hiện ảnh thật */}
+                <motion.div
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT }}
+                  className={`mt-4 md:row-start-1 md:mt-0 ${
+                    onRight ? 'md:col-start-1' : 'md:col-start-2'
+                  }`}
+                >
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt || item.title || ''}
+                      className="h-32 w-full rounded-xl object-cover ring-1 ring-primary-100 md:h-40"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div
+                      className="hidden h-40 w-full items-center justify-center rounded-xl bg-primary-100/70 text-xs font-medium tracking-wide text-primary-800/60 md:flex"
+                      aria-hidden="true"
+                    >
+                      {content.historyImageLabel || 'Ảnh tư liệu'}
+                    </div>
+                  )}
                 </motion.div>
               </li>
             );
@@ -438,9 +453,21 @@ function ContactSection({ content }) {
 // ── Main About Page ──────────────────────────────────────────────────────────
 const About = () => {
   const { i18n } = useTranslation();
+  const { aboutHistory } = useSiteConfig();
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
   const content = aboutCompany[lang] || aboutCompany.vi;
   const numberLocale = lang === 'en' ? 'en-US' : 'vi-VN';
+
+  // Ghép ảnh tư liệu admin upload (SiteConfig) vào từng mốc theo năm.
+  const historyImages = new Map(
+    (aboutHistory || [])
+      .filter((item) => item?.year && item?.imageUrl)
+      .map((item) => [String(item.year), item.imageUrl])
+  );
+  const history = content.history.map((item) => ({
+    ...item,
+    image: historyImages.get(item.year) || item.image,
+  }));
 
   return (
     <motion.div
@@ -458,7 +485,7 @@ const About = () => {
       <AboutHero hero={content.hero} />
       <CompanyIntroSection company={content.company} />
       <FactsSection title={content.factsTitle} facts={content.facts} numberLocale={numberLocale} />
-      <HistorySection content={content} />
+      <HistorySection content={content} history={history} />
       <ValuesSection title={content.valuesTitle} intro={content.valuesIntro} values={content.values} />
       <ContactSection content={content} />
     </motion.div>
