@@ -61,7 +61,7 @@ const QuoteSection = ({ data, products, mainTrees }) => {
   };
 
   return (
-    <section className="relative bg-white py-12 md:py-16">
+    <section className="relative bg-white py-12 md:py-8">
       {/* Decorative background image (admin-configured), kept faint so text stays readable */}
       {data?.backgroundUrl && (
         <div

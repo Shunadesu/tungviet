@@ -90,7 +90,7 @@ const CategoryDetail = () => {
 
   if (notFound || !category) {
     return (
-      <div className="container-page py-16 md:py-24 text-center">
+      <div className="container-page py-8 md:py-24 text-center">
         <SEO
           title={t('category.notFound')}
           description={t('category.subtitle')}

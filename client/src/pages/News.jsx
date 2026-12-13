@@ -542,7 +542,7 @@ const News = () => {
 
       {/* ---------------- Page header ---------------- */}
       <section className="border-b border-[#E2E8E3] bg-[#F7F8F5]">
-        <div className="container-page py-12 md:py-16">
+        <div className="container-page py-12 md:py-8">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

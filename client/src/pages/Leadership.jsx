@@ -205,7 +205,7 @@ const Leadership = () => {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : members.length === 0 ? (
-          <div className="text-center py-16 text-gray-400 text-sm">
+          <div className="text-center py-8 text-gray-400 text-sm">
             {t('leadership.noMembers')}
           </div>
         ) : (

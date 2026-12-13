@@ -75,7 +75,7 @@ const PartnersSection = () => {
   const customersTitle = isEN ? 'Our Customers' : 'Khách hàng';
 
   return (
-    <section className="bg-white py-16">
+    <section className="bg-white py-8">
       <div className="max-w-6xl mx-auto px-4">
         {shownPartners.length > 0 && (
           <div className="mb-12">

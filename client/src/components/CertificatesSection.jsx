@@ -84,7 +84,7 @@ const CertificatesSection = () => {
   );
 
   return (
-    <section className="relative bg-gradient-to-br from-primary-50/40 via-white to-emerald-50/40 py-16 md:py-20 overflow-hidden">
+    <section className="relative bg-gradient-to-br from-primary-50/40 via-white to-emerald-50/40 py-8 md:py-16 overflow-hidden">
       <div className="max-w-6xl mx-auto px-4">
         <SectionHeader
           eyebrow={lang === 'en' ? 'Certifications' : 'Chứng nhận'}

@@ -89,7 +89,7 @@ const CareerDetail = () => {
 
   if (loading) {
     return (
-      <div className="container-page py-16">
+      <div className="container-page py-8">
         <div className="max-w-3xl space-y-4">
           <div className="skeleton h-8 w-2/3" />
           <div className="skeleton h-4 w-1/3" />
@@ -101,7 +101,7 @@ const CareerDetail = () => {
 
   if (notFound || !job) {
     return (
-      <div className="container-page py-16">
+      <div className="container-page py-8">
         <EmptyState
           title={lang === 'en' ? 'Position not found' : 'Không tìm thấy vị trí'}
           description={

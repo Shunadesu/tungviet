@@ -199,7 +199,7 @@ const LocationList = () => {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400 gap-3">
+            <div className="flex flex-col items-center justify-center py-8 text-gray-400 gap-3">
               <FiMapPin size={48} className="text-gray-300" />
               <p className="text-base">
                 {search ? 'Không tìm thấy địa điểm phù hợp' : 'Chưa có địa điểm nào'}

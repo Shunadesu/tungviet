@@ -62,7 +62,7 @@ const MarketsGridSection = () => {
   const rest = items.filter((m) => m._id !== featured?._id).slice(0, 5);
 
   return (
-    <section className="bg-slate-50/60 py-16 md:py-20 lg:py-24">
+    <section className="bg-slate-50/60 py-8 md:py-16 lg:py-24">
       <div className="container-page">
         <SectionHeader
           eyebrow={isEN ? 'Markets' : 'Thị trường'}

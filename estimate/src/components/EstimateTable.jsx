@@ -74,7 +74,7 @@ const EstimateTable = ({ items, totals, onEdit, onDelete, deletingId }) => {
   return (
     <div className="card overflow-hidden p-0">
       {items.length === 0 ? (
-        <div className="text-center py-16 text-gray-400 text-sm">
+        <div className="text-center py-8 text-gray-400 text-sm">
           Chưa có hạng mục báo giá nào
         </div>
       ) : (

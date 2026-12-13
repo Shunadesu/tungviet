@@ -89,7 +89,7 @@ const BlogTeaserSection = () => {
   };
 
   return (
-    <section className="bg-white py-16 md:py-20">
+    <section className="bg-white py-8 md:py-16">
       <div className="container-page">
         <SectionHeader
           eyebrow={t('blog.eyebrow', 'Insights')}

@@ -126,7 +126,7 @@ const CareerSection = () => {
   const ctaTo = applyHref(career?.ctaHref || '/career', lang);
 
   return (
-    <section className="bg-[#F7F8F7] py-14 md:py-16 lg:py-20">
+    <section className="bg-[#F7F8F7] py-14 md:py-8 lg:py-16">
       <div className="container-page">
         <SectionHeader
           eyebrow={isEN ? 'Careers' : 'Tuyển dụng'}

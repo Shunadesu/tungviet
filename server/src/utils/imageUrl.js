@@ -12,6 +12,7 @@ const toAbsoluteUploadUrl = (value) => {
 const isImageField = (key) =>
   key === 'logoUrl' ||
   key === 'imageUrl' ||
+  key === 'image2Url' ||
   key === 'faviconUrl' ||
   key === 'ogImage' ||
   key === 'videoUrl' ||

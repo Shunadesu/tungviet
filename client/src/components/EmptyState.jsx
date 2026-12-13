@@ -16,7 +16,7 @@ const EmptyState = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`flex flex-col items-center justify-center text-center py-16 px-4 ${className}`}
+      className={`flex flex-col items-center justify-center text-center py-8 px-4 ${className}`}
     >
       <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary flex items-center justify-center mb-4">
         <Icon size={28} />

@@ -91,6 +91,66 @@ const aboutHistoryImageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Section "Giới thiệu công ty" trên trang About: 2 ảnh + eyebrow/title/đoạn văn song ngữ.
+const aboutCompanyParagraphSchema = new mongoose.Schema(
+  {
+    vi: { type: String, trim: true, default: '' },
+    en: { type: String, trim: true, default: '' },
+  },
+  { _id: false }
+);
+
+const aboutCompanyContentSchema = new mongoose.Schema(
+  {
+    eyebrow: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    paragraphs: { type: [aboutCompanyParagraphSchema], default: [] },
+    // Ảnh doanh nghiệp (cột trái, tỉ lệ 4:3)
+    imageUrl: { type: String, default: '' },
+    // Ảnh nhà máy (dải rộng, tỉ lệ 21:9)
+    image2Url: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
+// Section "Lĩnh vực hoạt động" trên trang About: tối đa 3 mục cố định
+// (Nghiên cứu & Phát triển, Sản xuất, Xuất khẩu), mỗi mục có ảnh tròn + mô tả.
+const aboutFieldItemSchema = new mongoose.Schema(
+  {
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    subtitle: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    description: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    imageUrl: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
+const aboutFieldsSchema = new mongoose.Schema(
+  {
+    title: {
+      vi: { type: String, trim: true, default: '' },
+      en: { type: String, trim: true, default: '' },
+    },
+    items: { type: [aboutFieldItemSchema], default: [] },
+  },
+  { _id: false }
+);
+
 const fastFactSchema = new mongoose.Schema(
   {
     label: {
@@ -399,6 +459,8 @@ const siteConfigSchema = new mongoose.Schema(
         en: { type: String, default: '' },
       },
       foundedYear: { type: Number, default: null },
+      company: { type: aboutCompanyContentSchema, default: () => ({}) },
+      fields: { type: aboutFieldsSchema, default: () => ({}) },
     },
     fastFacts: { type: [fastFactSchema], default: [] },
     coreValues: { type: [coreValueSchema], default: [] },

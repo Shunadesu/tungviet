@@ -64,7 +64,7 @@ const FeaturedProductsCarousel = () => {
   const eyebrow = t('home.featuredEyebrow');
 
   return (
-    <section className="bg-slate-50/60 py-14 md:py-16 lg:py-20">
+    <section className="bg-slate-50/60 py-14 md:py-8 lg:py-16">
       <div className="container-page">
         {loading ? (
           <div className="space-y-3">

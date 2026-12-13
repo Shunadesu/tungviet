@@ -50,6 +50,32 @@ export const aboutCompany = {
       extraImage: heroBanner,
       extraImageAlt: 'Toàn cảnh khu sản xuất của nhà máy Tùng Việt',
     },
+    fields: {
+      title: 'Lĩnh vực hoạt động',
+      items: [
+        {
+          title: 'Nghiên cứu & Phát triển',
+          subtitle: 'Research & Development',
+          description:
+            'Đội ngũ chuyên gia không ngừng nghiên cứu, cải tiến quy trình và phát triển các dòng nhựa thông biến tính phù hợp với nhu cầu từng ngành.',
+          image: heroBanner,
+        },
+        {
+          title: 'Sản xuất',
+          subtitle: 'Manufacturing',
+          description:
+            'Sản xuất nhựa thông, nhựa biến tính phục vụ các ngành keo dán, sơn phủ, mực in, giấy, cao su, dược phẩm, mỹ phẩm và phụ gia thực phẩm.',
+          image: heroBanner,
+        },
+        {
+          title: 'Xuất khẩu',
+          subtitle: 'Export',
+          description:
+            'Sản phẩm được xuất khẩu tới nhiều thị trường quốc tế, đáp ứng tiêu chuẩn chất lượng và yêu cầu kỹ thuật của từng khách hàng.',
+          image: heroBanner,
+        },
+      ],
+    },
     historyBadge: 'Lịch sử',
     historyTitle: 'Lịch sử hình thành',
     historyImageLabel: 'Ảnh tư liệu',
@@ -172,6 +198,32 @@ export const aboutCompany = {
       imageAlt: 'Tung Viet pine resin processing factory',
       extraImage: heroBanner,
       extraImageAlt: 'Overall view of the Tung Viet production site',
+    },
+    fields: {
+      title: 'Field of activity',
+      items: [
+        {
+          title: 'Research & Development',
+          subtitle: 'Nghiên cứu & Phát triển',
+          description:
+            'Our experts continuously research, improve processes and develop modified pine resin lines that fit the needs of each industry.',
+          image: heroBanner,
+        },
+        {
+          title: 'Manufacturing',
+          subtitle: 'Sản xuất',
+          description:
+            'We produce pine resin and modified resin for adhesives, coatings, inks, paper, rubber, pharmaceuticals, cosmetics and food additives.',
+          image: heroBanner,
+        },
+        {
+          title: 'Export',
+          subtitle: 'Xuất khẩu',
+          description:
+            'Our products are exported to many international markets, meeting each customer’s quality standards and technical requirements.',
+          image: heroBanner,
+        },
+      ],
     },
     historyBadge: 'History',
     historyTitle: 'Our history',

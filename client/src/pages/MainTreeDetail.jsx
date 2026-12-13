@@ -472,7 +472,7 @@ const MainTreeDetail = () => {
 
         {/* ── Empty state when no content ─────────────────────────────────── */}
         {!hasTech && !hasApp && subCategories.length === 0 && (
-          <section className="py-16">
+          <section className="py-8">
             <EmptyState
               icon={FiGrid}
               title={t('mainTree.noSubCategories')}

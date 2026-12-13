@@ -262,7 +262,7 @@ Skeleton.MarketDetail = () => (
  * Skeleton for ProductDetail page (gallery + info columns).
  */
 Skeleton.ProductDetail = () => (
-  <div className="container-page py-12 md:py-16 pb-24 md:pb-16" aria-busy="true">
+  <div className="container-page py-12 md:py-8 pb-24 md:pb-16" aria-busy="true">
     <Skeleton variant="text" width={220} height={12} className="mb-6" />
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
       <div className="lg:col-span-3 space-y-3">

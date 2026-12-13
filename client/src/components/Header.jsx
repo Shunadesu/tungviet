@@ -25,6 +25,9 @@ import SearchModal from './SearchModal';
 
 const LOCALE_LABELS = { vi: 'VI', en: 'EN' };
 
+// Tạm ẩn nút "Sản phẩm yêu thích" trên header. Đổi thành true để hiện lại.
+const SHOW_WISHLIST = false;
+
 // ─── Products Dropdown ───────────────────────────────────────────────────────
 /**
  * Dropdown "Sản phẩm" hiển thị theo IA mới: mỗi mục là một **product line**
@@ -460,19 +463,21 @@ const Header = () => {
             </button>
 
             {/* Yêu thích lưu trong trình duyệt (localStorage) nên hiện với mọi khách,
-                không phụ thuộc tài khoản. */}
-            <Link
-              to={`/${currentLang}/wishlist`}
-              className={`${iconClass} relative hidden sm:inline-flex`}
-              aria-label={t('nav.wishlist')}
-            >
-              <FiHeart size={18} />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-medium">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
+                không phụ thuộc tài khoản. Tạm ẩn qua cờ SHOW_WISHLIST. */}
+            {SHOW_WISHLIST && (
+              <Link
+                to={`/${currentLang}/wishlist`}
+                className={`${iconClass} relative hidden sm:inline-flex`}
+                aria-label={t('nav.wishlist')}
+              >
+                <FiHeart size={18} />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-medium">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+            )}
 
             <Link
               to={`/${currentLang}/products/compare`}

@@ -40,7 +40,7 @@ const FeaturedProducts = ({
 
   if (products.length === 0 && !loading) {
     return (
-      <section className="bg-slate-50/60 py-16 md:py-20">
+      <section className="bg-slate-50/60 py-8 md:py-16">
         <div className="container-page">
           <SectionHeader
             eyebrow={eyebrow}
@@ -60,7 +60,7 @@ const FeaturedProducts = ({
   }
 
   return (
-    <section className="bg-slate-50/60 py-16 md:py-20">
+    <section className="bg-slate-50/60 py-8 md:py-16">
       <div className="container-page">
         <SectionHeader
           eyebrow={eyebrow}

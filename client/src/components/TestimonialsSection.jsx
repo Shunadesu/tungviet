@@ -82,7 +82,7 @@ const TestimonialsSection = () => {
 
   return (
     <section
-      className="tp-testimonials relative bg-[#F7F8F4] py-12 md:py-20 lg:py-24"
+      className="tp-testimonials relative bg-[#F7F8F4] py-12 md:py-16 lg:py-24"
       aria-label={t('testimonials.title', 'Global Partners')}
     >
       <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-8">

@@ -58,7 +58,7 @@ const WidelyUsedSection = () => {
   if (items.length === 0) return null;
 
   return (
-    <section className="bg-white py-14 md:py-16 lg:py-20">
+    <section className="bg-white py-14 md:py-8 lg:py-16">
       <div className="container-page">
         <SectionHeader
           eyebrow={isEN ? 'Applications' : 'Ứng dụng'}

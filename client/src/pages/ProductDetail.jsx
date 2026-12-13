@@ -259,7 +259,7 @@ const ProductDetail = () => {
         subtitle={product.shortDescription || t('product.requestQuoteSubtitle')}
       />
 
-      <section className="container-page py-12 md:py-16 pb-24 md:pb-16">
+      <section className="container-page py-12 md:py-8 pb-24 md:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Gallery - 3 cols */}
           <div className="lg:col-span-3">

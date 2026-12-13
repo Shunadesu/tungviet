@@ -44,14 +44,14 @@ const HomeAggregator = () => {
       {/* Widely used in — lưới ứng dụng */}
       <WidelyUsedSection />
 
-      {/* Why choose Tung Viet — vòng tròn ảnh so le */}
-      <WhyChooseSection />
-
       {/* Career at Tung Viet — section 06 */}
       <CareerSection />
 
       {/* Highlights — 5 ô số liệu */}
       <WhyUsSection />
+
+      {/* Why choose Tung Viet — vòng tròn ảnh so le (đặt sau khối số liệu) */}
+      <WhyChooseSection />
 
       {/* Slide — carousel sản phẩm nổi bật */}
       <FeaturedProductsCarousel />

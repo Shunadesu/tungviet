@@ -97,6 +97,47 @@ const localizeCoreValue = (val, locale) => {
   };
 };
 
+const localizeAboutCompany = (company, locale) => {
+  if (!company) return null;
+  const pick = (field) => {
+    const vi = company?.[field]?.vi || '';
+    const en = company?.[field]?.en || '';
+    return locale === 'en' && String(en).trim() ? en : vi || en || '';
+  };
+  const paragraphs = (company.paragraphs || [])
+    .map((p) => (locale === 'en' ? p?.en || p?.vi || '' : p?.vi || p?.en || ''))
+    .map((t) => String(t || '').trim())
+    .filter(Boolean);
+  return {
+    eyebrow: pick('eyebrow'),
+    title: pick('title'),
+    paragraphs,
+    imageUrl: company.imageUrl || '',
+    image2Url: company.image2Url || '',
+  };
+};
+
+const localizeAboutFields = (fields, locale) => {
+  if (!fields) return null;
+  const pick = (obj, field) => {
+    const vi = obj?.[field]?.vi || '';
+    const en = obj?.[field]?.en || '';
+    return locale === 'en' && String(en).trim() ? en : vi || en || '';
+  };
+  const items = (fields.items || [])
+    .map((item) => ({
+      title: pick(item, 'title'),
+      subtitle: pick(item, 'subtitle'),
+      description: pick(item, 'description'),
+      imageUrl: item.imageUrl || '',
+    }))
+    .filter((item) => item.title || item.description || item.imageUrl);
+  return {
+    title: pick(fields, 'title'),
+    items,
+  };
+};
+
 const localizeAbout = (about, locale) => {
   if (!about) return about;
   const vi = about.intro?.vi || '';
@@ -107,6 +148,8 @@ const localizeAbout = (about, locale) => {
     intro: locale === 'en' && en.trim() ? en : vi,
     history: locale === 'en' && histEn.trim() ? histEn : histVi,
     foundedYear: about.foundedYear || null,
+    company: about.company ? localizeAboutCompany(about.company, locale) : null,
+    fields: about.fields ? localizeAboutFields(about.fields, locale) : null,
   };
 };
 
@@ -545,16 +588,19 @@ export const siteConfigService = {
     return current;
   },
 
-  async updateAbout(payload) {
+  async updateAbout(payload = {}) {
+    const $set = {};
+    if (payload.intro !== undefined) $set['about.intro'] = payload.intro || {};
+    if (payload.history !== undefined) $set['about.history'] = payload.history || {};
+    if (payload.foundedYear !== undefined) {
+      $set['about.foundedYear'] = typeof payload.foundedYear === 'number' ? payload.foundedYear : null;
+    }
+    if (payload.company !== undefined) $set['about.company'] = payload.company || {};
+    if (payload.fields !== undefined) $set['about.fields'] = payload.fields || {};
+    if (Object.keys($set).length === 0) return this.getConfig();
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
-      {
-        $set: {
-          'about.intro': payload.intro || {},
-          'about.history': payload.history || {},
-          'about.foundedYear': typeof payload.foundedYear === 'number' ? payload.foundedYear : null,
-        },
-      },
+      { $set },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     invalidatePublicCache();

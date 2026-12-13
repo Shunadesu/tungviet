@@ -32,7 +32,7 @@ const NotFound = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="min-h-screen flex items-center justify-center py-16 md:py-24"
+      className="min-h-screen flex items-center justify-center py-8 md:py-24"
     >
       <SEO
         title={t('notFound.title')}

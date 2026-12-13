@@ -141,7 +141,7 @@ const StrengthsSection = () => {
   const poster = isYoutube ? getYoutubeThumbnail(videoUrl) : '';
 
   return (
-    <section className="bg-white py-16 md:py-20">
+    <section className="bg-white py-8 md:py-16">
       <div className="container-page">
         {title && (
           <motion.div

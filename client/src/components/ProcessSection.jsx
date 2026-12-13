@@ -52,7 +52,7 @@ const ProcessSection = () => {
   const { t } = useTranslation();
 
   return (
-    <section className="relative bg-white py-16 md:py-20 lg:py-24 overflow-hidden">
+    <section className="relative bg-white py-8 md:py-16 lg:py-24 overflow-hidden">
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent hidden lg:block"

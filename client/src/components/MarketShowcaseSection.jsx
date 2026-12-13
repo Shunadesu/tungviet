@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import publicApi from '../api/publicApi';
 import { getLocalizedField } from '../utils/i18nField';
+import { sanitizeHtml } from '../utils/sanitize';
 import { SUPPORTED_LOCALES } from '../i18n';
 import SectionHeader from './SectionHeader';
 import useHomeSection from '../hooks/useHomeSection';
@@ -61,13 +62,12 @@ const MarketCard = ({ market, lang, isEN, index }) => {
       </div>
 
       {description && (
-        <p
-          className={`mt-6 text-sm md:text-base leading-relaxed line-clamp-4 ${
+        <div
+          className={`mt-6 text-sm md:text-base leading-relaxed line-clamp-4 [&_p]:m-0 [&_p+p]:mt-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 ${
             isDark ? 'text-white/85' : 'text-slate-600'
           }`}
-        >
-          {description}
-        </p>
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
+        />
       )}
 
       <div className="mt-auto pt-7">
@@ -116,7 +116,7 @@ const MarketShowcaseSection = () => {
   if (!loading && items.length === 0) return null;
 
   return (
-    <section className="bg-white py-14 md:py-16 lg:py-20">
+    <section className="bg-white py-14 md:py-8 lg:py-16">
       <div className="container-page">
         <SectionHeader
           eyebrow={isEN ? 'Markets' : 'Thị trường'}
@@ -159,7 +159,7 @@ const MarketShowcaseSection = () => {
         )}
 
         {/* View all link */}
-        {!loading && items.length > 0 && (
+        {/* {!loading && items.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -178,7 +178,7 @@ const MarketShowcaseSection = () => {
               />
             </Link>
           </motion.div>
-        )}
+        )} */}
       </div>
     </section>
   );

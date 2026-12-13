@@ -42,7 +42,7 @@ const ErrorState = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       role={variant === 'error' ? 'alert' : 'status'}
-      className={`flex flex-col items-center justify-center text-center py-16 px-4 ${className}`}
+      className={`flex flex-col items-center justify-center text-center py-8 px-4 ${className}`}
     >
       <div className={`w-16 h-16 rounded-2xl ${accent} flex items-center justify-center mb-4`}>
         <Icon size={28} aria-hidden="true" />

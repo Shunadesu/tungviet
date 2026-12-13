@@ -324,19 +324,65 @@ export const reorderAboutSlides = async (req, res, next) => {
 export const updateAbout = async (req, res, next) => {
   try {
     const body = req.body || {};
-    const payload = {
-      intro: {
+    const payload = {};
+    if (body.intro !== undefined) {
+      payload.intro = {
         vi: typeof body.intro?.vi === 'string' ? body.intro.vi : '',
         en: typeof body.intro?.en === 'string' ? body.intro.en : '',
-      },
-      history: {
+      };
+    }
+    if (body.history !== undefined) {
+      payload.history = {
         vi: typeof body.history?.vi === 'string' ? body.history.vi : '',
         en: typeof body.history?.en === 'string' ? body.history.en : '',
-      },
-      foundedYear: typeof body.foundedYear === 'number' ? body.foundedYear : null,
-    };
+      };
+    }
+    if (body.foundedYear !== undefined) {
+      payload.foundedYear = typeof body.foundedYear === 'number' ? body.foundedYear : null;
+    }
+    if (body.company !== undefined) {
+      const company = body.company || {};
+      const pickText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+      payload.company = {
+        eyebrow: {
+          vi: pickText(company.eyebrow?.vi, 200),
+          en: pickText(company.eyebrow?.en, 200),
+        },
+        title: {
+          vi: pickText(company.title?.vi, 200),
+          en: pickText(company.title?.en, 200),
+        },
+        paragraphs: (Array.isArray(company.paragraphs) ? company.paragraphs : [])
+          .map((p) => ({
+            vi: pickText(p?.vi, 2000),
+            en: pickText(p?.en, 2000),
+          }))
+          .filter((p) => p.vi || p.en),
+        imageUrl: pickText(company.imageUrl, 500),
+        image2Url: pickText(company.image2Url, 500),
+      };
+    }
+    if (body.fields !== undefined) {
+      const fields = body.fields || {};
+      const pickText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+      const pickPair = (value, max) => ({
+        vi: pickText(value?.vi, max),
+        en: pickText(value?.en, max),
+      });
+      payload.fields = {
+        title: pickPair(fields.title, 200),
+        items: (Array.isArray(fields.items) ? fields.items : [])
+          .slice(0, 3)
+          .map((item) => ({
+            title: pickPair(item?.title, 200),
+            subtitle: pickPair(item?.subtitle, 200),
+            description: pickPair(item?.description, 2000),
+            imageUrl: pickText(item?.imageUrl, 500),
+          })),
+      };
+    }
     const config = await siteConfigService.updateAbout(payload);
-    return apiResponse.ok(res, config.about, 'Cập nhật thông tin thành công');
+    return apiResponse.ok(res, toAbsoluteUploadUrls(config.about), 'Cập nhật thông tin thành công');
   } catch (err) {
     next(err);
   }

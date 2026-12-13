@@ -3,22 +3,12 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y } from 'swiper/modules';
 import 'swiper/css';
-import { FiAward, FiShield, FiStar, FiTrendingUp, FiGlobe, FiHeart, FiCheckCircle } from 'react-icons/fi';
+import { FiPlus, FiMinus } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import SEO from '../components/SEO';
 import { SUPPORTED_LOCALES } from '../i18n';
 import { aboutCompany } from '../data/aboutCompany';
 import { useSiteConfig } from '../context/SiteConfigContext';
-
-const ICON_MAP = {
-  FiAward,
-  FiShield,
-  FiStar,
-  FiTrendingUp,
-  FiGlobe,
-  FiHeart,
-  FiCheckCircle,
-};
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 
@@ -54,7 +44,7 @@ function AboutHero({ hero }) {
         aria-hidden="true"
       />
 
-      <div className="container-page relative py-10 md:py-14 lg:py-16">
+      <div className="container-page relative py-10 md:py-14 lg:py-8">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Cột chữ */}
           <div className="lg:col-span-5">
@@ -164,7 +154,7 @@ function AboutHero({ hero }) {
 // (nếu có) hiển thị thành dải rộng bên dưới.
 function CompanyIntroSection({ company }) {
   return (
-    <section aria-labelledby="about-company-title" className="w-full bg-white py-14 md:py-20">
+    <section aria-labelledby="about-company-title" className="w-full bg-white py-14 md:py-16">
       <div className="container-page">
         <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
           {/* Ảnh doanh nghiệp */}
@@ -176,13 +166,20 @@ function CompanyIntroSection({ company }) {
             className="relative"
           >
             <div className="absolute -inset-3 rounded-[2rem] bg-primary-50" aria-hidden="true" />
-            <img
-              src={company.image}
-              alt={company.imageAlt || company.title}
-              className="relative aspect-[4/3] w-full rounded-2xl object-cover shadow-card"
-              loading="lazy"
-              decoding="async"
-            />
+            {company.image ? (
+              <img
+                src={company.image}
+                alt={company.imageAlt || company.title}
+                className="relative aspect-[4/3] w-full rounded-2xl object-cover shadow-card"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div
+                className="relative aspect-[4/3] w-full rounded-2xl bg-primary-50"
+                aria-hidden="true"
+              />
+            )}
           </motion.div>
 
           {/* Nội dung */}
@@ -243,7 +240,116 @@ function CompanyIntroSection({ company }) {
   );
 }
 
-// ── Section 3: Lịch sử (section riêng, timeline theo chiều dọc) ─────────────
+// ── Section 3: Lĩnh vực hoạt động ───────────────────────────────────────────
+// 3 vòng ảnh tròn cho các lĩnh vực; chọn một mục để mở panel mô tả bên dưới.
+function FieldsSection({ fields }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const items = Array.isArray(fields?.items) ? fields.items : [];
+  const activeItem = activeIndex >= 0 ? items[activeIndex] : null;
+
+  const toggle = (idx) => setActiveIndex((prev) => (prev === idx ? -1 : idx));
+
+  if (!items.length) return null;
+
+  return (
+    <section aria-labelledby="about-fields-title" className="w-full bg-white py-14 md:py-16">
+      <div className="container-page">
+        <motion.div {...fadeUp} transition={{ duration: 0.5, ease: EASE_OUT }}>
+          <h2
+            id="about-fields-title"
+            className="text-3xl font-bold tracking-tight text-primary-900 md:text-4xl"
+          >
+            {fields.title}
+          </h2>
+          <span className="mt-4 block h-1 w-16 rounded-full bg-primary-300" aria-hidden="true" />
+        </motion.div>
+
+        <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-8 md:mt-14">
+          {items.map((item, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <motion.div
+                key={`${item.title}-${idx}`}
+                {...fadeUp}
+                transition={{ duration: 0.5, delay: idx * 0.08, ease: EASE_OUT }}
+                className="flex flex-col items-center text-center"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggle(idx)}
+                  aria-expanded={isActive}
+                  aria-controls="about-fields-panel"
+                  className="group mx-auto block w-full max-w-[150px] sm:max-w-[220px] md:max-w-[260px]"
+                >
+                  <span
+                    className={`mx-auto block aspect-square w-full overflow-hidden rounded-full border-[3px] transition-colors sm:border-4 ${
+                      isActive
+                        ? 'border-primary'
+                        : 'border-primary-100 group-hover:border-primary-300'
+                    }`}
+                  >
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.title || ''}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-primary-50 px-2 text-[10px] text-primary-800/50 sm:text-xs">
+                        {item.title}
+                      </span>
+                    )}
+                  </span>
+                </button>
+                <h3 className="mt-4 text-xs font-bold text-primary-900 sm:text-lg md:text-xl">
+                  {item.title}
+                </h3>
+                {item.subtitle && (
+                  <p className="mt-1 text-[10px] text-gray-500 sm:text-xs md:text-sm">
+                    {item.subtitle}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => toggle(idx)}
+                  aria-label={isActive ? `Thu gọn ${item.title}` : `Mở rộng ${item.title}`}
+                  className="mt-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 sm:h-9 sm:w-9"
+                >
+                  {isActive ? <FiMinus size={16} /> : <FiPlus size={16} />}
+                </button>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <div id="about-fields-panel" aria-live="polite">
+          {activeItem && (
+            <motion.div
+              key={activeIndex}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: EASE_OUT }}
+              className="mt-8 rounded-xl bg-primary-100/70 p-6 md:mt-10 md:p-8"
+            >
+              <div className="grid gap-2 md:grid-cols-[200px_1fr] md:gap-8">
+                <h4 className="text-base font-bold text-primary-900 md:text-lg">
+                  {activeItem.title}
+                </h4>
+                <p className="text-sm leading-relaxed text-primary-900/80 md:text-[15px]">
+                  {activeItem.description}
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Section 4: Lịch sử (section riêng, timeline theo chiều dọc) ─────────────
 // Đường ray tiến trình lớn dần theo scroll (useScroll + scaleY), mỗi cột mốc
 // trượt vào khi cuộn tới; trên desktop so le trái/phải cho thoáng hơn.
 function HistorySection({ content, history }) {
@@ -257,7 +363,7 @@ function HistorySection({ content, history }) {
   return (
     <section
       aria-labelledby="about-history-title"
-      className="relative w-full overflow-hidden bg-primary-50 py-16 md:py-24"
+      className="relative w-full overflow-hidden bg-primary-50 py-8 md:py-24"
     >
       <div
         className="pointer-events-none absolute -right-32 top-10 h-80 w-80 rounded-full bg-primary-200/40 blur-3xl"
@@ -364,69 +470,6 @@ function HistorySection({ content, history }) {
   );
 }
 
-// ── Section 4: Fast Facts ────────────────────────────────────────────────────
-function FactsSection({ title, facts, numberLocale }) {
-  return (
-    <section className="bg-gray-50 py-12">
-      <div className="container-page max-w-5xl">
-        <motion.h2 {...fadeUp} className="text-lg font-semibold text-gray-800 text-center mb-8">
-          {title}
-        </motion.h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {facts.map((fact, idx) => (
-            <motion.div
-              key={fact.label}
-              {...fadeUp}
-              transition={{ duration: 0.4, delay: idx * 0.08 }}
-              className="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-            >
-              <div className="text-3xl font-bold text-primary mb-1">
-                {fact.isYear ? fact.value : fact.value.toLocaleString(numberLocale)}
-                {fact.suffix && <span className="text-lg text-primary/70 ml-0.5">{fact.suffix}</span>}
-              </div>
-              <p className="text-xs text-gray-500 font-medium">{fact.label}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── Section 5: Core Values ───────────────────────────────────────────────────
-function ValuesSection({ title, intro, values }) {
-  return (
-    <section className="bg-white py-12 md:py-16">
-      <div className="container-page max-w-5xl">
-        <motion.div {...fadeUp} className="text-center mb-8">
-          <h2 className="text-xl font-semibold text-gray-800 mb-2">{title}</h2>
-          <p className="text-sm text-gray-500">{intro}</p>
-        </motion.div>
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {values.map((value, idx) => {
-            const IconComponent = ICON_MAP[value.icon] || FiAward;
-            return (
-              <motion.div
-                key={value.title}
-                {...fadeUp}
-                transition={{ duration: 0.4, delay: idx * 0.08 }}
-                whileHover={{ y: -4, boxShadow: '0 8px 30px rgba(0,0,0,0.08)' }}
-                className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:border-primary/20 hover:shadow-md transition-all cursor-default"
-              >
-                <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-3">
-                  <IconComponent size={20} />
-                </div>
-                <h3 className="text-sm font-semibold text-gray-800 mb-1">{value.title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed">{value.description}</p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ── Section 6: Contact (full-width design image) ─────────────────────────────
 // Section này hiển thị bằng ảnh thiết kế full-bleed (tràn viền):
 //   - Desktop: /page/gioithieu/thongtinlienhe.png      (1774x887  — tỉ lệ 2:1)
@@ -453,10 +496,77 @@ function ContactSection({ content }) {
 // ── Main About Page ──────────────────────────────────────────────────────────
 const About = () => {
   const { i18n } = useTranslation();
-  const { aboutHistory } = useSiteConfig();
+  const { aboutSlides, about, aboutHistory } = useSiteConfig();
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
   const content = aboutCompany[lang] || aboutCompany.vi;
-  const numberLocale = lang === 'en' ? 'en-US' : 'vi-VN';
+
+  // Ảnh hero lấy từ SiteConfig.aboutSlides (admin quản lý); nếu admin chưa
+  // cấu hình thì dùng ảnh mặc định trong data.
+  const cmsSlides = (aboutSlides || [])
+    .filter((slide) => slide?.imageUrl)
+    .map((slide, idx) => ({
+      id: slide._id || `cms-slide-${idx}`,
+      image: slide.imageUrl,
+      alt: slide.title || content.hero.title,
+    }));
+  const hero = {
+    ...content.hero,
+    slides: cmsSlides.length ? cmsSlides : content.hero.slides,
+  };
+
+  // Nội dung "Giới thiệu công ty": ưu tiên cấu hình admin, thiếu trường nào thì
+  // rơi về nội dung mặc định của trường đó. Schema luôn trả về object rỗng nên
+  // chỉ coi là "đã cấu hình" khi có ít nhất một giá trị thực.
+  const cmsCompany = about?.company || null;
+  const hasCmsCompany = Boolean(
+    cmsCompany &&
+      (
+        (cmsCompany.eyebrow || '').trim() ||
+        (cmsCompany.title || '').trim() ||
+        (cmsCompany.paragraphs || []).length ||
+        cmsCompany.imageUrl ||
+        cmsCompany.image2Url
+      )
+  );
+  const company = hasCmsCompany
+    ? {
+        eyebrow: cmsCompany.eyebrow || content.company.eyebrow,
+        title: cmsCompany.title || content.company.title,
+        paragraphs:
+          cmsCompany.paragraphs?.length ? cmsCompany.paragraphs : content.company.paragraphs,
+        image: cmsCompany.imageUrl || content.company.image,
+        imageAlt: content.company.imageAlt,
+        extraImage: cmsCompany.image2Url || '',
+        extraImageAlt: content.company.extraImageAlt,
+      }
+    : content.company;
+
+  // Section "Lĩnh vực hoạt động": ưu tiên admin, mỗi mục thiếu trường nào thì
+  // rơi về nội dung mặc định cùng vị trí.
+  const cmsFields = about?.fields || null;
+  const hasCmsFields = Boolean(
+    cmsFields &&
+      (
+        (cmsFields.title || '').trim() ||
+        (cmsFields.items || []).some(
+          (item) => item && (item.title || item.description || item.imageUrl)
+        )
+      )
+  );
+  const fields = hasCmsFields
+    ? {
+        title: cmsFields.title || content.fields.title,
+        items: content.fields.items.map((fallback, idx) => {
+          const cms = (cmsFields.items || [])[idx] || {};
+          return {
+            title: cms.title || fallback.title,
+            subtitle: cms.subtitle || fallback.subtitle,
+            description: cms.description || fallback.description,
+            image: cms.imageUrl || fallback.image,
+          };
+        }),
+      }
+    : content.fields;
 
   // Ghép ảnh tư liệu admin upload (SiteConfig) vào từng mốc theo năm.
   const historyImages = new Map(
@@ -482,11 +592,10 @@ const About = () => {
         url={`/${lang}/about`}
       />
 
-      <AboutHero hero={content.hero} />
-      <CompanyIntroSection company={content.company} />
-      <FactsSection title={content.factsTitle} facts={content.facts} numberLocale={numberLocale} />
+      <AboutHero hero={hero} />
+      <CompanyIntroSection company={company} />
+      <FieldsSection fields={fields} />
       <HistorySection content={content} history={history} />
-      <ValuesSection title={content.valuesTitle} intro={content.valuesIntro} values={content.values} />
       <ContactSection content={content} />
     </motion.div>
   );

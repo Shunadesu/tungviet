@@ -63,7 +63,7 @@ const EcovadisAwardSection = ({ content, lang: langProp }) => {
         </svg>
       </div>
 
-      <div className="relative container-page py-16 md:py-20 lg:py-24">
+      <div className="relative container-page py-8 md:py-16 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
           {/* Left: Text & Buttons */}

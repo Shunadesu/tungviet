@@ -1,29 +1,12 @@
 import { useEffect, useState, useRef } from 'react';
-import { FiPlus, FiEdit2, FiTrash2, FiArrowUp, FiArrowDown, FiX, FiUpload, FiEye, FiEyeOff, FiSave, FiInfo } from 'react-icons/fi';
-import { FiAward, FiShield, FiStar, FiTrendingUp, FiGlobe, FiHeart, FiCheckCircle } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiArrowUp, FiArrowDown, FiX, FiUpload, FiEye, FiEyeOff, FiSave } from 'react-icons/fi';
 import HeaderWithBreadcrumb from './HeaderWithBreadcrumb';
-import RichEditor from '../../components/RichEditor';
 import adminApi from '../../api/adminApi';
 import { useNotification } from '../../context/NotificationContext';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
-const ICON_OPTIONS = [
-  { value: 'FiAward', label: 'Award', icon: <FiAward size={18} /> },
-  { value: 'FiShield', label: 'Shield', icon: <FiShield size={18} /> },
-  { value: 'FiStar', label: 'Star', icon: <FiStar size={18} /> },
-  { value: 'FiTrendingUp', label: 'Trending', icon: <FiTrendingUp size={18} /> },
-  { value: 'FiGlobe', label: 'Globe', icon: <FiGlobe size={18} /> },
-  { value: 'FiHeart', label: 'Heart', icon: <FiHeart size={18} /> },
-  { value: 'FiCheckCircle', label: 'Check', icon: <FiCheckCircle size={18} /> },
-  { value: 'FiInfo', label: 'Info', icon: <FiInfo size={18} /> },
-];
-
-const ICON_MAP = Object.fromEntries(ICON_OPTIONS.map((i) => [i.value, i.icon]));
-
 const emptyAboutSlide = () => ({ imageUrl: '', title: { vi: '', en: '' }, subtitle: { vi: '', en: '' }, active: true });
-const emptyFastFact = () => ({ label: { vi: '', en: '' }, value: 0, suffix: { vi: '', en: '' } });
-const emptyCoreValue = () => ({ icon: 'FiAward', title: { vi: '', en: '' }, description: { vi: '', en: '' } });
 
 // ── Tab 1: About Slides ────────────────────────────────────────────────────────
 function AboutSlidesTab({ slides, onReload }) {
@@ -204,252 +187,502 @@ function AboutSlidesTab({ slides, onReload }) {
   );
 }
 
-// ── Tab 2: Mô tả & Lịch sử ────────────────────────────────────────────────────
-function DescriptionTab({ about, onReload }) {
-  const { addNotification } = useNotification();
-  const [form, setForm] = useState({
-    intro: { vi: about?.intro?.vi || '', en: about?.intro?.en || '' },
-    history: { vi: about?.history?.vi || '', en: about?.history?.en || '' },
-    foundedYear: about?.foundedYear || '',
-  });
-  const [saving, setSaving] = useState(false);
+// ── Tab 2: Cấu hình giới thiệu ────────────────────────────────────────────────
+const emptyCompanyParagraph = () => ({ vi: '', en: '' });
 
-  const setField = (key, lang, value) =>
+const initCompanyForm = (about) => {
+  const company = about?.company || {};
+  const paragraphs = (company.paragraphs || [])
+    .map((p) => ({ vi: p?.vi || '', en: p?.en || '' }));
+  return {
+    eyebrow: { vi: company.eyebrow?.vi || '', en: company.eyebrow?.en || '' },
+    title: { vi: company.title?.vi || '', en: company.title?.en || '' },
+    paragraphs: paragraphs.length
+      ? paragraphs
+      : [emptyCompanyParagraph(), emptyCompanyParagraph(), emptyCompanyParagraph()],
+    imageUrl: company.imageUrl || '',
+    image2Url: company.image2Url || '',
+  };
+};
+
+function CompanyIntroTab({ about, onReload }) {
+  const { addNotification } = useNotification();
+  const [form, setForm] = useState(() => initCompanyForm(about));
+  const [uploadingKey, setUploadingKey] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const fileInputRefs = useRef({});
+
+  const setText = (key, lang, value) =>
     setForm((p) => ({ ...p, [key]: { ...(p[key] || {}), [lang]: value } }));
+
+  const setParagraph = (idx, lang, value) =>
+    setForm((p) => ({
+      ...p,
+      paragraphs: p.paragraphs.map((row, i) => (i === idx ? { ...row, [lang]: value } : row)),
+    }));
+
+  const addParagraph = () =>
+    setForm((p) => ({ ...p, paragraphs: [...p.paragraphs, emptyCompanyParagraph()] }));
+
+  const removeParagraph = (idx) =>
+    setForm((p) => ({ ...p, paragraphs: p.paragraphs.filter((_, i) => i !== idx) }));
+
+  const handleFileChange = async (key, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      addNotification('Chỉ chấp nhận file ảnh', 'error');
+      return;
+    }
+    setUploadingKey(key);
+    try {
+      const res = await adminApi.uploadImage(file);
+      const url = res?.data?.data?.url;
+      if (url) {
+        setForm((p) => ({ ...p, [key]: url }));
+        addNotification('Upload ảnh thành công');
+      }
+    } catch (err) {
+      addNotification(err.response?.data?.message || 'Upload ảnh thất bại', 'error');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = {
-        intro: { vi: form.intro.vi, en: form.intro.en },
-        history: { vi: form.history.vi, en: form.history.en },
-        foundedYear: form.foundedYear ? Number(form.foundedYear) : null,
-      };
-      await adminApi.updateAbout(payload);
-      addNotification('Lưu thông tin thành công');
+      const paragraphs = form.paragraphs
+        .map((row) => ({ vi: (row.vi || '').trim(), en: (row.en || '').trim() }))
+        .filter((row) => row.vi || row.en);
+      await adminApi.updateAbout({
+        company: {
+          eyebrow: { vi: form.eyebrow.vi, en: form.eyebrow.en },
+          title: { vi: form.title.vi, en: form.title.en },
+          paragraphs,
+          imageUrl: form.imageUrl,
+          image2Url: form.image2Url,
+        },
+      });
+      addNotification('Lưu cấu hình giới thiệu thành công');
       await onReload();
     } catch (err) {
       addNotification(err.response?.data?.message || 'Lưu thất bại', 'error');
-    } finally { setSaving(false); }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const renderImageField = (key, label, hint, ratioClass) => {
+    const isUploading = uploadingKey === key;
+    const value = form[key] || '';
+    return (
+      <div>
+        <label className="block text-xs font-medium mb-1">{label}</label>
+        <p className="text-[10px] text-gray-500 mb-1">{hint}</p>
+        <div className="flex items-start gap-3">
+          <div className={`${ratioClass} border rounded bg-gray-50 overflow-hidden flex items-center justify-center shrink-0`}>
+            {value ? (
+              <img src={toImageUrl(value)} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-[10px] text-gray-400">Chưa có ảnh</span>
+            )}
+          </div>
+          <div className="flex-1 space-y-1">
+            <input
+              ref={(el) => { fileInputRefs.current[key] = el; }}
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleFileChange(key, e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRefs.current[key]?.click()}
+              disabled={isUploading}
+              className="btn-secondary flex items-center gap-1 text-xs"
+            >
+              <FiUpload size={12} />{isUploading ? 'Đang upload...' : value ? 'Đổi ảnh' : 'Upload ảnh'}
+            </button>
+            {value && (
+              <button
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, [key]: '' }))}
+                className="block text-[10px] text-red-500 hover:underline"
+              >
+                Xoá ảnh
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <p className="text-xs text-gray-500">
+        Nội dung section &quot;Giới thiệu công ty&quot; trên trang Giới thiệu: 2 ảnh và phần chữ song ngữ.
+        Để trống một trường thì trang sẽ dùng nội dung mặc định.
+      </p>
+
       <div className="grid md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-medium mb-1">Giới thiệu tổng quan (VI)</label>
-          <RichEditor
-            value={form.intro.vi}
-            onChange={(v) => setField('intro', 'vi', v)}
-            placeholder="Giới thiệu về công ty..."
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium mb-1">Introduction (EN)</label>
-          <RichEditor
-            value={form.intro.en}
-            onChange={(v) => setField('intro', 'en', v)}
-            placeholder="Company introduction..."
-          />
-        </div>
+        {renderImageField('imageUrl', 'Ảnh doanh nghiệp', 'Ảnh cột trái, tỉ lệ 4:3.', 'w-48 h-36')}
+        {renderImageField('image2Url', 'Ảnh nhà máy', 'Dải ảnh rộng bên dưới, tỉ lệ 21:9.', 'w-48 h-20')}
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium mb-1">Lịch sử thành lập (VI)</label>
-          <RichEditor
-            value={form.history.vi}
-            onChange={(v) => setField('history', 'vi', v)}
-            placeholder="Lịch sử hình thành và phát triển..."
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium mb-1">Company History (EN)</label>
-          <RichEditor
-            value={form.history.en}
-            onChange={(v) => setField('history', 'en', v)}
-            placeholder="Company history and milestones..."
-          />
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-medium mb-1">Năm thành lập</label>
+          <label className="block text-xs font-medium mb-1">Nhãn nhỏ (VI)</label>
           <input
-            type="number"
-            min={1900}
-            max={2100}
-            value={form.foundedYear}
-            onChange={(e) => setForm((p) => ({ ...p, foundedYear: e.target.value }))}
+            type="text"
+            value={form.eyebrow.vi}
+            onChange={(e) => setText('eyebrow', 'vi', e.target.value)}
             className="input-field"
-            placeholder="VD: 2010"
+            placeholder="VD: Về chúng tôi"
           />
         </div>
-        <div />
-      </div>
-
-      <div className="flex justify-end pt-2 border-t">
-        <button type="submit" disabled={saving} className="btn-primary flex items-center gap-1 text-xs disabled:opacity-60">
-          <FiSave size={14} />{saving ? 'Đang lưu...' : 'Lưu thông tin'}
-        </button>
-      </div>
-    </form>
-  );
-}
-
-// ── Tab 3: Fast Facts ─────────────────────────────────────────────────────────
-function FastFactsTab({ facts, onReload }) {
-  const { addNotification } = useNotification();
-  const [rows, setRows] = useState(facts.length ? facts : [emptyFastFact()]);
-  const [saving, setSaving] = useState(false);
-
-  const setRow = (idx, key, lang, value) => {
-    setRows((prev) => prev.map((r, i) =>
-      i === idx ? { ...r, [key]: lang ? { ...(r[key] || {}), [lang]: value } : value } : r
-    ));
-  };
-
-  const addRow = () => setRows((p) => [...p, emptyFastFact()]);
-  const removeRow = (idx) => setRows((p) => p.filter((_, i) => i !== idx));
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const validRows = rows.filter((r) => r.label?.vi || r.label?.en || r.value);
-      await adminApi.updateFastFacts(validRows);
-      addNotification('Lưu fast facts thành công');
-      await onReload();
-    } catch (err) {
-      addNotification(err.response?.data?.message || 'Lưu thất bại', 'error');
-    } finally { setSaving(false); }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500">Thêm các số liệu nổi bật (hiển thị dạng counter trên trang About).</p>
-        <button type="button" onClick={addRow} className="btn-secondary flex items-center gap-1 text-xs">
-          <FiPlus size={14} /> Thêm dòng
-        </button>
-      </div>
-
-      {rows.map((row, idx) => (
-        <div key={idx} className="card p-3">
-          <div className="flex items-start gap-2">
-            <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-2">
-              <div>
-                <label className="block text-[10px] text-gray-500 mb-0.5">Nhãn (VI)</label>
-                <input type="text" value={row.label?.vi || ''} onChange={(e) => setRow(idx, 'label', 'vi', e.target.value)} className="input-field text-xs" placeholder="VD: Năm kinh nghiệm" />
-              </div>
-              <div>
-                <label className="block text-[10px] text-gray-500 mb-0.5">Label (EN)</label>
-                <input type="text" value={row.label?.en || ''} onChange={(e) => setRow(idx, 'label', 'en', e.target.value)} className="input-field text-xs" placeholder="Years of experience" />
-              </div>
-              <div>
-                <label className="block text-[10px] text-gray-500 mb-0.5">Giá trị (số)</label>
-                <input type="number" value={row.value} onChange={(e) => setRow(idx, 'value', null, Number(e.target.value))} className="input-field text-xs" placeholder="VD: 15" />
-              </div>
-              <div>
-                <label className="block text-[10px] text-gray-500 mb-0.5">Hậu tố (VI)</label>
-                <input type="text" value={row.suffix?.vi || ''} onChange={(e) => setRow(idx, 'suffix', 'vi', e.target.value)} className="input-field text-xs" placeholder="VD: năm" />
-              </div>
-            </div>
-            <button type="button" onClick={() => removeRow(idx)} className="p-2 text-red-500 hover:bg-red-50 rounded mt-5" title="Xoá"><FiTrash2 size={14} /></button>
-          </div>
+        <div>
+          <label className="block text-xs font-medium mb-1">Eyebrow (EN)</label>
+          <input
+            type="text"
+            value={form.eyebrow.en}
+            onChange={(e) => setText('eyebrow', 'en', e.target.value)}
+            className="input-field"
+            placeholder="About us"
+          />
         </div>
-      ))}
+        <div>
+          <label className="block text-xs font-medium mb-1">Tiêu đề (VI)</label>
+          <input
+            type="text"
+            value={form.title.vi}
+            onChange={(e) => setText('title', 'vi', e.target.value)}
+            className="input-field"
+            placeholder="VD: Công ty Tùng Việt"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1">Title (EN)</label>
+          <input
+            type="text"
+            value={form.title.en}
+            onChange={(e) => setText('title', 'en', e.target.value)}
+            className="input-field"
+            placeholder="Tung Viet Company"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="block text-xs font-medium">Đoạn văn giới thiệu</label>
+          <button type="button" onClick={addParagraph} className="btn-secondary flex items-center gap-1 text-xs">
+            <FiPlus size={14} /> Thêm đoạn
+          </button>
+        </div>
+        {form.paragraphs.length === 0 && (
+          <p className="text-[11px] text-gray-500">Chưa có đoạn nào. Bấm &quot;Thêm đoạn&quot; để nhập nội dung.</p>
+        )}
+        {form.paragraphs.map((row, idx) => (
+          <div key={idx} className="card p-3">
+            <div className="flex items-start gap-2">
+              <div className="flex-1 grid md:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] text-gray-500 mb-0.5">Đoạn {idx + 1} (VI)</label>
+                  <textarea
+                    value={row.vi}
+                    onChange={(e) => setParagraph(idx, 'vi', e.target.value)}
+                    className="input-field text-xs"
+                    rows={3}
+                    placeholder="Nội dung tiếng Việt..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-gray-500 mb-0.5">Paragraph {idx + 1} (EN)</label>
+                  <textarea
+                    value={row.en}
+                    onChange={(e) => setParagraph(idx, 'en', e.target.value)}
+                    className="input-field text-xs"
+                    rows={3}
+                    placeholder="English content..."
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => removeParagraph(idx)}
+                className="p-2 text-red-500 hover:bg-red-50 rounded mt-4"
+                title="Xoá đoạn"
+              >
+                <FiTrash2 size={14} />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <div className="flex justify-end pt-2 border-t">
-        <button type="submit" disabled={saving} className="btn-primary flex items-center gap-1 text-xs disabled:opacity-60">
-          <FiSave size={14} />{saving ? 'Đang lưu...' : 'Lưu Fast Facts'}
+        <button type="submit" disabled={saving || Boolean(uploadingKey)} className="btn-primary flex items-center gap-1 text-xs disabled:opacity-60">
+          <FiSave size={14} />{saving ? 'Đang lưu...' : 'Lưu cấu hình'}
         </button>
       </div>
     </form>
   );
 }
 
-// ── Tab 4: Core Values ────────────────────────────────────────────────────────
-function CoreValuesTab({ values, onReload }) {
-  const { addNotification } = useNotification();
-  const [rows, setRows] = useState(values.length ? values : [emptyCoreValue()]);
-  const [saving, setSaving] = useState(false);
+// ── Tab 3: Lĩnh vực hoạt động ─────────────────────────────────────────────────
+const FIELD_ITEM_LABELS = ['Mục 1', 'Mục 2', 'Mục 3'];
 
-  const setRow = (idx, key, lang, value) => {
-    setRows((prev) => prev.map((r, i) =>
-      i === idx ? { ...r, [key]: lang ? { ...(r[key] || {}), [lang]: value } : value } : r
-    ));
+const emptyFieldItem = () => ({
+  title: { vi: '', en: '' },
+  subtitle: { vi: '', en: '' },
+  description: { vi: '', en: '' },
+  imageUrl: '',
+});
+
+const initFieldsForm = (about) => {
+  const fields = about?.fields || {};
+  const items = (fields.items || []).slice(0, 3).map((item) => ({
+    title: { vi: item?.title?.vi || '', en: item?.title?.en || '' },
+    subtitle: { vi: item?.subtitle?.vi || '', en: item?.subtitle?.en || '' },
+    description: { vi: item?.description?.vi || '', en: item?.description?.en || '' },
+    imageUrl: item?.imageUrl || '',
+  }));
+  while (items.length < 3) items.push(emptyFieldItem());
+  return {
+    title: { vi: fields.title?.vi || '', en: fields.title?.en || '' },
+    items,
   };
+};
 
-  const addRow = () => setRows((p) => [...p, emptyCoreValue()]);
-  const removeRow = (idx) => setRows((p) => p.filter((_, i) => i !== idx));
+function FieldsTab({ about, onReload }) {
+  const { addNotification } = useNotification();
+  const [form, setForm] = useState(() => initFieldsForm(about));
+  const [uploadingIndex, setUploadingIndex] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const fileInputRefs = useRef({});
+
+  const setSectionTitle = (lang, value) =>
+    setForm((p) => ({ ...p, title: { ...p.title, [lang]: value } }));
+
+  const setItemText = (idx, key, lang, value) =>
+    setForm((p) => ({
+      ...p,
+      items: p.items.map((item, i) =>
+        i === idx ? { ...item, [key]: { ...(item[key] || {}), [lang]: value } } : item
+      ),
+    }));
+
+  const setItemImage = (idx, url) =>
+    setForm((p) => ({
+      ...p,
+      items: p.items.map((item, i) => (i === idx ? { ...item, imageUrl: url } : item)),
+    }));
+
+  const handleFileChange = async (idx, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      addNotification('Chỉ chấp nhận file ảnh', 'error');
+      return;
+    }
+    setUploadingIndex(idx);
+    try {
+      const res = await adminApi.uploadImage(file);
+      const url = res?.data?.data?.url;
+      if (url) {
+        setItemImage(idx, url);
+        addNotification('Upload ảnh thành công');
+      }
+    } catch (err) {
+      addNotification(err.response?.data?.message || 'Upload ảnh thất bại', 'error');
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const validRows = rows.filter((r) => r.title?.vi || r.title?.en);
-      await adminApi.updateCoreValues(validRows);
-      addNotification('Lưu core values thành công');
+      const items = form.items
+        .map((item) => ({
+          title: { vi: (item.title.vi || '').trim(), en: (item.title.en || '').trim() },
+          subtitle: { vi: (item.subtitle.vi || '').trim(), en: (item.subtitle.en || '').trim() },
+          description: {
+            vi: (item.description.vi || '').trim(),
+            en: (item.description.en || '').trim(),
+          },
+          imageUrl: item.imageUrl || '',
+        }))
+        .filter(
+          (item) =>
+            item.title.vi ||
+            item.title.en ||
+            item.description.vi ||
+            item.description.en ||
+            item.imageUrl
+        );
+      await adminApi.updateAbout({
+        fields: {
+          title: { vi: form.title.vi, en: form.title.en },
+          items,
+        },
+      });
+      addNotification('Lưu lĩnh vực hoạt động thành công');
       await onReload();
     } catch (err) {
       addNotification(err.response?.data?.message || 'Lưu thất bại', 'error');
-    } finally { setSaving(false); }
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500">Các giá trị cốt lõi hiển thị trên trang Giới thiệu.</p>
-        <button type="button" onClick={addRow} className="btn-secondary flex items-center gap-1 text-xs">
-          <FiPlus size={14} /> Thêm giá trị
-        </button>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <p className="text-xs text-gray-500">
+        Section &quot;Lĩnh vực hoạt động&quot;: tối đa 3 mục, mỗi mục gồm ảnh tròn, tiêu đề, nhãn phụ và mô tả
+        hiển thị khi chọn mục. Để trống một trường thì trang sẽ dùng nội dung mặc định.
+      </p>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-medium mb-1">Tiêu đề section (VI)</label>
+          <input
+            type="text"
+            value={form.title.vi}
+            onChange={(e) => setSectionTitle('vi', e.target.value)}
+            className="input-field"
+            placeholder="VD: Lĩnh vực hoạt động"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1">Section title (EN)</label>
+          <input
+            type="text"
+            value={form.title.en}
+            onChange={(e) => setSectionTitle('en', e.target.value)}
+            className="input-field"
+            placeholder="Field of activity"
+          />
+        </div>
       </div>
 
-      {rows.map((row, idx) => (
-        <div key={idx} className="card p-3">
-          <div className="flex items-start gap-2">
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[10px] text-gray-500 mb-0.5">Icon</label>
-                <select value={row.icon} onChange={(e) => setRow(idx, 'icon', null, e.target.value)} className="input-field text-xs">
-                  {ICON_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center pt-4">
-                <div className="p-2 border rounded bg-gray-50 text-primary">{ICON_MAP[row.icon] || <FiAward size={18} />}</div>
-              </div>
-            </div>
-            <button type="button" onClick={() => removeRow(idx)} className="p-2 text-red-500 hover:bg-red-50 rounded mt-5" title="Xoá"><FiTrash2 size={14} /></button>
+      {form.items.map((item, idx) => (
+        <div key={idx} className="card p-3 space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold text-gray-700">{FIELD_ITEM_LABELS[idx] || `Mục ${idx + 1}`}</p>
+            {item.imageUrl && (
+              <button
+                type="button"
+                onClick={() => setItemImage(idx, '')}
+                className="text-[10px] text-red-500 hover:underline"
+              >
+                Xoá ảnh
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-2 gap-2 mt-2">
+
+          <div className="flex items-center gap-3">
+            <div className="w-20 h-20 shrink-0 rounded-full border bg-gray-50 overflow-hidden flex items-center justify-center">
+              {item.imageUrl ? (
+                <img src={toImageUrl(item.imageUrl)} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-[10px] text-gray-400">Chưa có ảnh</span>
+              )}
+            </div>
+            <div>
+              <input
+                ref={(el) => { fileInputRefs.current[idx] = el; }}
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleFileChange(idx, e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRefs.current[idx]?.click()}
+                disabled={uploadingIndex === idx}
+                className="btn-secondary flex items-center gap-1 text-xs"
+              >
+                <FiUpload size={12} />
+                {uploadingIndex === idx ? 'Đang upload...' : item.imageUrl ? 'Đổi ảnh' : 'Upload ảnh'}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-[10px] text-gray-500 mb-0.5">Tiêu đề (VI)</label>
-              <input type="text" value={row.title?.vi || ''} onChange={(e) => setRow(idx, 'title', 'vi', e.target.value)} className="input-field text-xs" placeholder="VD: Chất lượng" />
+              <input
+                type="text"
+                value={item.title.vi}
+                onChange={(e) => setItemText(idx, 'title', 'vi', e.target.value)}
+                className="input-field text-xs"
+                placeholder="VD: Sản xuất"
+              />
             </div>
             <div>
               <label className="block text-[10px] text-gray-500 mb-0.5">Title (EN)</label>
-              <input type="text" value={row.title?.en || ''} onChange={(e) => setRow(idx, 'title', 'en', e.target.value)} className="input-field text-xs" placeholder="Quality" />
+              <input
+                type="text"
+                value={item.title.en}
+                onChange={(e) => setItemText(idx, 'title', 'en', e.target.value)}
+                className="input-field text-xs"
+                placeholder="Manufacturing"
+              />
             </div>
-            <div className="md:col-span-2">
+            <div>
+              <label className="block text-[10px] text-gray-500 mb-0.5">Nhãn phụ (VI)</label>
+              <input
+                type="text"
+                value={item.subtitle.vi}
+                onChange={(e) => setItemText(idx, 'subtitle', 'vi', e.target.value)}
+                className="input-field text-xs"
+                placeholder="Có thể để trống"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] text-gray-500 mb-0.5">Subtitle (EN)</label>
+              <input
+                type="text"
+                value={item.subtitle.en}
+                onChange={(e) => setItemText(idx, 'subtitle', 'en', e.target.value)}
+                className="input-field text-xs"
+                placeholder="Manufacturing"
+              />
+            </div>
+            <div>
               <label className="block text-[10px] text-gray-500 mb-0.5">Mô tả (VI)</label>
-              <input type="text" value={row.description?.vi || ''} onChange={(e) => setRow(idx, 'description', 'vi', e.target.value)} className="input-field text-xs" placeholder="Mô tả ngắn về giá trị này" />
+              <textarea
+                value={item.description.vi}
+                onChange={(e) => setItemText(idx, 'description', 'vi', e.target.value)}
+                className="input-field text-xs"
+                rows={2}
+                placeholder="Mô tả hiển thị khi chọn mục này..."
+              />
             </div>
-            <div className="md:col-span-2">
+            <div>
               <label className="block text-[10px] text-gray-500 mb-0.5">Description (EN)</label>
-              <input type="text" value={row.description?.en || ''} onChange={(e) => setRow(idx, 'description', 'en', e.target.value)} className="input-field text-xs" placeholder="Brief description of this value" />
+              <textarea
+                value={item.description.en}
+                onChange={(e) => setItemText(idx, 'description', 'en', e.target.value)}
+                className="input-field text-xs"
+                rows={2}
+                placeholder="Description shown when this item is selected..."
+              />
             </div>
           </div>
         </div>
       ))}
 
       <div className="flex justify-end pt-2 border-t">
-        <button type="submit" disabled={saving} className="btn-primary flex items-center gap-1 text-xs disabled:opacity-60">
-          <FiSave size={14} />{saving ? 'Đang lưu...' : 'Lưu Core Values'}
+        <button type="submit" disabled={saving || uploadingIndex !== null} className="btn-primary flex items-center gap-1 text-xs disabled:opacity-60">
+          <FiSave size={14} />{saving ? 'Đang lưu...' : 'Lưu lĩnh vực'}
         </button>
       </div>
     </form>
@@ -613,10 +846,9 @@ export default function AboutSettings() {
 
   const tabs = [
     { key: 'slides', label: 'Ảnh Hero' },
-    { key: 'description', label: 'Mô tả & Lịch sử' },
+    { key: 'company', label: 'Cấu hình giới thiệu' },
+    { key: 'fields', label: 'Lĩnh vực hoạt động' },
     { key: 'history', label: 'Ảnh lịch sử' },
-    { key: 'facts', label: 'Fast Facts' },
-    { key: 'values', label: 'Core Values' },
   ];
 
   const loadData = async () => {
@@ -662,17 +894,14 @@ export default function AboutSettings() {
             {activeTab === 'slides' && (
               <AboutSlidesTab slides={aboutSlides} onReload={loadData} />
             )}
-            {activeTab === 'description' && (
-              <DescriptionTab about={data?.about} onReload={loadData} />
+            {activeTab === 'company' && (
+              <CompanyIntroTab about={data?.about} onReload={loadData} />
+            )}
+            {activeTab === 'fields' && (
+              <FieldsTab about={data?.about} onReload={loadData} />
             )}
             {activeTab === 'history' && (
               <HistoryImagesTab history={data?.aboutHistory || []} onReload={loadData} />
-            )}
-            {activeTab === 'facts' && (
-              <FastFactsTab facts={data?.fastFacts || []} onReload={loadData} />
-            )}
-            {activeTab === 'values' && (
-              <CoreValuesTab values={data?.coreValues || []} onReload={loadData} />
             )}
           </>
         )}
