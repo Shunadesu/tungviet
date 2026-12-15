@@ -19,7 +19,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans, 'Inter'), system-ui, -apple-system, sans-serif;
   background-color: #FFFFFF;
   color: #0F172A;
   -webkit-font-smoothing: antialiased;
@@ -235,13 +235,13 @@ a {
   width: 100%;
 }
 .tp-testimonials .heading-section {
-  color: #103b2c;
+  color: rgb(var(--primary-900, 12 53 35));
 }
 .tp-testimonials .heading-eyebrow {
-  color: #12633c;
+  color: rgb(var(--primary-700, 20 82 55));
   letter-spacing: 2px;
 }
-.tp-testimonials .heading-section + p {
+.tp-testimonials .heading-section ~ p {
   color: #475569;
 }
 

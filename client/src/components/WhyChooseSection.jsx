@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { FiImage } from 'react-icons/fi';
-import SectionHeader from './SectionHeader';
+import SectionHeader, { HOME_HEADER_PROPS } from './SectionHeader';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { SUPPORTED_LOCALES } from '../i18n';
 import useHomeSection from '../hooks/useHomeSection';
@@ -75,9 +75,13 @@ const WhyChooseSection = () => {
       <div className="container-page">
         <SectionHeader
           title={section.title || (isEN ? 'Why choose Tung Viet' : 'Vì sao chọn Tùng Việt')}
-          subtitle={section.subtitle || ''}
-          align="left"
-          className="mb-10 md:mb-12"
+          subtitle={
+            section.subtitle ||
+            (isEN
+              ? 'A well-controlled system, stable quality and the flexibility to tailor products to your needs.'
+              : 'Hệ thống kiểm soát chặt chẽ, chất lượng ổn định và khả năng tùy chỉnh sản phẩm theo nhu cầu.')
+          }
+          {...HOME_HEADER_PROPS}
         />
 
         {/* Desktop: các vòng tròn so le */}

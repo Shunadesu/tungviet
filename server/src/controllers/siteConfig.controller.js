@@ -449,6 +449,66 @@ export const updateSeo = async (req, res, next) => {
   }
 };
 
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+const MAX_THEMES = 20;
+const APPEARANCE_FONTS = [
+  'inter',
+  'beVietnamPro',
+  'manrope',
+  'plusJakartaSans',
+  'poppins',
+];
+
+const sanitizeHex = (value, fallback) =>
+  typeof value === 'string' && HEX_COLOR.test(value.trim())
+    ? value.trim().toUpperCase()
+    : fallback;
+
+export const updateAppearance = async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const rawThemes = Array.isArray(body.themes) ? body.themes.slice(0, MAX_THEMES) : [];
+    const themes = rawThemes
+      .filter((t) => t && typeof t === 'object')
+      .map((t, idx) => ({
+        id:
+          typeof t.id === 'string' && t.id.trim()
+            ? t.id.trim().slice(0, 60)
+            : `theme-${idx + 1}`,
+        name:
+          typeof t.name === 'string' && t.name.trim()
+            ? t.name.trim().slice(0, 60)
+            : `Theme ${idx + 1}`,
+        primary: sanitizeHex(t.primary, '#145237'),
+        primaryLight: sanitizeHex(t.primaryLight, '#1F6B47'),
+        primaryDark: sanitizeHex(t.primaryDark, '#0C3523'),
+        accent: sanitizeHex(t.accent, '#E07A1F'),
+        accentLight: sanitizeHex(t.accentLight, '#F0A55A'),
+      }))
+      // Không cho trùng id, vì activeThemeId chọn theo id.
+      .filter((t, idx, arr) => arr.findIndex((x) => x.id === t.id) === idx);
+
+    const activeThemeId =
+      typeof body.activeThemeId === 'string' &&
+      themes.some((t) => t.id === body.activeThemeId)
+        ? body.activeThemeId
+        : themes[0]?.id || '';
+
+    const fontFamily = APPEARANCE_FONTS.includes(body.fontFamily)
+      ? body.fontFamily
+      : 'inter';
+
+    const config = await siteConfigService.updateAppearance({
+      themes,
+      activeThemeId,
+      fontFamily,
+    });
+    return apiResponse.ok(res, config.appearance, 'Cap nhat giao dien thanh cong');
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const uploadFavicon = async (req, res, next) => {
   try {
     const saved = await uploadService.save(req.file);

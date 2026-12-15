@@ -176,7 +176,11 @@ const HeroSlideForm = ({ form, setForm, editing, onSubmit, onClose, saving, addN
                         Xoá ảnh
                       </button>
                     )}
-                    <p className="text-[10px] text-gray-400">JPG / PNG / WebP, tối đa 5MB. Nên dùng ảnh ngang tỉ lệ 16:9.</p>
+                    <p className="text-[10px] text-gray-400">JPG / PNG / WebP, tối đa 5MB.</p>
+                    <p className="text-[10px] text-gray-400">
+                      Kích thước khuyến nghị: <span className="font-medium text-gray-500">1920 × 900 px</span> (tỉ lệ ~21:9, ảnh ngang).
+                      Tối thiểu <span className="font-medium text-gray-500">1280 × 600 px</span> để không bị vỡ khi phóng to.
+                    </p>
                   </div>
                 </div>
               </div>

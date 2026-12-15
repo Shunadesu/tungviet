@@ -6,6 +6,18 @@ const variants = {
   center: 'text-center items-center',
 };
 
+/**
+ * Preset dùng chung cho tiêu đề các section trang chủ (Vì sao chọn, Ứng dụng,
+ * Đối tác toàn cầu...) để mọi section có cùng typography và khoảng cách.
+ */
+export const HOME_HEADER_PROPS = {
+  align: 'center',
+  eyebrowClassName: 'text-[11px] md:text-xs uppercase tracking-[0.22em] text-primary-700',
+  titleClassName: 'text-2xl md:text-3xl lg:text-4xl font-bold leading-tight text-primary-900',
+  subtitleClassName: 'mx-auto max-w-2xl text-sm md:text-base text-slate-600',
+  className: 'mx-auto mb-10 md:mb-12 max-w-3xl gap-3 md:gap-4',
+};
+
 const SectionHeader = ({
   title,
   subtitle,
@@ -13,6 +25,10 @@ const SectionHeader = ({
   icon: Icon,
   align = 'left',
   className = '',
+  titleClassName = '',
+  subtitleClassName = '',
+  eyebrowClassName = '',
+  accent = false,
   children,
 }) => {
   return (
@@ -30,15 +46,24 @@ const SectionHeader = ({
               <Icon size={14} />
             </span>
           )}
-          <span className="heading-eyebrow">{eyebrow}</span>
+          <span className={cn('heading-eyebrow', eyebrowClassName)}>{eyebrow}</span>
         </div>
       )}
-      <h2 className="heading-section">{title}</h2>
+      <h2 className={cn('heading-section', titleClassName)}>{title}</h2>
+      {accent && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'mt-1 block h-1 w-14 rounded-full bg-accent',
+            align === 'center' && 'mx-auto'
+          )}
+        />
+      )}
       {subtitle && (
         <p
           className={cn(
-            'text-sm md:text-base text-slate-600 leading-relaxed',
-            align === 'center' ? 'max-w-2xl' : 'max-w-2xl'
+            'text-sm md:text-base text-slate-600 leading-relaxed max-w-2xl',
+            subtitleClassName
           )}
         >
           {subtitle}

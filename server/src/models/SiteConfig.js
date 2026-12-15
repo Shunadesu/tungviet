@@ -437,6 +437,42 @@ const seoSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Theme màu + font cho toàn bộ trang khách hàng (client).
+// Mỗi theme là một bộ màu hex; client tự sinh thang 50-950 từ primary.
+export const THEME_FONT_KEYS = [
+  'inter',
+  'beVietnamPro',
+  'manrope',
+  'plusJakartaSans',
+  'poppins',
+];
+
+const appearanceThemeSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true, maxlength: 60 },
+    primary: { type: String, default: '#145237' },
+    primaryLight: { type: String, default: '#1F6B47' },
+    primaryDark: { type: String, default: '#0C3523' },
+    accent: { type: String, default: '#E07A1F' },
+    accentLight: { type: String, default: '#F0A55A' },
+  },
+  { _id: false }
+);
+
+const appearanceSchema = new mongoose.Schema(
+  {
+    themes: { type: [appearanceThemeSchema], default: [] },
+    activeThemeId: { type: String, default: '' },
+    fontFamily: {
+      type: String,
+      enum: THEME_FONT_KEYS,
+      default: 'inter',
+    },
+  },
+  { _id: false }
+);
+
 const siteConfigSchema = new mongoose.Schema(
   {
     _id: {
@@ -475,6 +511,7 @@ const siteConfigSchema = new mongoose.Schema(
     ecovadis: { type: ecovadisSchema, default: () => ({}) },
     career: { type: careerSchema, default: () => ({}) },
     seo: { type: seoSchema, default: () => ({}) },
+    appearance: { type: appearanceSchema, default: () => ({}) },
     faviconUrl: { type: String, default: null },
     faviconFilename: { type: String, default: null },
   },

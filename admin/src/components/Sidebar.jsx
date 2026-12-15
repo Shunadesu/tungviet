@@ -26,6 +26,7 @@ import {
   FiGlobe,
   FiBriefcase,
   FiInbox,
+  FiDroplet,
 } from 'react-icons/fi';
 import { GiPlantRoots } from 'react-icons/gi';
 import { useEffect } from 'react';
@@ -149,6 +150,7 @@ const interfaceMenu = {
       label: 'Thương hiệu & Header',
       children: [
         { type: 'item', key: 'brand-seo', label: 'Thương hiệu & SEO', path: '/settings/appearance/seo', icon: <FiAward size={14} /> },
+        { type: 'item', key: 'theme', label: 'Theme & Font', path: '/settings/appearance/theme', icon: <FiDroplet size={14} /> },
         { type: 'item', key: 'floating', label: 'Thanh liên hệ', path: '/settings/appearance/floating-contacts', icon: <FiPhone size={14} /> },
       ],
     },

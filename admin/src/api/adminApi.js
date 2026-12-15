@@ -102,6 +102,7 @@ export const adminApi = {
   uploadLogo: (file) => postUpload('/admin/site-config/logo/upload', file),
   clearLogo: () => axiosClient.delete('/admin/site-config/logo'),
   updateFooter: (data) => axiosClient.put('/admin/site-config/footer', data),
+  updateAppearance: (data) => axiosClient.put('/admin/site-config/appearance', data),
 
   // Hero slides (homepage slider)
   addHeroSlide: (data) => axiosClient.post('/admin/site-config/hero-slides', data),

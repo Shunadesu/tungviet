@@ -48,22 +48,12 @@ function AboutHero({ hero }) {
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Cột chữ */}
           <div className="lg:col-span-5">
-            <motion.span
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_OUT }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-100 md:text-xs"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-primary-200" aria-hidden="true" />
-              {hero.badge}
-            </motion.span>
-
             <motion.h1
               id="about-hero-title"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
-              className="mt-4 text-balance text-2xl font-bold uppercase leading-[1.15] tracking-tight text-white sm:text-3xl md:mt-5 lg:text-4xl xl:text-[2.75rem]"
+              className="max-w-xl text-balance text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl lg:text-[2rem] xl:text-[2.25rem]"
             >
               {hero.title}
             </motion.h1>

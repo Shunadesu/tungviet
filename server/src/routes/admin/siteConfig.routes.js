@@ -18,6 +18,7 @@ import {
   updateAboutHistory,
   updateCoreValues,
   updateSeo,
+  updateAppearance,
   uploadFavicon,
   clearFavicon,
   updateFloatingContacts,
@@ -271,6 +272,40 @@ router.put('/core-values', adminAuth, updateCoreValues);
  *       200: { description: OK }
  */
 router.put('/seo', adminAuth, updateSeo);
+
+/**
+ * @openapi
+ * /api/admin/site-config/appearance:
+ *   put:
+ *     tags: [Admin]
+ *     summary: Cập nhật theme màu và font chữ cho client
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               themes:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     id: { type: string }
+ *                     name: { type: string }
+ *                     primary: { type: string, example: '#145237' }
+ *                     primaryLight: { type: string }
+ *                     primaryDark: { type: string }
+ *                     accent: { type: string }
+ *                     accentLight: { type: string }
+ *               activeThemeId: { type: string }
+ *               fontFamily:
+ *                 type: string
+ *                 enum: [inter, beVietnamPro, manrope, plusJakartaSans, poppins]
+ *     responses:
+ *       200: { description: OK }
+ */
+router.put('/appearance', adminAuth, updateAppearance);
 
 /**
  * @openapi

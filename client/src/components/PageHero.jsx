@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FiChevronRight } from 'react-icons/fi';
+import { sanitizeHtml } from '../utils/sanitize';
 
 /**
  * Banner hero dùng cho các trang con (Products list, Markets, About...).
@@ -92,16 +93,17 @@ const PageHero = ({
           </motion.h1>
 
           {subtitle && (
-            <motion.p
+            <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className={`mt-2 text-sm md:text-base leading-relaxed max-w-2xl ${
+              className={`mt-2 text-sm md:text-base leading-relaxed max-w-2xl [&_p]:m-0 [&_p+p]:mt-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 ${
                 background ? 'text-white/85' : 'text-slate-600'
               }`}
-            >
-              {subtitle}
-            </motion.p>
+              {...(typeof subtitle === 'string' && /<[a-z][\s\S]*>/i.test(subtitle)
+                ? { dangerouslySetInnerHTML: { __html: sanitizeHtml(subtitle) } }
+                : { children: subtitle })}
+            />
           )}
 
           {children && (

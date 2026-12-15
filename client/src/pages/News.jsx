@@ -100,14 +100,14 @@ const CategoryPill = ({ post, isVi }) => {
   const label = getCategoryLabel(post.category, isVi);
   if (!label) return null;
   return (
-    <span className="inline-flex items-center rounded-full bg-[#EAF3EC] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#12633C]">
+    <span className="inline-flex items-center rounded-full bg-primary-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-700">
       {label}
     </span>
   );
 };
 
 const ReadMoreLink = ({ label }) => (
-  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#12633C] transition-colors group-hover:text-[#103B2C]">
+  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 transition-colors group-hover:text-primary-900">
     {label}
     <FiArrowRight
       size={14}
@@ -123,7 +123,7 @@ const ReadMoreLink = ({ label }) => (
  * Mỗi nơi dùng sẽ truyền hướng flex rõ ràng.
  */
 const cardBase =
-  'group flex overflow-hidden rounded-2xl border border-[#E2E8E3] bg-white transition-all duration-300 hover:border-[#12633C] hover:shadow-[0_8px_28px_-12px_rgba(18,99,60,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12633C] focus-visible:ring-offset-2';
+  'group flex overflow-hidden rounded-2xl border border-primary-100 bg-white transition-all duration-300 hover:border-primary-700 hover:shadow-[0_8px_28px_-12px_rgba(18,99,60,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2';
 
 const News = () => {
   const { t, i18n } = useTranslation();
@@ -304,10 +304,10 @@ const News = () => {
           onClick={() => handleCategoryClick('')}
           aria-pressed={!activeCategory}
           className={cn(
-            'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12633C] focus-visible:ring-offset-2',
+            'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2',
             !activeCategory
-              ? 'border-[#12633C] bg-[#12633C] text-white'
-              : 'border-[#E2E8E3] bg-white text-slate-600 hover:border-[#12633C] hover:text-[#12633C]'
+              ? 'border-primary-700 bg-primary-700 text-white'
+              : 'border-primary-100 bg-white text-slate-600 hover:border-primary-700 hover:text-primary-700'
           )}
         >
           {t('news.allCategories')}
@@ -322,10 +322,10 @@ const News = () => {
               onClick={() => handleCategoryClick(slug)}
               aria-pressed={isActive}
               className={cn(
-                'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12633C] focus-visible:ring-offset-2',
+                'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2',
                 isActive
-                  ? 'border-[#12633C] bg-[#12633C] text-white'
-                  : 'border-[#E2E8E3] bg-white text-slate-600 hover:border-[#12633C] hover:text-[#12633C]'
+                  ? 'border-primary-700 bg-primary-700 text-white'
+                  : 'border-primary-100 bg-white text-slate-600 hover:border-primary-700 hover:text-primary-700'
               )}
             >
               {getCategoryLabel(cat, isVi)}
@@ -356,14 +356,14 @@ const News = () => {
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
         placeholder={t('news.searchPlaceholder')}
-        className="w-full rounded-full border border-[#E2E8E3] bg-white py-2.5 pl-11 pr-10 text-sm text-slate-700 placeholder:text-slate-400 transition-colors duration-200 focus:border-[#12633C] focus:outline-none focus:ring-2 focus:ring-[#12633C]/20"
+        className="w-full rounded-full border border-primary-100 bg-white py-2.5 pl-11 pr-10 text-sm text-slate-700 placeholder:text-slate-400 transition-colors duration-200 focus:border-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-700/20"
       />
       {searchInput && (
         <button
           type="button"
           onClick={clearSearch}
           aria-label={t('news.clearSearch')}
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition-colors hover:bg-[#F7F8F5] hover:text-[#103B2C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12633C]"
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition-colors hover:bg-[#F7F8F5] hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700"
         >
           <FiX size={15} />
         </button>
@@ -374,8 +374,8 @@ const News = () => {
   const renderFeatured = () => (
     <section className="mb-14" aria-label={t('news.featuredTitle')}>
       <div className="mb-6 flex items-center gap-3">
-        <h2 className="heading-section text-[#103B2C]">{t('news.featuredTitle')}</h2>
-        <span className="h-px flex-1 bg-[#E2E8E3]" />
+        <h2 className="heading-section text-primary-900">{t('news.featuredTitle')}</h2>
+        <span className="h-px flex-1 bg-primary-100" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55fr_45fr]">
@@ -402,7 +402,7 @@ const News = () => {
                   {formatDate(featuredPosts[0].publishedAt || featuredPosts[0].createdAt, isVi)}
                 </span>
               </div>
-              <h3 className="text-xl font-bold leading-snug text-[#103B2C] line-clamp-2 transition-colors group-hover:text-[#12633C] md:text-2xl">
+              <h3 className="text-xl font-bold leading-snug text-primary-900 line-clamp-2 transition-colors group-hover:text-primary-700 md:text-2xl">
                 {featuredPosts[0].title}
               </h3>
               {featuredPosts[0].excerpt && (
@@ -441,7 +441,7 @@ const News = () => {
                       {formatDate(post.publishedAt || post.createdAt, isVi)}
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold leading-snug text-[#103B2C] line-clamp-2 transition-colors group-hover:text-[#12633C] md:text-base">
+                  <h3 className="text-sm font-bold leading-snug text-primary-900 line-clamp-2 transition-colors group-hover:text-primary-700 md:text-base">
                     {post.title}
                   </h3>
                   {post.excerpt && (
@@ -469,8 +469,8 @@ const News = () => {
       <section aria-label={t('news.latestTitle')}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="heading-eyebrow text-[#12633C]">{t('news.latestEyebrow')}</span>
-            <h2 className="heading-section mt-1 text-[#103B2C]">{t('news.latestTitle')}</h2>
+            <span className="heading-eyebrow text-primary-700">{t('news.latestEyebrow')}</span>
+            <h2 className="heading-section mt-1 text-primary-900">{t('news.latestTitle')}</h2>
           </div>
           <p className="text-xs text-slate-500">
             {t('news.latestCount', { n: latestPosts.length })}
@@ -500,7 +500,7 @@ const News = () => {
                       {formatDate(post.publishedAt || post.createdAt, isVi)}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold leading-snug text-[#103B2C] line-clamp-2 transition-colors group-hover:text-[#12633C]">
+                  <h3 className="text-base font-bold leading-snug text-primary-900 line-clamp-2 transition-colors group-hover:text-primary-700">
                     {post.title}
                   </h3>
                   {post.excerpt && (
@@ -541,7 +541,7 @@ const News = () => {
       />
 
       {/* ---------------- Page header ---------------- */}
-      <section className="border-b border-[#E2E8E3] bg-[#F7F8F5]">
+      <section className="border-b border-primary-100 bg-[#F7F8F5]">
         <div className="container-page py-12 md:py-8">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -549,10 +549,10 @@ const News = () => {
             transition={{ duration: 0.5 }}
             className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center"
           >
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#12633C]">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-700">
               {t('news.eyebrow')}
             </span>
-            <h1 className="text-3xl font-bold tracking-tight text-[#103B2C] md:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-primary-900 md:text-4xl">
               {t('news.title')}
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
@@ -587,7 +587,7 @@ const News = () => {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8E3] bg-white px-5 py-2.5 text-sm font-medium text-[#12633C] transition-colors hover:border-[#12633C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12633C] focus-visible:ring-offset-2"
+                  className="inline-flex items-center gap-2 rounded-xl border border-primary-100 bg-white px-5 py-2.5 text-sm font-medium text-primary-700 transition-colors hover:border-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
                 >
                   {t('news.clearSearch')}
                 </button>

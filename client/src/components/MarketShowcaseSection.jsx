@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowRight, FiArrowUpRight, FiCpu } from 'react-icons/fi';
 import publicApi from '../api/publicApi';
 import { getLocalizedField } from '../utils/i18nField';
 import { sanitizeHtml } from '../utils/sanitize';
@@ -28,53 +28,97 @@ const MarketCard = ({ market, lang, isEN, index }) => {
     market.description ||
     getLocalizedField(market.introductions, lang, 'vi', 'en');
 
+  const technologies = (Array.isArray(market.technologies) ? market.technologies : [])
+    .filter((t) => t && t.isActive !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
   const isDark = index === 0;
 
   return (
     <Link
       to={`/${lang}/markets/${market._id}`}
-      className={`group relative flex min-h-[420px] flex-col overflow-hidden rounded-3xl p-6 md:p-8 lg:p-10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+      className={`group relative flex min-h-[420px] flex-col gap-6 overflow-hidden rounded-3xl p-6 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex-row md:items-stretch md:gap-8 md:p-8 lg:p-10 ${
         isDark
           ? 'bg-primary text-white hover:bg-primary-light'
           : 'bg-white text-slate-900 border border-slate-200 hover:border-slate-300'
       }`}
     >
-      <div className="flex items-start justify-between gap-4">
-        <h3 className="max-w-[58%] text-2xl md:text-3xl font-bold leading-tight line-clamp-2">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="text-2xl font-bold leading-tight line-clamp-2 md:text-3xl">
           {title}
         </h3>
 
-        <div className="relative shrink-0 w-28 h-28 md:w-36 md:h-36 lg:w-48 lg:h-48 overflow-hidden rounded-full bg-primary-50">
-          {market.imageUrl && !imageError ? (
-            <img
-              src={market.imageUrl}
-              alt={title}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              onError={() => setImageError(true)}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-widest text-primary/60">
-              Product photo
-            </div>
-          )}
+        {description && (
+          <div
+            className={`mt-4 text-sm leading-relaxed line-clamp-4 md:text-base [&_p]:m-0 [&_p+p]:mt-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 ${
+              isDark ? 'text-white/85' : 'text-slate-600'
+            }`}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
+          />
+        )}
+
+        {technologies.length > 0 && (
+          <div className="mt-5">
+            <p
+              className={`mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                isDark ? 'text-white/60' : 'text-slate-400'
+              }`}
+            >
+              {isEN ? 'Technologies' : 'Công nghệ'}
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {technologies.slice(0, 4).map((tech, i) => (
+                <li
+                  key={tech._id || i}
+                  className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+                    isDark
+                      ? 'bg-white/15 text-white'
+                      : 'bg-primary-50 text-primary-700'
+                  }`}
+                >
+                  <FiCpu size={11} className="shrink-0" />
+                  <span className="truncate">
+                    {getLocalizedField(tech, lang, 'title', 'titleEn')}
+                  </span>
+                </li>
+              ))}
+              {technologies.length > 4 && (
+                <li
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${
+                    isDark
+                      ? 'bg-white/10 text-white/80'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  +{technologies.length - 4}
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-auto pt-7">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent-100 px-5 py-2.5 text-sm font-semibold text-primary-900 transition-colors group-hover:bg-accent-200">
+            {isEN ? 'Explore' : 'Khám phá'}
+            <FiArrowUpRight size={16} />
+          </span>
         </div>
       </div>
 
-      {description && (
-        <div
-          className={`mt-6 text-sm md:text-base leading-relaxed line-clamp-4 [&_p]:m-0 [&_p+p]:mt-2 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 ${
-            isDark ? 'text-white/85' : 'text-slate-600'
-          }`}
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }}
-        />
-      )}
-
-      <div className="mt-auto pt-7">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6E7C1] px-5 py-2.5 text-sm font-semibold text-primary-900 transition-colors group-hover:bg-[#F0DCA6]">
-          {isEN ? 'Explore' : 'Khám phá'}
-          <FiArrowUpRight size={16} />
-        </span>
+      <div className="relative mx-auto aspect-square w-40 shrink-0 self-center overflow-hidden rounded-full bg-primary-50 sm:w-48 md:w-56 lg:w-64">
+        {market.imageUrl && !imageError ? (
+          <img
+            src={market.imageUrl}
+            alt={title}
+            loading="lazy"
+            className="block h-full w-full rounded-full object-cover transition-transform duration-500 group-hover:scale-105"
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-widest text-primary/60">
+            Product photo
+          </div>
+        )}
       </div>
     </Link>
   );

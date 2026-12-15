@@ -141,7 +141,7 @@ const StrengthsSection = () => {
   const poster = isYoutube ? getYoutubeThumbnail(videoUrl) : '';
 
   return (
-    <section className="bg-white py-8 md:py-16">
+    <section className="bg-[#F7F8F4] py-8 md:py-16">
       <div className="container-page">
         {title && (
           <motion.div
@@ -231,7 +231,7 @@ const StrengthsSection = () => {
                     transition={{ duration: 0.4, delay: 0.05 * index }}
                     className="flex gap-3"
                   >
-                    <span className="mt-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#F5E9CC]">
+                    <span className="mt-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent-100">
                       <span className="h-2 w-2 rounded-full bg-[#C9A227]" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">

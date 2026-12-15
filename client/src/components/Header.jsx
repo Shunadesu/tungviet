@@ -21,6 +21,7 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { SUPPORTED_LOCALES } from '../i18n';
 import publicApi from '../api/publicApi';
 import { getLocalizedField } from '../utils/i18nField';
+import { sanitizeHtml } from '../utils/sanitize';
 import SearchModal from './SearchModal';
 
 const LOCALE_LABELS = { vi: 'VI', en: 'EN' };
@@ -185,9 +186,14 @@ const MarketsDropdown = ({ onClose, lang, markets, marketsLoading }) => {
                   {getLocalizedField(market, lang, 'title', 'titleEn')}
                 </h3>
                 {(market.description || market.descriptionEn) && (
-                  <p className="text-[10px] text-gray-400 line-clamp-2 leading-relaxed">
-                    {getLocalizedField(market, lang, 'description', 'descriptionEn')}
-                  </p>
+                  <div
+                    className="text-[10px] text-gray-400 line-clamp-2 leading-relaxed [&_p]:m-0 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4"
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizeHtml(
+                        getLocalizedField(market, lang, 'description', 'descriptionEn')
+                      ),
+                    }}
+                  />
                 )}
               </div>
             </Link>

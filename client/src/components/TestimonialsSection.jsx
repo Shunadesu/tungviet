@@ -4,7 +4,7 @@ import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y } from 'swiper/modules';
 import { FaQuoteLeft } from 'react-icons/fa';
-import SectionHeader from './SectionHeader';
+import SectionHeader, { HOME_HEADER_PROPS } from './SectionHeader';
 import CountryFlag, { resolveCountry } from './CountryFlag';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import useHomeSection from '../hooks/useHomeSection';
@@ -90,8 +90,7 @@ const TestimonialsSection = () => {
           eyebrow={t('testimonials.eyebrow', 'Global Partners')}
           title={section.title || t('testimonials.title')}
           subtitle={section.subtitle || t('testimonials.subtitle')}
-          align="center"
-          className="mx-auto mb-10 max-w-3xl"
+          {...HOME_HEADER_PROPS}
         />
 
         <div ref={listRef}>
@@ -139,7 +138,7 @@ const TestimonialsSection = () => {
                   animate={listInView ? { opacity: 1, y: 0 } : undefined}
                   whileHover={reduceMotion ? undefined : { y: -3 }}
                   transition={{ duration: 0.35, delay: reduceMotion ? 0 : index * 0.05 }}
-                  className="flex h-full flex-col rounded-2xl border border-[#E2E8E3] bg-white p-5 shadow-[0_1px_2px_rgba(16,59,44,0.04)] transition-colors duration-[250ms] hover:border-[#12633C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12633C] focus-visible:ring-offset-2 md:p-7 lg:p-8"
+                  className="flex h-full flex-col rounded-2xl border border-primary-100 bg-white p-5 shadow-[0_1px_2px_rgba(16,59,44,0.04)] transition-colors duration-[250ms] hover:border-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 md:p-7 lg:p-8"
                 >
                   {/* Hàng đầu: dấu ngoặc kép lớn (trái) + cờ & tên quốc gia (phải) */}
                   <div className="flex items-start justify-between gap-4">
@@ -150,7 +149,7 @@ const TestimonialsSection = () => {
                     {item.country && (
                       <div className="flex min-w-0 items-center gap-2">
                         <CountryFlag country={item.country} className="h-4 w-6 shrink-0" />
-                        <span className="truncate text-[11px] font-medium uppercase tracking-[0.12em] text-[#12633C]">
+                        <span className="truncate text-[11px] font-medium uppercase tracking-[0.12em] text-primary-700">
                           {item.country}
                         </span>
                       </div>
@@ -163,7 +162,7 @@ const TestimonialsSection = () => {
                   </p>
 
                   {/* Đường phân cách mảnh */}
-                  <div className="my-5 border-t border-[#E2E8E3]" />
+                  <div className="my-5 border-t border-primary-100" />
 
                   {/* Thông tin khách hàng */}
                   <div className="flex items-center gap-3">
@@ -172,18 +171,18 @@ const TestimonialsSection = () => {
                         src={item.avatarUrl}
                         alt=""
                         loading="lazy"
-                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-[#E2E8E3]"
+                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-primary-100"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                         }}
                       />
                     ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF3EC] text-sm font-semibold text-[#12633C]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-semibold text-primary-700">
                         {item.initials}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#103B2C]">
+                      <p className="truncate text-sm font-semibold text-primary-900">
                         {item.name}
                       </p>
                       <p className="truncate text-xs text-[#475569]">

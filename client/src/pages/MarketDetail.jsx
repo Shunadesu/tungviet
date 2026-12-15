@@ -23,6 +23,7 @@ import MarketProductRow from '../components/MarketProductRow';
 import EmptyState from '../components/EmptyState';
 import SEO from '../components/SEO';
 import { htmlToText } from '../utils/html';
+import { sanitizeHtml } from '../utils/sanitize';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { buildMarketJsonLd } from '../utils/jsonLd';
 import Skeleton from '../components/Skeleton';
@@ -280,7 +281,7 @@ const MarketDetail = () => {
       />
 
       {market.imageUrl && (
-        <section className="container-page -mt-4 mb-6">
+        <section className="container-page my-4">
           <div className="max-w-3xl mx-auto rounded-xl overflow-hidden shadow-card aspect-banner bg-gray-100">
             <img
               src={market.imageUrl}
@@ -322,7 +323,11 @@ const MarketDetail = () => {
 
             {description && (
               <div className="prose prose-base max-w-none text-slate-700 leading-relaxed mb-5">
-                <p>{description}</p>
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeHtml(description),
+                  }}
+                />
               </div>
             )}
 

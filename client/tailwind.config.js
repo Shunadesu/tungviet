@@ -1,4 +1,10 @@
 /** @type {import('tailwindcss').Config} */
+// Màu primary/accent đọc từ CSS variables do ThemeProvider set lúc chạy
+// (admin cấu hình). Giá trị dự phòng là theme mặc định #145237 / #E07A1F
+// để trang vẫn đúng màu trước khi cấu hình được tải.
+const withVar = (name, fallback) =>
+  `rgb(var(${name}, ${fallback}) / <alpha-value>)`;
+
 export default {
   content: [
     "./index.html",
@@ -8,40 +14,40 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#1B5E20',
-          light: '#2E7D32',
-          dark: '#0D3311',
-          50: '#E8F5E9',
-          100: '#C8E6C9',
-          200: '#A5D6A7',
-          300: '#81C784',
-          400: '#66BB6A',
-          500: '#4CAF50',
-          600: '#43A047',
-          700: '#388E3C',
-          800: '#2E7D32',
-          900: '#1B5E20',
-          950: '#0D2818',
+          DEFAULT: withVar('--primary-700', '20 82 55'),
+          light: withVar('--primary-600', '27 101 68'),
+          dark: withVar('--primary-900', '12 53 35'),
+          50: withVar('--primary-50', '234 244 238'),
+          100: withVar('--primary-100', '205 229 214'),
+          200: withVar('--primary-200', '163 207 180'),
+          300: withVar('--primary-300', '116 180 144'),
+          400: withVar('--primary-400', '71 151 110'),
+          500: withVar('--primary-500', '40 122 82'),
+          600: withVar('--primary-600', '27 101 68'),
+          700: withVar('--primary-700', '20 82 55'),
+          800: withVar('--primary-800', '15 66 48'),
+          900: withVar('--primary-900', '12 53 35'),
+          950: withVar('--primary-950', '6 30 20'),
         },
         accent: {
-          DEFAULT: '#E07A1F',
-          light: '#F0A55A',
-          dark: '#B45309',
-          50: '#FDF4E7',
-          100: '#FAE3C2',
-          200: '#F5C684',
-          300: '#F0A55A',
-          400: '#E8943A',
-          500: '#E07A1F',
-          600: '#C26617',
-          700: '#A05212',
-          800: '#7E3F0E',
-          900: '#5C2D0A',
+          DEFAULT: withVar('--accent-500', '224 122 31'),
+          light: withVar('--accent-300', '240 165 90'),
+          dark: withVar('--accent-700', '160 82 18'),
+          50: withVar('--accent-50', '253 244 231'),
+          100: withVar('--accent-100', '250 227 194'),
+          200: withVar('--accent-200', '245 198 132'),
+          300: withVar('--accent-300', '240 165 90'),
+          400: withVar('--accent-400', '232 148 58'),
+          500: withVar('--accent-500', '224 122 31'),
+          600: withVar('--accent-600', '194 102 23'),
+          700: withVar('--accent-700', '160 82 18'),
+          800: withVar('--accent-800', '126 63 14'),
+          900: withVar('--accent-900', '92 45 10'),
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['var(--font-sans)', 'Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         'display-sm': ['1.875rem', { lineHeight: '2.25rem', letterSpacing: '-0.01em', fontWeight: '700' }],
@@ -101,4 +107,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

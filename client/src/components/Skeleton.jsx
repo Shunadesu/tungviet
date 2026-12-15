@@ -241,7 +241,7 @@ Skeleton.MarketDetail = () => (
         <Skeleton variant="text" width="50%" height={16} className="mt-3" />
       </div>
     </div>
-    <div className="container-page -mt-4 mb-6">
+    <div className="container-page my-4">
       <Skeleton variant="rect" width="100%" height={220} className="rounded-xl" />
     </div>
     <div className="container-page">

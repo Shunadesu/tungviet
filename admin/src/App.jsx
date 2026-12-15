@@ -41,6 +41,7 @@ import CategoryForm from './pages/categories/CategoryForm';
 import OrderList from './pages/orders/OrderList';
 import Analytics from './pages/analytics/Analytics';
 import AppearanceOverview from './pages/settings/AppearanceOverview';
+import ThemeSettings from './pages/settings/ThemeSettings';
 import HeroSlidesSettings from './pages/settings/HeroSlidesSettings';
 import AboutSettings from './pages/settings/AboutSettings';
 import FooterSettings from './pages/settings/FooterSettings';
@@ -310,6 +311,11 @@ function App() {
               <Route path="/settings/appearance/hero" element={
                 <ProtectedRoute>
                   <HeroSlidesSettings />
+                </ProtectedRoute>
+              } />
+              <Route path="/settings/appearance/theme" element={
+                <ProtectedRoute>
+                  <ThemeSettings />
                 </ProtectedRoute>
               } />
               <Route path="/settings/appearance/about" element={

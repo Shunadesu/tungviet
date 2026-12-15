@@ -298,6 +298,47 @@ const normalizeId = (item) => {
   return idStr ? { ...item, _id: idStr } : item;
 };
 
+const DEFAULT_APPEARANCE = {
+  themes: [
+    {
+      id: 'tungviet-green',
+      name: 'Xanh Tùng Việt',
+      primary: '#145237',
+      primaryLight: '#1F6B47',
+      primaryDark: '#0C3523',
+      accent: '#E07A1F',
+      accentLight: '#F0A55A',
+    },
+  ],
+  activeThemeId: 'tungviet-green',
+  fontFamily: 'inter',
+};
+
+const normalizeAppearance = (appearance) => {
+  const obj = appearance && typeof appearance.toObject === 'function'
+    ? appearance.toObject()
+    : appearance || {};
+  const themes = Array.isArray(obj.themes) && obj.themes.length > 0
+    ? obj.themes.map((t) => ({
+        id: t.id || '',
+        name: t.name || '',
+        primary: t.primary || DEFAULT_APPEARANCE.themes[0].primary,
+        primaryLight: t.primaryLight || DEFAULT_APPEARANCE.themes[0].primaryLight,
+        primaryDark: t.primaryDark || DEFAULT_APPEARANCE.themes[0].primaryDark,
+        accent: t.accent || DEFAULT_APPEARANCE.themes[0].accent,
+        accentLight: t.accentLight || DEFAULT_APPEARANCE.themes[0].accentLight,
+      }))
+    : DEFAULT_APPEARANCE.themes;
+  const activeThemeId = themes.some((t) => t.id === obj.activeThemeId)
+    ? obj.activeThemeId
+    : themes[0].id;
+  return {
+    themes,
+    activeThemeId,
+    fontFamily: obj.fontFamily || DEFAULT_APPEARANCE.fontFamily,
+  };
+};
+
 const toClient = (doc, locale = 'vi') => {
   if (!doc) return null;
   const obj = typeof doc.toObject === 'function' ? doc.toObject() : doc;
@@ -356,6 +397,7 @@ const toClient = (doc, locale = 'vi') => {
     ecovadis: obj.ecovadis ? localizeEcovadis(obj.ecovadis, locale) : null,
     career: obj.career ? localizeCareer(obj.career, locale) : null,
     strengths: localizeStrengths(obj.strengths, locale),
+    appearance: normalizeAppearance(obj.appearance),
     updatedAt: obj.updatedAt || null,
   };
 };
@@ -401,6 +443,7 @@ const toAdmin = (doc) => {
     career: obj.career || null,
     footer: obj.footer || null,
     seo: obj.seo || null,
+    appearance: normalizeAppearance(obj.appearance),
     faviconUrl: obj.faviconUrl || null,
     faviconFilename: obj.faviconFilename || null,
     updatedAt: obj.updatedAt || null,
@@ -645,6 +688,16 @@ export const siteConfigService = {
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
       { $set: { seo: payload } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    return config;
+  },
+
+  async updateAppearance(payload) {
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { appearance: payload } },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     invalidatePublicCache();

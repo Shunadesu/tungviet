@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FiImage } from 'react-icons/fi';
-import SectionHeader from './SectionHeader';
+import SectionHeader, { HOME_HEADER_PROPS } from './SectionHeader';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { SUPPORTED_LOCALES } from '../i18n';
 import useHomeSection from '../hooks/useHomeSection';
@@ -58,14 +58,18 @@ const WidelyUsedSection = () => {
   if (items.length === 0) return null;
 
   return (
-    <section className="bg-white py-14 md:py-8 lg:py-16">
+    <section className="bg-[#F7F8F4] py-14 md:py-8 lg:py-16">
       <div className="container-page">
         <SectionHeader
           eyebrow={isEN ? 'Applications' : 'Ứng dụng'}
           title={section.title || (isEN ? 'Widely used in' : 'Ứng dụng rộng rãi')}
-          subtitle={section.subtitle || ''}
-          align="left"
-          className="mb-10 md:mb-12"
+          subtitle={
+            section.subtitle ||
+            (isEN
+              ? 'Our products are used across coatings, printing inks, adhesives and rubber processing.'
+              : 'Sản phẩm được ứng dụng rộng rãi trong sơn, mực in, keo dán và chế biến cao su.')
+          }
+          {...HOME_HEADER_PROPS}
         />
 
         {/* Desktop: lưới 5 cột, tự xuống hàng */}

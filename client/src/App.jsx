@@ -4,6 +4,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { CompareProvider } from './context/CompareContext';
 import { ToastProvider } from './context/ToastContext';
 import { SiteConfigProvider } from './context/SiteConfigContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { TdsDownloadProvider } from './context/TdsDownloadContext';
 import LocaleGuard from './components/LocaleGuard';
 import LocaleRedirect from './components/LocaleRedirect';
@@ -35,7 +36,8 @@ import NotFound from './pages/NotFound';
 function App() {
   return (
     <SiteConfigProvider>
-      <ToastProvider>
+      <ThemeProvider>
+        <ToastProvider>
         <WishlistProvider>
           <CompareProvider>
             <TdsDownloadProvider>
@@ -86,6 +88,7 @@ function App() {
             </CompareProvider>
           </WishlistProvider>
       </ToastProvider>
+      </ThemeProvider>
     </SiteConfigProvider>
   );
 }

@@ -61,7 +61,7 @@ const HeroSection = () => {
   const isInternal = ctaHref.startsWith('/');
 
   const ctaClassName =
-    'inline-flex items-center gap-2 rounded-md bg-[#F5E9CC] px-5 py-2.5 text-sm md:text-base font-semibold text-primary-950 shadow-sm transition-colors hover:bg-[#EFDFB5] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
+    'inline-flex items-center gap-2 rounded-md bg-accent-100 px-5 py-2.5 text-sm md:text-base font-semibold text-primary-950 shadow-sm transition-colors hover:bg-accent-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
   const ctaContent = (
     <>
       {ctaLabel}
@@ -71,9 +71,9 @@ const HeroSection = () => {
 
   return (
     <section aria-label="Hero" className="w-full bg-primary-900 py-3 sm:py-4 md:py-6 pb-10 md:pb-14">
-      <div className="container-page">
-        {/* Khung ảnh + điều hướng */}
-        <div className="relative h-[220px] sm:h-[320px] md:h-[420px] lg:h-[480px] overflow-hidden rounded-md bg-slate-200">
+      {/* Khung ảnh + điều hướng: gần full chiều rộng, chỉ chừa lề nhỏ */}
+      <div className="w-full px-2 sm:px-3 md:px-4">
+        <div className="relative h-[230px] sm:h-[300px] md:h-[420px] lg:h-[520px] xl:h-[580px] overflow-hidden rounded-md bg-slate-200">
           <Swiper
             modules={[A11y]}
             slidesPerView={1}
@@ -91,7 +91,7 @@ const HeroSection = () => {
                   <img
                     src={absoluteUrl(slide.imageUrl)}
                     alt={typeof slide.title === 'string' ? slide.title : ''}
-                    className="h-full w-full select-none object-cover"
+                    className="h-full w-full select-none object-contain"
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     draggable="false"
                   />
@@ -130,7 +130,9 @@ const HeroSection = () => {
             </span>
           </div>
         </div>
+      </div>
 
+      <div className="container-page">
         {/* Tiêu đề + CTA (crossfade theo ảnh) */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

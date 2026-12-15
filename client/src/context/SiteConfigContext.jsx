@@ -39,6 +39,7 @@ const SiteConfigContext = createContext({
   widelyUsed: [],
   whyChoose: [],
   career: null,
+  appearance: null,
   loading: true,
   initialLoading: true,
   refresh: () => {},
@@ -81,6 +82,7 @@ export const SiteConfigProvider = ({ children }) => {
   const [widelyUsed, setWidelyUsed] = useState([]);
   const [whyChoose, setWhyChoose] = useState([]);
   const [career, setCareer] = useState(null);
+  const [appearance, setAppearance] = useState(null);
   const [loading, setLoading] = useState(true);
   // Chỉ true cho tới khi lần tải cấu hình ĐẦU TIÊN hoàn tất.
   // Dùng để phủ loading overlay lên toàn bộ layout (header + main + footer).
@@ -136,6 +138,7 @@ const normalizeContactId = (contact, index) => {
       setWidelyUsed(Array.isArray(data.widelyUsed) ? data.widelyUsed : []);
       setWhyChoose(Array.isArray(data.whyChoose) ? data.whyChoose : []);
       setCareer(data.career || null);
+      setAppearance(data.appearance || null);
     } catch (err) {
       console.warn('[SiteConfig] fetch failed, using defaults:', err?.message);
     } finally {
@@ -172,6 +175,7 @@ const normalizeContactId = (contact, index) => {
         widelyUsed,
         whyChoose,
         career,
+        appearance,
         loading,
         initialLoading,
         refresh: fetchConfig,

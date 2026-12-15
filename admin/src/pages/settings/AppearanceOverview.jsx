@@ -9,6 +9,7 @@ import { useNotification } from '../../context/NotificationContext';
 
 const cards = [
   { path: 'logo', title: 'Logo', desc: 'Logo hien thi tren header cua trang client.', icon: <FiImage size={20} />, color: 'bg-green-50 text-green-700' },
+  { path: 'theme', title: 'Theme & Font', desc: 'Bảng màu và font chữ cho toàn bộ trang khách hàng.', icon: <FiSliders size={20} />, color: 'bg-teal-50 text-teal-700' },
   { path: 'hero', title: 'Hero slider (Trang chu)', desc: 'Slider anh nen o dau trang chu (Swiper h-[90vh]). Khi chua co slide, hien thi gradient dong.', icon: <FiSliders size={20} />, color: 'bg-amber-50 text-amber-700' },
   { path: 'home-content', title: 'Nội dung trang chủ', desc: 'Bật/tắt các section, chứng nhận, đánh giá khách hàng hiển thị trên trang chủ.', icon: <FiAward size={20} />, color: 'bg-rose-50 text-rose-700' },
   { path: 'footer', title: 'Lien he & Footer', desc: 'SDT, email, dia chi, mo ta cong ty va copyright.', icon: <FiEdit2 size={20} />, color: 'bg-purple-50 text-purple-700' },
@@ -21,6 +22,7 @@ export default function AppearanceOverview() {
   const [logoUrl, setLogoUrl] = useState(null);
   const [footerCopyright, setFooterCopyright] = useState(null);
   const [heroCount, setHeroCount] = useState(0);
+  const [themeName, setThemeName] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -30,6 +32,13 @@ export default function AppearanceOverview() {
         setLogoUrl(data.logoUrl || null);
         setFooterCopyright(data.footer?.copyright || null);
         setHeroCount(Array.isArray(data.heroSlides) ? data.heroSlides.length : 0);
+        const appearance = data.appearance;
+        if (appearance) {
+          const active =
+            (appearance.themes || []).find((t) => t.id === appearance.activeThemeId) ||
+            (appearance.themes || [])[0];
+          setThemeName(active?.name || null);
+        }
       } catch (err) {
         addNotification('Không tải được cấu hình', 'error');
       } finally { setLoading(false); }
@@ -38,6 +47,7 @@ export default function AppearanceOverview() {
 
   const summaries = {
     logo: logoUrl ? 'Đã upload logo' : 'Chưa có logo (đang dùng mặc định)',
+    theme: themeName ? `Theme: ${themeName}` : 'Đang dùng theme mặc định',
     hero: heroCount > 0 ? `${heroCount} slide` : 'Chưa có slide (đang dùng gradient động)',
     footer: footerCopyright || 'Chưa cấu hình',
   };
