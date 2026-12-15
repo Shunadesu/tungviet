@@ -374,6 +374,110 @@ Skeleton.NewsDetail = () => (
 );
 
 /**
+ * Skeleton for the About page.
+ * Mirrors the real layout: dark hero (copy + image slider), company intro
+ * (image + paragraphs), fields (title + 3 circles + description panel),
+ * history timeline and the full-width contact image, so nothing jumps on load.
+ */
+Skeleton.About = () => (
+  <div aria-busy="true">
+    {/* Hero */}
+    <section className="relative w-full overflow-hidden bg-primary-900">
+      <div className="container-page relative py-10 md:py-14 lg:py-8">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="space-y-4 lg:col-span-5">
+            <Skeleton variant="text" width="90%" height={30} className="opacity-40" />
+            <Skeleton variant="text" width="70%" height={30} className="opacity-40" />
+            <Skeleton variant="text" width="100%" height={12} className="opacity-30" />
+            <Skeleton variant="text" width="85%" height={12} className="opacity-30" />
+          </div>
+          <div className="lg:col-span-7">
+            <Skeleton
+              variant="rect"
+              width="100%"
+              height={320}
+              className="rounded-2xl opacity-30"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Company intro */}
+    <section className="w-full bg-white py-14 md:py-16">
+      <div className="container-page">
+        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
+          <Skeleton variant="rect" width="100%" height={300} className="rounded-2xl" />
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Skeleton variant="rect" width={40} height={4} className="rounded-full" />
+              <Skeleton variant="text" width={120} height={12} />
+            </div>
+            <Skeleton variant="text" width="80%" height={26} />
+            <div className="space-y-3 pt-2">
+              <Skeleton variant="text" width="100%" />
+              <Skeleton variant="text" width="96%" />
+              <Skeleton variant="text" width="92%" />
+              <Skeleton variant="text" width="70%" />
+              <Skeleton variant="text" width="100%" className="mt-2" />
+              <Skeleton variant="text" width="88%" />
+            </div>
+          </div>
+        </div>
+        <Skeleton variant="rect" width="100%" height={260} className="mt-10 rounded-2xl md:mt-14" />
+      </div>
+    </section>
+
+    {/* Fields */}
+    <section className="w-full bg-white py-14 md:py-16">
+      <div className="container-page">
+        <Skeleton variant="text" width={280} height={34} />
+        <Skeleton variant="rect" width={64} height={4} className="mt-4 rounded-full" />
+        <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-8 md:mt-14">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div key={idx} className="flex flex-col items-center text-center">
+              <Skeleton
+                variant="circle"
+                width="100%"
+                height={160}
+                className="max-w-[150px] sm:max-w-[220px] md:max-w-[260px]"
+              />
+              <Skeleton variant="text" width="60%" height={16} className="mt-4" />
+              <Skeleton variant="text" width="45%" height={11} className="mt-2" />
+            </div>
+          ))}
+        </div>
+        <Skeleton variant="rect" width="100%" height={120} className="mt-8 rounded-xl md:mt-10" />
+      </div>
+    </section>
+
+    {/* History timeline */}
+    <section className="relative w-full overflow-hidden bg-primary-50 py-8 md:py-24">
+      <div className="container-page relative">
+        <Skeleton variant="text" width={320} height={38} />
+        <Skeleton variant="rect" width={64} height={4} className="mt-4 rounded-full" />
+        <div className="mt-12 space-y-8 md:mt-16 md:space-y-14">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="grid gap-4 md:grid-cols-2 md:items-center md:gap-10"
+            >
+              <Skeleton variant="rect" width="100%" height={140} className="rounded-2xl bg-white" />
+              <Skeleton variant="rect" width="100%" height={140} className="rounded-xl" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Contact image */}
+    <section className="w-full bg-white">
+      <Skeleton variant="rect" width="100%" height={420} className="rounded-none" />
+    </section>
+  </div>
+);
+
+/**
  * Skeleton for generic PageHero.
  */
 Skeleton.PageHero = () => (

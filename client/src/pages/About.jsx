@@ -6,6 +6,7 @@ import 'swiper/css';
 import { FiPlus, FiMinus } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import SEO from '../components/SEO';
+import Skeleton from '../components/Skeleton';
 import { SUPPORTED_LOCALES } from '../i18n';
 import { aboutCompany } from '../data/aboutCompany';
 import { useSiteConfig } from '../context/SiteConfigContext';
@@ -486,7 +487,7 @@ function ContactSection({ content }) {
 // ── Main About Page ──────────────────────────────────────────────────────────
 const About = () => {
   const { i18n } = useTranslation();
-  const { aboutSlides, about, aboutHistory } = useSiteConfig();
+  const { aboutSlides, about, aboutHistory, loading } = useSiteConfig();
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
   const content = aboutCompany[lang] || aboutCompany.vi;
 
@@ -582,11 +583,17 @@ const About = () => {
         url={`/${lang}/about`}
       />
 
-      <AboutHero hero={hero} />
-      <CompanyIntroSection company={company} />
-      <FieldsSection fields={fields} />
-      <HistorySection content={content} history={history} />
-      <ContactSection content={content} />
+      {loading ? (
+        <Skeleton.About />
+      ) : (
+        <>
+          <AboutHero hero={hero} />
+          <CompanyIntroSection company={company} />
+          <FieldsSection fields={fields} />
+          <HistorySection content={content} history={history} />
+          <ContactSection content={content} />
+        </>
+      )}
     </motion.div>
   );
 };
