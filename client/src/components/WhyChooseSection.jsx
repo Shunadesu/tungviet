@@ -11,18 +11,31 @@ import useHomeSection from '../hooks/useHomeSection';
  *
  * Dữ liệu lấy từ /public/site-config (quản lý tại Admin > Why choose Tung Viet).
  * Mỗi mục gồm ảnh tròn, tiêu đề và mô tả ngắn. Desktop: các vòng tròn so le
- * dọc, mô tả chỉ hiện khi hover. Mobile: lưới 2 cột, mô tả luôn hiện.
+ * dọc. Mobile: lưới 2 cột. Mô tả luôn hiển thị ở mọi kích thước màn hình.
  */
 
 // Độ lệch dọc so le cho từng vòng tròn trên desktop (theo ảnh mẫu).
 const DESKTOP_OFFSETS = ['lg:mt-0', 'lg:mt-16', 'lg:mt-6', 'lg:mt-20'];
 
+// Hiệu ứng trượt lên nhẹ nhàng, so le từng mục khi section lọt vào khung nhìn.
+const containerVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 24 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
 const WhyChooseItem = ({ item, index }) => (
   <motion.div
-    initial={{ opacity: 0, y: 18 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.45, delay: 0.06 * index }}
+    variants={itemVariants}
+    whileHover={{ y: -4 }}
     className={`group flex flex-col items-center text-center ${DESKTOP_OFFSETS[index % DESKTOP_OFFSETS.length] || ''}`}
   >
     <div className="w-32 h-32 md:w-40 md:h-40 lg:w-44 lg:h-44 rounded-full overflow-hidden bg-[#E4E9E5] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-[1.03]">
@@ -51,7 +64,7 @@ const WhyChooseItem = ({ item, index }) => (
     )}
 
     {item.description && (
-      <p className="mt-1.5 max-w-[220px] text-sm text-slate-500 leading-relaxed opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+      <p className="mt-1.5 max-w-[220px] text-sm text-slate-500 leading-relaxed">
         {item.description}
       </p>
     )}
@@ -85,7 +98,13 @@ const WhyChooseSection = () => {
         />
 
         {/* Desktop: các vòng tròn so le */}
-        <div className="hidden md:flex flex-wrap justify-center lg:justify-between gap-x-8 gap-y-10 lg:px-6">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-60px' }}
+          className="hidden md:flex flex-wrap justify-center lg:justify-between gap-x-8 gap-y-10 lg:px-6"
+        >
           {items.map((item, index) => (
             <WhyChooseItem
               key={item._id || `${item.title}-${index}`}
@@ -93,10 +112,16 @@ const WhyChooseSection = () => {
               index={index}
             />
           ))}
-        </div>
+        </motion.div>
 
         {/* Mobile: lưới 2 cột, không lệch dọc */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:hidden">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-60px' }}
+          className="grid grid-cols-2 gap-x-4 gap-y-8 md:hidden"
+        >
           {items.map((item, index) => (
             <WhyChooseItem
               key={item._id || `${item.title}-${index}`}
@@ -104,7 +129,7 @@ const WhyChooseSection = () => {
               index={index}
             />
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

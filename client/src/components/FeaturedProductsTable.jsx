@@ -1,9 +1,27 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiStar, FiDownload, FiFileText } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import placeholderProduct from '../assets/placeholder-product.svg';
 import { useTdsDownload } from '../hooks/useTdsDownload';
+import QuoteRequestModal from './QuoteRequestModal';
+
+// Hiệu ứng cho các dòng bảng / card sản phẩm: trượt lên nhẹ và hiện dần,
+// so le nhau khi khối sản phẩm lọt vào khung nhìn.
+const containerVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
+};
+
+const rowVariants = {
+  hidden: { opacity: 0, y: 12 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 /**
  * FeaturedProductsTable - bảng danh sách sản phẩm nổi bật.
@@ -29,6 +47,13 @@ const FeaturedProductsTable = ({ products = [], lang = 'vi' }) => {
   const { t } = useTranslation();
   const { download: downloadTds } = useTdsDownload();
   const navigate = useNavigate();
+  // Sản phẩm đang mở modal "Yêu cầu báo giá" (null = đóng).
+  const [quoteProduct, setQuoteProduct] = useState(null);
+
+  const openQuote = (e, product) => {
+    e.stopPropagation();
+    setQuoteProduct(product);
+  };
 
   if (!products || products.length === 0) return null;
 
@@ -68,16 +93,19 @@ const FeaturedProductsTable = ({ products = [], lang = 'vi' }) => {
               </th>
             </tr>
           </thead>
-          <tbody>
+          <motion.tbody
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '-40px' }}
+          >
             {products.map((product, index) => {
               const priceLabel = formatPrice(product, lang);
               const isFeatured = product.isFeatured === true;
               return (
                 <motion.tr
                   key={product._id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.28 }}
+                  variants={rowVariants}
                   onClick={() => navigate(`/${lang}/products/${product._id}`)}
                   className="border-b border-gray-100 hover:bg-slate-50/70 transition-colors cursor-pointer"
                 >
@@ -157,34 +185,39 @@ const FeaturedProductsTable = ({ products = [], lang = 'vi' }) => {
                           TDS
                         </a>
                       )}
-                      <Link
-                        to={`/${lang}/quote?product=${product._id}`}
-                        onClick={(e) => e.stopPropagation()}
+                      <button
+                        type="button"
+                        onClick={(e) => openQuote(e, product)}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 text-white hover:bg-primary transition-colors whitespace-nowrap flex-shrink-0"
                       >
                         <FiFileText size={11} className="flex-shrink-0" />
                         <span className="whitespace-nowrap">{t('product.requestQuote')}</span>
-                      </Link>
+                      </button>
                     </div>
                   </td>
                 </motion.tr>
               );
             })}
-          </tbody>
+          </motion.tbody>
         </table>
       </div>
 
       {/* ── Mobile: card ───────────────────────────────────────────────── */}
-      <div className="md:hidden space-y-3">
-        {products.map((product, index) => {
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: '-40px' }}
+        className="md:hidden space-y-3"
+      >
+        {products.map((product) => {
           const priceLabel = formatPrice(product, lang);
           const isFeatured = product.isFeatured === true;
           return (
             <motion.div
               key={product._id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.28 }}
+              variants={rowVariants}
+              whileHover={{ y: -2 }}
               className="border border-gray-100 rounded-xl p-3.5 bg-white"
             >
               <div className="flex items-start gap-3">
@@ -258,19 +291,26 @@ const FeaturedProductsTable = ({ products = [], lang = 'vi' }) => {
                       TDS
                     </a>
                   )}
-                  <Link
-                    to={`/${lang}/quote?product=${product._id}`}
+                  <button
+                    type="button"
+                    onClick={(e) => openQuote(e, product)}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 text-white hover:bg-primary whitespace-nowrap flex-shrink-0"
                   >
                     <FiFileText size={11} className="flex-shrink-0" />
                     <span className="whitespace-nowrap">{t('product.requestQuote')}</span>
-                  </Link>
+                  </button>
                 </div>
               </div>
             </motion.div>
           );
         })}
-      </div>
+      </motion.div>
+
+      <QuoteRequestModal
+        open={!!quoteProduct}
+        product={quoteProduct}
+        onClose={() => setQuoteProduct(null)}
+      />
     </div>
   );
 };

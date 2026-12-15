@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import { FiImage } from 'react-icons/fi';
 import SectionHeader, { HOME_HEADER_PROPS } from './SectionHeader';
 import { useSiteConfig } from '../context/SiteConfigContext';
@@ -12,8 +13,28 @@ import useHomeSection from '../hooks/useHomeSection';
  * Mỗi ô gồm ảnh tròn, tên ứng dụng và mô tả ngắn. Desktop hiển thị lưới nhiều
  * cột; mobile là dải vuốt ngang (scroll-snap).
  */
+
+// Hiệu ứng trượt lên nhẹ nhàng, so le từng ô khi section lọt vào khung nhìn.
+const containerVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 24 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
 const WidelyUsedItem = ({ item, className = '' }) => (
-  <div className={`flex flex-col items-center text-center ${className}`}>
+  <motion.div
+    variants={itemVariants}
+    whileHover={{ y: -4 }}
+    className={`flex flex-col items-center text-center ${className}`}
+  >
     <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
       {item.imageUrl ? (
         <img
@@ -42,7 +63,7 @@ const WidelyUsedItem = ({ item, className = '' }) => (
         {item.description}
       </p>
     )}
-  </div>
+  </motion.div>
 );
 
 const WidelyUsedSection = () => {
@@ -73,7 +94,13 @@ const WidelyUsedSection = () => {
         />
 
         {/* Desktop: lưới 5 cột, tự xuống hàng */}
-        <div className="hidden md:flex flex-wrap justify-center gap-x-8 gap-y-10">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-60px' }}
+          className="hidden md:flex flex-wrap justify-center gap-x-8 gap-y-10"
+        >
           {items.map((item) => (
             <WidelyUsedItem
               key={item._id || item.title}
@@ -81,10 +108,16 @@ const WidelyUsedSection = () => {
               className="w-40 lg:w-44"
             />
           ))}
-        </div>
+        </motion.div>
 
         {/* Mobile: dải vuốt ngang */}
-        <div className="flex md:hidden gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: '-60px' }}
+          className="flex md:hidden gap-4 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {items.map((item) => (
             <WidelyUsedItem
               key={item._id || item.title}
@@ -92,7 +125,7 @@ const WidelyUsedSection = () => {
               className="snap-center shrink-0 w-[42%]"
             />
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

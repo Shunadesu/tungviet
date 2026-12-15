@@ -328,6 +328,10 @@
   "quote": {
     "title": "Yêu cầu báo giá",
     "subtitle": "Gửi thông tin để nhận báo giá chi tiết từ đội ngũ tư vấn",
+    "modalTitle": "Yêu cầu báo giá",
+    "modalSubtitle": "Để lại thông tin liên hệ, đội ngũ tư vấn sẽ phản hồi qua email.",
+    "selectedProduct": "Sản phẩm",
+    "close": "Đóng",
     "formTitle": "Thông tin yêu cầu báo giá",
     "formSubtitle": "Chúng tôi sẽ phản hồi lại qua email trong thời gian sớm nhất",
     "browseProducts": "Xem sản phẩm",
