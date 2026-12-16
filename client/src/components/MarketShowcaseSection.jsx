@@ -37,10 +37,10 @@ const MarketCard = ({ market, lang, isEN, index }) => {
   return (
     <Link
       to={`/${lang}/markets/${market._id}`}
-      className={`group relative flex min-h-[420px] flex-col gap-6 overflow-hidden rounded-3xl p-6 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex-row md:items-stretch md:gap-8 md:p-8 lg:p-10 ${
+      className={`group relative flex min-h-[420px] flex-col gap-6 overflow-hidden rounded-3xl p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex-row md:items-stretch md:gap-8 md:p-8 lg:p-10 ${
         isDark
-          ? 'bg-primary text-white hover:bg-primary-light'
-          : 'bg-white text-slate-900 border border-slate-200 hover:border-slate-300'
+          ? 'bg-primary text-white'
+          : 'bg-white text-slate-900 border border-slate-200'
       }`}
     >
       <div className="flex min-w-0 flex-1 flex-col">
@@ -98,7 +98,7 @@ const MarketCard = ({ market, lang, isEN, index }) => {
         )}
 
         <div className="mt-auto pt-7">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent-100 px-5 py-2.5 text-sm font-semibold text-primary-900 transition-colors group-hover:bg-accent-200">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-accent-100 px-5 py-2.5 text-sm font-semibold text-primary-900">
             {isEN ? 'Explore' : 'Khám phá'}
             <FiArrowUpRight size={16} />
           </span>
@@ -111,7 +111,7 @@ const MarketCard = ({ market, lang, isEN, index }) => {
             src={market.imageUrl}
             alt={title}
             loading="lazy"
-            className="block h-full w-full rounded-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="block h-full w-full rounded-full object-cover"
             onError={() => setImageError(true)}
           />
         ) : (

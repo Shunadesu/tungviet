@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiBox, FiPackage, FiSend, FiStar } from 'react-icons/fi';
+import { FiBox, FiPackage, FiStar } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedField } from '../utils/i18nField';
 import { htmlToExcerpt } from '../utils/html';
@@ -120,7 +120,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
               const isFeatured = market.isFeatured === true;
 
               const detailUrl = `/${lang}/markets/${market._id}`;
-              const quoteUrl = `/${lang}/quote?market=${market._id}`;
               const gradient = GRADIENTS[index % GRADIENTS.length];
 
               return (
@@ -217,21 +216,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
 
                   <td className="py-3 pl-3 align-middle whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          navigate(quoteUrl);
-                        }}
-                        title={t('market.requestQuote')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 text-white hover:bg-primary transition-colors whitespace-nowrap flex-shrink-0"
-                      >
-                        <FiSend size={11} className="flex-shrink-0" />
-                        <span className="whitespace-nowrap">
-                          {t('market.requestQuote')}
-                        </span>
-                      </button>
                       <Link
                         to={detailUrl}
                         onClick={(e) => e.stopPropagation()}
@@ -268,7 +252,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
           const isFeatured = market.isFeatured === true;
 
           const detailUrl = `/${lang}/markets/${market._id}`;
-          const quoteUrl = `/${lang}/quote?market=${market._id}`;
           const gradient = GRADIENTS[index % GRADIENTS.length];
 
           return (
@@ -347,19 +330,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
               )}
 
               <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    navigate(quoteUrl);
-                  }}
-                  title={t('market.requestQuote')}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium py-2.5 rounded-lg bg-slate-900 text-white hover:bg-primary transition-colors whitespace-nowrap"
-                >
-                  <FiSend size={12} />
-                  {t('market.requestQuote')}
-                </button>
                 <Link
                   to={detailUrl}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium py-2.5 rounded-lg border border-slate-200 text-slate-700 hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
