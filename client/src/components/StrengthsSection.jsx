@@ -3,8 +3,10 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { FiPlay, FiX } from 'react-icons/fi';
+import SectionHeader, { HOME_HEADER_PROPS } from './SectionHeader';
 import useHomeSection from '../hooks/useHomeSection';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { SUPPORTED_LOCALES } from '../i18n';
 import { lockBodyScroll } from '../utils/scrollLock';
 import { getYoutubeEmbedUrl, getYoutubeThumbnail, parseYoutubeId } from '../utils/youtube';
 
@@ -116,15 +118,19 @@ const PlayBadge = () => (
 /**
  * StrengthsSection - "Our Strengths" ngay dưới hero trang chủ.
  *
- * Bố cục: cột trái là khung video (bấm để mở modal), cột phải là heading và
- * danh sách điểm mạnh. Toàn bộ nội dung lấy từ Admin
+ * Bố cục: desktop — cột trái là khung video (bấm để mở modal), cột phải là
+ * heading + danh sách điểm mạnh. Mobile — video hiển thị trước danh sách.
+ * Toàn bộ nội dung lấy từ Admin
  * (Cài đặt > Nội dung trang chủ > Our Strengths); không hardcode dữ liệu.
  */
 const StrengthsSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const section = useHomeSection('strengths');
   const { strengths } = useSiteConfig();
   const [videoOpen, setVideoOpen] = useState(false);
+
+  const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
+  const isEN = lang === 'en';
 
   const title = strengths?.title || '';
   const heading = strengths?.heading || '';
@@ -140,32 +146,75 @@ const StrengthsSection = () => {
   const isYoutube = videoKind === 'youtube' || (!videoKind && !!parseYoutubeId(videoUrl));
   const poster = isYoutube ? getYoutubeThumbnail(videoUrl) : '';
 
+  const headerTitle =
+    section.title || title || (isEN ? 'Our strengths' : 'Điểm mạnh của Tùng Việt');
+  const headerSubtitle = section.subtitle || heading || '';
+
   return (
-    <section className="bg-[#F7F8F4] py-8 md:py-16">
+    <section className="bg-[#F7F8F4] py-14 md:py-8 lg:py-16">
       <div className="container-page">
-        {title && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="mb-10 md:mb-12"
-          >
-            <h2 className="text-2xl font-bold uppercase tracking-[0.14em] text-primary md:text-3xl">
-              {title}
-            </h2>
-            <span className="mt-3 block h-1 w-14 rounded-full bg-accent" aria-hidden="true" />
-          </motion.div>
-        )}
+        <SectionHeader
+          eyebrow={isEN ? 'Our strengths' : 'Điểm mạnh'}
+          title={headerTitle}
+          subtitle={headerSubtitle}
+          {...HOME_HEADER_PROPS}
+        />
 
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
-          {/* Cột trái: video */}
+          {/* Cột phải (desktop): heading + danh sách. Mobile: hiển thị sau video. */}
+          {(heading || items.length > 0) && (
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 0.55, ease: 'easeOut', delay: 0.08 }}
+              className="order-2 lg:order-2"
+            >
+              {heading && heading !== headerSubtitle && (
+                <h3 className="mb-7 text-xl font-bold leading-snug text-slate-900 md:text-2xl">
+                  {heading}
+                </h3>
+              )}
+
+              <ul className="space-y-5">
+                {items.map((item, index) => (
+                  <motion.li
+                    key={item._id || `${item.title}-${index}`}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: 0.05 * index }}
+                    className="flex gap-3"
+                  >
+                    <span className="mt-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent-100">
+                      <span className="h-2 w-2 rounded-full bg-[#C9A227]" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      {item.title && (
+                        <p className="text-sm font-bold uppercase tracking-wide text-slate-900">
+                          {item.title}
+                        </p>
+                      )}
+                      {item.description && (
+                        <p className="mt-0.5 text-sm leading-relaxed text-slate-600">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          )}
+
+          {/* Cột trái (desktop): video. Mobile: hiển thị trước danh sách. */}
           {videoUrl && (
             <motion.div
               initial={{ opacity: 0, x: -24 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.55, ease: 'easeOut' }}
+              className="order-1 lg:order-1"
             >
               <button
                 type="button"
@@ -204,51 +253,6 @@ const StrengthsSection = () => {
                   {t('strengths.videoLabel')}
                 </span>
               </button>
-            </motion.div>
-          )}
-
-          {/* Cột phải: heading + danh sách */}
-          {(heading || items.length > 0) && (
-            <motion.div
-              initial={{ opacity: 0, x: 24 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.55, ease: 'easeOut', delay: 0.08 }}
-            >
-              {heading && (
-                <h3 className="mb-7 text-xl font-bold leading-snug text-slate-900 md:text-2xl">
-                  {heading}
-                </h3>
-              )}
-
-              <ul className="space-y-5">
-                {items.map((item, index) => (
-                  <motion.li
-                    key={item._id || `${item.title}-${index}`}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: 0.05 * index }}
-                    className="flex gap-3"
-                  >
-                    <span className="mt-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent-100">
-                      <span className="h-2 w-2 rounded-full bg-[#C9A227]" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      {item.title && (
-                        <p className="text-sm font-bold uppercase tracking-wide text-slate-900">
-                          {item.title}
-                        </p>
-                      )}
-                      {item.description && (
-                        <p className="mt-0.5 text-sm leading-relaxed text-slate-600">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                  </motion.li>
-                ))}
-              </ul>
             </motion.div>
           )}
         </div>

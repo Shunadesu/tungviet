@@ -17,6 +17,7 @@ import {
   FiLayout,
   FiPhone,
   FiSliders,
+  FiVideo,
   FiBookOpen,
   FiUserCheck,
   FiMail,
@@ -160,6 +161,7 @@ const interfaceMenu = {
       label: 'Trang chủ',
       children: [
         { type: 'item', key: 'hero', label: 'Hero slider', path: '/settings/appearance/hero', icon: <FiSliders size={14} /> },
+        { type: 'item', key: 'our-strengths', label: 'Our Strengths', path: '/settings/appearance/home-content', icon: <FiVideo size={14} /> },
         { type: 'item', key: 'global-partners', label: 'Đối tác toàn cầu', path: '/global-partners', icon: <FiGlobe size={14} /> },
         { type: 'item', key: 'widely-used', label: 'Widely used in', path: '/widely-used', icon: <FiGrid size={14} /> },
         { type: 'item', key: 'why-choose', label: 'Why choose Tung Viet', path: '/why-choose', icon: <FiGrid size={14} /> },
@@ -223,6 +225,185 @@ const findActiveGroupKey = (node, pathname) => {
   return null;
 };
 
+// ── Nav node renderers ──────────────────────────────────────────────────────
+// Định nghĩa ở phạm vi module (không nằm trong Sidebar): nếu khai báo bên trong
+// component, mỗi lần re-render React sẽ thấy một "component type" mới và
+// unmount/remount toàn bộ menu, khiến AnimatePresence chạy lại animation và
+// thanh nav bị nhảy về đầu mỗi khi click.
+
+const NavNode = ({ node, depth = 1, pathname, openKeys, toggleKey }) => {
+  if (node.type === 'item') {
+    const active = isItemActive(pathname, node.path);
+    return (
+      <Link
+        to={node.path}
+        className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
+          active
+            ? 'bg-primary-50 text-primary font-medium'
+            : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+        }`}
+      >
+        {node.icon}
+        <span className="truncate">{node.label}</span>
+      </Link>
+    );
+  }
+
+  const open = openKeys.includes(node.key);
+  const childActiveKey = findActiveGroupKey(node, pathname);
+  const isLinkableGroup = node.type === 'linkable-group';
+  const isSelfActive = isLinkableGroup && isItemActive(pathname, node.path);
+
+  return (
+    <div>
+      {isLinkableGroup ? (
+        <div className="flex items-center gap-0.5">
+          <Link
+            to={node.path}
+            className={`flex-1 flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
+              isSelfActive
+                ? 'bg-primary-50 text-primary font-medium'
+                : childActiveKey
+                ? 'text-primary font-medium'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+            }`}
+          >
+            {node.icon}
+            <span className="truncate">{node.label}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => toggleKey(node.key)}
+            className={`p-1.5 rounded hover:bg-gray-100 transition-colors ${
+              isSelfActive || childActiveKey ? 'text-primary' : 'text-gray-400'
+            }`}
+            title={open ? 'Thu gọn' : 'Mở rộng'}
+          >
+            <motion.span
+              animate={{ rotate: open ? 90 : 0 }}
+              transition={{ duration: 0.15 }}
+              className="flex items-center"
+            >
+              <FiChevronRight size={12} />
+            </motion.span>
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => toggleKey(node.key)}
+          className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs transition-colors ${
+            childActiveKey
+              ? 'text-primary font-medium'
+              : 'text-gray-600 hover:text-primary'
+          }`}
+        >
+          <motion.span
+            animate={{ rotate: open ? 90 : 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex-shrink-0"
+          >
+            <FiChevronRight size={12} />
+          </motion.span>
+          <span className="flex-1 text-left truncate">{node.label}</span>
+        </button>
+      )}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="overflow-hidden"
+          >
+            <div className="ml-3 mt-0.5 space-y-0.5 border-l border-gray-100 pl-2">
+              {node.children.map((child) => (
+                <NavNode
+                  key={child.key}
+                  node={child}
+                  depth={depth + 1}
+                  pathname={pathname}
+                  openKeys={openKeys}
+                  toggleKey={toggleKey}
+                />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const TopLevelMenu = ({ menu, pathname, collapsed, openKeys, toggleKey }) => {
+  const isTopActive = pathname === menu.defaultPath;
+  const open = openKeys.includes(menu.key);
+
+  if (collapsed) {
+    return (
+      <Link
+        to={menu.defaultPath}
+        className={`flex items-center gap-2 px-2 py-2 rounded-lg text-sm transition-colors ${
+          isTopActive
+            ? 'bg-primary text-white'
+            : 'text-gray-600 hover:bg-primary-50 hover:text-primary'
+        }`}
+        title={menu.label}
+      >
+        {menu.icon}
+      </Link>
+    );
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => toggleKey(menu.key)}
+        className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm transition-colors ${
+          isTopActive
+            ? 'bg-primary text-white'
+            : 'text-gray-600 hover:bg-primary-50 hover:text-primary'
+        }`}
+      >
+        {menu.icon}
+        <span className="flex-1 text-left">{menu.label}</span>
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <FiChevronDown size={14} />
+        </motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="ml-4 mt-1 space-y-1 border-l border-gray-200 pl-2">
+              {menu.children.map((child) => (
+                <NavNode
+                  key={child.key}
+                  node={child}
+                  depth={1}
+                  pathname={pathname}
+                  openKeys={openKeys}
+                  toggleKey={toggleKey}
+                />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 // ── Sidebar ──────────────────────────────────────────────────────────────────
 
 const Sidebar = () => {
@@ -251,167 +432,6 @@ const Sidebar = () => {
   }, []);
 
   const toggleKey = (key) => toggleOpenKey(key);
-
-  // NavNode render đệ quy cho các item/group lồng nhau
-  const NavNode = ({ node, depth = 1 }) => {
-    if (node.type === 'item') {
-      const active = isItemActive(location.pathname, node.path);
-      return (
-        <Link
-          to={node.path}
-          className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
-            active
-              ? 'bg-primary-50 text-primary font-medium'
-              : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
-          }`}
-        >
-          {node.icon}
-          <span className="truncate">{node.label}</span>
-        </Link>
-      );
-    }
-
-    const open = openKeys.includes(node.key);
-    const childActiveKey = findActiveGroupKey(node, location.pathname);
-    const isLinkableGroup = node.type === 'linkable-group';
-    const isSelfActive = isLinkableGroup && isItemActive(location.pathname, node.path);
-
-    return (
-      <div>
-        {isLinkableGroup ? (
-          <div className="flex items-center gap-0.5">
-            <Link
-              to={node.path}
-              className={`flex-1 flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
-                isSelfActive
-                  ? 'bg-primary-50 text-primary font-medium'
-                  : childActiveKey
-                  ? 'text-primary font-medium'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
-              }`}
-            >
-              {node.icon}
-              <span className="truncate">{node.label}</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => toggleKey(node.key)}
-              className={`p-1.5 rounded hover:bg-gray-100 transition-colors ${
-                isSelfActive || childActiveKey ? 'text-primary' : 'text-gray-400'
-              }`}
-              title={open ? 'Thu gọn' : 'Mở rộng'}
-            >
-              <motion.span
-                animate={{ rotate: open ? 90 : 0 }}
-                transition={{ duration: 0.15 }}
-                className="flex items-center"
-              >
-                <FiChevronRight size={12} />
-              </motion.span>
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => toggleKey(node.key)}
-            className={`w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs transition-colors ${
-              childActiveKey
-                ? 'text-primary font-medium'
-                : 'text-gray-600 hover:text-primary'
-            }`}
-          >
-            <motion.span
-              animate={{ rotate: open ? 90 : 0 }}
-              transition={{ duration: 0.15 }}
-              className="flex-shrink-0"
-            >
-              <FiChevronRight size={12} />
-            </motion.span>
-            <span className="flex-1 text-left truncate">{node.label}</span>
-          </button>
-        )}
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="overflow-hidden"
-            >
-              <div className="ml-3 mt-0.5 space-y-0.5 border-l border-gray-100 pl-2">
-                {node.children.map((child) => (
-                  <NavNode key={child.key} node={child} depth={depth + 1} />
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    );
-  };
-
-  // TopLevelMenu component tái sử dụng cho mọi top-level dropdown
-  const TopLevelMenu = ({ menu }) => {
-    const isTopActive = location.pathname === menu.defaultPath;
-    const open = openKeys.includes(menu.key);
-
-    if (collapsed) {
-      return (
-        <Link
-          to={menu.defaultPath}
-          className={`flex items-center gap-2 px-2 py-2 rounded-lg text-sm transition-colors ${
-            isTopActive
-              ? 'bg-primary text-white'
-              : 'text-gray-600 hover:bg-primary-50 hover:text-primary'
-          }`}
-          title={menu.label}
-        >
-          {menu.icon}
-        </Link>
-      );
-    }
-
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => toggleKey(menu.key)}
-          className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm transition-colors ${
-            isTopActive
-              ? 'bg-primary text-white'
-              : 'text-gray-600 hover:bg-primary-50 hover:text-primary'
-          }`}
-        >
-          {menu.icon}
-          <span className="flex-1 text-left">{menu.label}</span>
-          <motion.span
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <FiChevronDown size={14} />
-          </motion.span>
-        </button>
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              <div className="ml-4 mt-1 space-y-1 border-l border-gray-200 pl-2">
-                {menu.children.map((child) => (
-                  <NavNode key={child.key} node={child} depth={1} />
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    );
-  };
 
   return (
     <motion.aside
@@ -460,7 +480,14 @@ const Sidebar = () => {
 
         {/* Top-level dropdowns */}
         {[productsMenu, marketsMenu, postsMenu, careersMenu, interfaceMenu].map((menu) => (
-          <TopLevelMenu key={menu.key} menu={menu} />
+          <TopLevelMenu
+            key={menu.key}
+            menu={menu}
+            pathname={location.pathname}
+            collapsed={collapsed}
+            openKeys={openKeys}
+            toggleKey={toggleKey}
+          />
         ))}
 
         {/* Standalone items */}

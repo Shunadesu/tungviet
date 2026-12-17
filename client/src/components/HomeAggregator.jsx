@@ -35,9 +35,6 @@ const HomeAggregator = () => {
       {/* MKT — hero slider */}
       <HeroSlider />
 
-      {/* Our Strengths — video + danh sách điểm mạnh */}
-      <StrengthsSection />
-
       {/* Thị trường */}
       <MarketShowcaseSection />
 
@@ -55,6 +52,9 @@ const HomeAggregator = () => {
 
       {/* Slide — carousel sản phẩm nổi bật */}
       <FeaturedProductsCarousel />
+
+      {/* Our Strengths — video + danh sách điểm mạnh */}
+      <StrengthsSection />
 
       {/* Feedback — cảm nhận khách hàng */}
       <TestimonialsSection />

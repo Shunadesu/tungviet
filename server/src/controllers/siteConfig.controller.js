@@ -722,6 +722,9 @@ const sanitizeStrengthsItem = (body = {}, idx = 0) => ({
 
 const VIDEO_KINDS = ['youtube', 'upload'];
 
+const YOUTUBE_URL_RE =
+  /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?|shorts\/|embed\/|live\/)|youtu\.be\/)/i;
+
 const sanitizeVideoUrl = (value) => {
   const url = trimText(value, 1000).trim();
   if (!url) return '';
@@ -730,16 +733,29 @@ const sanitizeVideoUrl = (value) => {
   return '';
 };
 
-const sanitizeStrengths = (body = {}) => ({
-  title: localePair(body.title, 200),
-  heading: localePair(body.heading, 200),
-  videoUrl: sanitizeVideoUrl(body.videoUrl),
-  videoKind: VIDEO_KINDS.includes(body.videoKind) ? body.videoKind : 'youtube',
-  items: (Array.isArray(body.items) ? body.items : []).map((item, idx) => ({
-    ...sanitizeStrengthsItem(item, idx),
-    order: Number.isFinite(Number(item?.order)) ? Number(item.order) : idx,
-  })),
-});
+const sanitizeStrengths = (body = {}) => {
+  const videoKind = VIDEO_KINDS.includes(body.videoKind) ? body.videoKind : 'youtube';
+  const videoUrl = sanitizeVideoUrl(body.videoUrl);
+
+  // Link nhúng YouTube phải đúng host khi admin chọn nguồn YouTube.
+  if (videoKind === 'youtube' && videoUrl && !YOUTUBE_URL_RE.test(videoUrl)) {
+    throw AppError.badRequest(
+      'Link video phải là URL YouTube (watch, youtu.be, shorts, embed)',
+      'INVALID_VIDEO_URL'
+    );
+  }
+
+  return {
+    title: localePair(body.title, 200),
+    heading: localePair(body.heading, 200),
+    videoUrl,
+    videoKind,
+    items: (Array.isArray(body.items) ? body.items : []).map((item, idx) => ({
+      ...sanitizeStrengthsItem(item, idx),
+      order: Number.isFinite(Number(item?.order)) ? Number(item.order) : idx,
+    })),
+  };
+};
 
 export const updateStrengths = async (req, res, next) => {
   try {
