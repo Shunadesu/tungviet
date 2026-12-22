@@ -1,9 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiBox, FiPackage, FiStar } from 'react-icons/fi';
+import { FiBox, FiPackage } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedField } from '../utils/i18nField';
-import { htmlToExcerpt } from '../utils/html';
 import placeholderProduct from '../assets/placeholder-product.svg';
 
 /**
@@ -32,17 +31,23 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
 
   if (!markets || markets.length === 0) return null;
 
-  /** Ngành hàng liên kết (MainTree) — có thể là mảng. */
-  const getIndustries = (market) => {
-    const list = Array.isArray(market.industry)
-      ? market.industry.filter(Boolean)
-      : market.industry
-        ? [market.industry]
-        : [];
-    return list
-      .map((ind) => getLocalizedField(ind, lang, 'name', 'nameEn'))
+  /** Công nghệ của thị trường (sub-document có title/titleEn). */
+  const getTechnologies = (market) =>
+    (Array.isArray(market.technologies) ? market.technologies : [])
+      .filter((tech) => tech && tech.isActive !== false)
+      .map((tech) => getLocalizedField(tech, lang, 'title', 'titleEn'))
       .filter(Boolean);
-  };
+
+  /** Dòng sản phẩm ứng dụng gắn với thị trường. */
+  const getProductLines = (market) =>
+    (Array.isArray(market.productLineEntries) ? market.productLineEntries : [])
+      .map((entry) => entry?.productLineId)
+      .filter((line) => line && line._id)
+      .map((line) => ({
+        _id: line._id,
+        name: getLocalizedField(line, lang, 'name', 'nameEn'),
+      }))
+      .filter((line) => line.name);
 
   const getProductCount = (market) =>
     Number.isFinite(market.productCount) ? market.productCount : 0;
@@ -59,15 +64,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
             <tr className="border-b border-gray-200">
               <th
                 scope="col"
-                className="text-center text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 pr-2 w-12"
-              >
-                <span className="flex flex-col items-center gap-0.5">
-                  <FiStar size={13} className="text-amber-500" aria-hidden="true" />
-                  {t('market.featuredBadge')}
-                </span>
-              </th>
-              <th
-                scope="col"
                 className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 pr-3 w-12"
               >
                 {t('market.table.index')}
@@ -82,13 +78,13 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                 scope="col"
                 className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap"
               >
-                {t('market.table.industry')}
+                {t('market.table.technology')}
               </th>
               <th
                 scope="col"
                 className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3"
               >
-                {t('market.table.description')}
+                {t('market.table.productLines')}
               </th>
               <th
                 scope="col"
@@ -96,28 +92,16 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
               >
                 {t('market.table.counts')}
               </th>
-              <th
-                scope="col"
-                className="text-right text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 pl-3"
-              >
-                {t('market.table.action')}
-              </th>
+              <th scope="col" className="w-12 py-3 pl-3" />
             </tr>
           </thead>
           <tbody>
             {markets.map((market, index) => {
               const name = getLocalizedField(market, lang, 'title', 'titleEn');
-              const description = getLocalizedField(
-                market,
-                lang,
-                'description',
-                'descriptionEn'
-              );
-              const excerpt = htmlToExcerpt(description, 160);
-              const industries = getIndustries(market);
+              const technologies = getTechnologies(market);
+              const productLines = getProductLines(market);
               const productCount = getProductCount(market);
               const appCount = getAppCount(market);
-              const isFeatured = market.isFeatured === true;
 
               const detailUrl = `/${lang}/markets/${market._id}`;
               const gradient = GRADIENTS[index % GRADIENTS.length];
@@ -131,20 +115,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                   onClick={() => navigate(detailUrl)}
                   className="border-b border-gray-100 hover:bg-slate-50/70 transition-colors cursor-pointer"
                 >
-                  <td className="py-3 pr-2 align-middle text-center">
-                    {isFeatured ? (
-                      <FiStar
-                        size={15}
-                        className="inline text-amber-500 fill-current"
-                        aria-label={t('market.featuredBadge')}
-                      />
-                    ) : (
-                      <span className="text-gray-300" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
-                  </td>
-
                   <td className="py-3 pr-3 align-middle text-xs font-semibold text-slate-400">
                     {String(index + 1).padStart(2, '0')}
                   </td>
@@ -179,24 +149,48 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                   </td>
 
                   <td className="py-3 px-3 align-middle">
-                    {industries.length > 0 ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-50 text-[10px] font-medium text-primary">
-                        {industries[0]}
-                      </span>
+                    {technologies.length > 0 ? (
+                      <div className="flex flex-wrap gap-1 max-w-[220px]">
+                        {technologies.slice(0, 2).map((label) => (
+                          <span
+                            key={label}
+                            className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-50 text-[10px] font-medium text-primary"
+                          >
+                            {label}
+                          </span>
+                        ))}
+                        {technologies.length > 2 && (
+                          <span className="text-[10px] text-slate-400 self-center">
+                            +{technologies.length - 2}
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <span className="text-xs text-slate-300">—</span>
                     )}
                   </td>
 
                   <td className="py-3 px-3 align-middle">
-                    {excerpt ? (
-                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 max-w-[320px]">
-                        {excerpt}
-                      </p>
+                    {productLines.length > 0 ? (
+                      <div className="flex flex-col gap-0.5 max-w-[280px]">
+                        {productLines.slice(0, 2).map((line) => (
+                          <Link
+                            key={line._id}
+                            to={`/${lang}/categories/${line._id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-xs text-slate-600 hover:text-primary transition-colors line-clamp-1"
+                          >
+                            {line.name}
+                          </Link>
+                        ))}
+                        {productLines.length > 2 && (
+                          <span className="text-[10px] text-slate-400">
+                            +{productLines.length - 2}
+                          </span>
+                        )}
+                      </div>
                     ) : (
-                      <p className="text-xs text-slate-400 italic">
-                        {t('market.noDescription')}
-                      </p>
+                      <span className="text-xs text-slate-300">—</span>
                     )}
                   </td>
 
@@ -204,7 +198,7 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                     <div className="flex flex-col items-start gap-1">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-[10px] font-semibold">
                         <FiPackage size={10} />
-                        {t('market.productCount', { count: productCount })}
+                        {t('market.skuCount', { count: productCount })}
                       </span>
                       {appCount > 0 && (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-primary-50 text-primary-700 text-[10px] font-semibold">
@@ -239,17 +233,10 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
       <div className="md:hidden space-y-3">
         {markets.map((market, index) => {
           const name = getLocalizedField(market, lang, 'title', 'titleEn');
-          const description = getLocalizedField(
-            market,
-            lang,
-            'description',
-            'descriptionEn'
-          );
-          const excerpt = htmlToExcerpt(description, 120);
-          const industries = getIndustries(market);
+          const technologies = getTechnologies(market);
+          const productLines = getProductLines(market);
           const productCount = getProductCount(market);
           const appCount = getAppCount(market);
-          const isFeatured = market.isFeatured === true;
 
           const detailUrl = `/${lang}/markets/${market._id}`;
           const gradient = GRADIENTS[index % GRADIENTS.length];
@@ -287,32 +274,54 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                 </Link>
 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    {isFeatured && (
-                      <FiStar
-                        size={13}
-                        className="text-amber-500 fill-current flex-shrink-0"
-                        aria-label={t('market.featuredBadge')}
-                      />
-                    )}
-                    <Link
-                      to={detailUrl}
-                      className="block text-sm font-semibold text-slate-900 hover:text-primary transition-colors line-clamp-2"
-                    >
-                      {name}
-                    </Link>
-                  </div>
+                  <Link
+                    to={detailUrl}
+                    className="block text-sm font-semibold text-slate-900 hover:text-primary transition-colors line-clamp-2"
+                  >
+                    {name}
+                  </Link>
 
-                  {industries.length > 0 && (
-                    <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-full bg-primary-50 text-[10px] font-medium text-primary">
-                      {industries[0]}
-                    </span>
+                  {technologies.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {technologies.slice(0, 2).map((label) => (
+                        <span
+                          key={label}
+                          className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-50 text-[10px] font-medium text-primary"
+                        >
+                          {label}
+                        </span>
+                      ))}
+                      {technologies.length > 2 && (
+                        <span className="text-[10px] text-slate-400 self-center">
+                          +{technologies.length - 2}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {productLines.length > 0 && (
+                    <div className="mt-1.5 flex flex-col gap-0.5">
+                      {productLines.slice(0, 2).map((line) => (
+                        <Link
+                          key={line._id}
+                          to={`/${lang}/categories/${line._id}`}
+                          className="text-[11px] text-slate-600 hover:text-primary transition-colors line-clamp-1"
+                        >
+                          {line.name}
+                        </Link>
+                      ))}
+                      {productLines.length > 2 && (
+                        <span className="text-[10px] text-slate-400">
+                          +{productLines.length - 2}
+                        </span>
+                      )}
+                    </div>
                   )}
 
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-900/85 text-white text-[10px] font-semibold">
                       <FiPackage size={9} />
-                      {t('market.productCount', { count: productCount })}
+                      {t('market.skuCount', { count: productCount })}
                     </span>
                     {appCount > 0 && (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-primary-50 text-primary-700 text-[10px] font-semibold">
@@ -322,12 +331,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                   </div>
                 </div>
               </div>
-
-              {excerpt && (
-                <p className="mt-3 text-xs text-slate-500 leading-relaxed line-clamp-2">
-                  {excerpt}
-                </p>
-              )}
 
               <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
                 <Link

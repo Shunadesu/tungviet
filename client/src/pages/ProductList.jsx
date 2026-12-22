@@ -2,10 +2,9 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FiSearch, FiX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import ProductLineTable from '../components/ProductLineTable';
-import PageHero from '../components/PageHero';
-import ProductFilterTopBar from '../components/ProductFilterTopBar';
-import ActiveFilterChips from '../components/ActiveFilterChips';
+import ProductsHero from '../components/ProductsHero';
+import ProductLineCard from '../components/ProductLineCard';
+import ProductFilterSidebar from '../components/ProductFilterSidebar';
 import EmptyState from '../components/EmptyState';
 import LoadMore from '../components/LoadMore';
 import Skeleton from '../components/Skeleton';
@@ -14,7 +13,7 @@ import publicApi from '../api/publicApi';
 import useProductFilters from '../hooks/useProductFilters';
 import useDebounce from '../hooks/useDebounce';
 import { getLocalizedField } from '../utils/i18nField';
-import { filterBySofteningRange, SOFTENING_RANGES } from '../utils/softeningPoint';
+import { filterBySofteningRange } from '../utils/softeningPoint';
 import { SUPPORTED_LOCALES } from '../i18n';
 
 /**
@@ -32,7 +31,7 @@ const ProductList = () => {
   const { t, i18n } = useTranslation();
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
 
-  const { values, setParam, clearAll, activeCount, getShareUrl } = useProductFilters();
+  const { values, setParam, clearAll } = useProductFilters();
 
   const [productLines, setProductLines] = useState([]);
   const [skus, setSkus] = useState([]);
@@ -446,96 +445,102 @@ const ProductList = () => {
         breadcrumb={breadcrumb}
       />
 
-      <PageHero breadcrumb={breadcrumb} title={heroTitle} subtitle={heroSubtitle}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-          }}
-          role="search"
-          className="relative max-w-2xl w-full"
-        >
-          <FiSearch
-            size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={t('common.search')}
-            aria-label={t('common.search')}
-            className="w-full pl-11 pr-12 py-3.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 shadow-card"
-          />
-          {searchInput && (
-            <button
-              type="button"
-              onClick={clearSearch}
-              aria-label={t('common.clearSearch')}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
-            >
-              <FiX size={16} />
-            </button>
-          )}
-        </form>
-      </PageHero>
+      <ProductsHero breadcrumb={breadcrumb} title={heroTitle} subtitle={heroSubtitle} />
+
+      {/* Search band */}
+      <section className="bg-slate-50 border-b border-gray-100">
+        <div className="container-page py-4 md:py-5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+            }}
+            role="search"
+            className="relative w-full"
+          >
+            <FiSearch
+              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={t('common.search')}
+              aria-label={t('common.search')}
+              className="w-full pl-11 pr-12 py-3.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 shadow-card"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t('common.clearSearch')}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
+              >
+                <FiX size={16} />
+              </button>
+            )}
+          </form>
+        </div>
+      </section>
 
       <section className="container-page py-6 md:py-8">
-        {/* Thanh bộ lọc ngang */}
-        <ProductFilterTopBar
-          values={values}
-          setParam={setParam}
-          mainTrees={mainTrees}
-          marketTrees={marketTrees}
-          sort={sort}
-          onSortChange={(v) => setParam('sort', v)}
-          activeCount={activeCount}
-          resultCount={serverMode ? serverTotal : groups.length}
-        />
-
-        {/* Active filter chips */}
-        <ActiveFilterChips
-          values={values}
-          setParam={setParam}
-          clearAll={clearAll}
-          getShareUrl={getShareUrl}
-          mainTrees={mainTrees}
-          categories={productLines}
-          marketTrees={marketTrees}
-          softeningPointRanges={SOFTENING_RANGES}
-        />
-
-        {truncated && (
-          <p className="mb-5 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-            {t('product.truncatedNotice', { shown: skus.length, total: totalSkus })}
-          </p>
-        )}
-
-        {loading ? (
-          <Skeleton.Products />
-        ) : groups.length === 0 ? (
-          <EmptyState
-            icon={FiSearch}
-            title={t('product.noResults')}
-            description={search ? t('product.searchResultsSubtitle') : t('product.noResultsHint')}
-            action={
-              <button type="button" onClick={clearAll} className="btn-secondary">
-                {t('product.filter.clearAll')}
-              </button>
-            }
+        <div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-8">
+          {/* Cột bộ lọc (desktop) / nút mở sheet (mobile) */}
+          <ProductFilterSidebar
+            values={values}
+            setParam={setParam}
+            mainTrees={mainTrees}
+            marketTrees={marketTrees}
+            sort={sort}
+            onSortChange={(v) => setParam('sort', v)}
           />
-        ) : (
-          <>
-            <ProductLineTable groups={visibleGroups} lang={lang} />
-            <LoadMore
-              hasMore={hasMore}
-              loading={serverMode ? serverLoadingMore : false}
-              onLoad={loadMore}
-              total={serverMode ? serverTotal : groups.length}
-              shown={visibleGroups.length}
-              label={t('product.loadMore')}
-            />
-          </>
-        )}
+
+          <div className="flex-1 min-w-0">
+            {truncated && (
+              <p className="mb-5 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                {t('product.truncatedNotice', { shown: skus.length, total: totalSkus })}
+              </p>
+            )}
+
+            {loading ? (
+              <Skeleton.Products />
+            ) : groups.length === 0 ? (
+              <EmptyState
+                icon={FiSearch}
+                title={t('product.noResults')}
+                description={
+                  search ? t('product.searchResultsSubtitle') : t('product.noResultsHint')
+                }
+                action={
+                  <button type="button" onClick={clearAll} className="btn-secondary">
+                    {t('product.filter.clearAll')}
+                  </button>
+                }
+              />
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+                  {visibleGroups.map((group, index) => (
+                    <ProductLineCard
+                      key={group.line?._id || index}
+                      group={group}
+                      lang={lang}
+                      index={index}
+                    />
+                  ))}
+                </div>
+                <LoadMore
+                  hasMore={hasMore}
+                  loading={serverMode ? serverLoadingMore : false}
+                  onLoad={loadMore}
+                  total={serverMode ? serverTotal : groups.length}
+                  shown={visibleGroups.length}
+                  label={t('product.loadMore')}
+                />
+              </>
+            )}
+          </div>
+        </div>
       </section>
     </motion.div>
   );

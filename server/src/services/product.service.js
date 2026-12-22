@@ -765,7 +765,8 @@ export const productService = {
     if (populate) {
       q = q
         .populate('industries', 'name nameEn slug')
-        .populate('productLines', 'name nameEn slug');
+        .populate('productLines', 'name nameEn slug')
+        .populate('marketIds', 'title titleEn slug');
     }
     const product = await q.lean();
     if (!product) throw AppError.notFound('Sản phẩm không tồn tại');
@@ -779,6 +780,7 @@ export const productService = {
     const product = await Product.findOne(query)
       .populate('industries', 'name nameEn slug')
       .populate('productLines', 'name nameEn slug')
+      .populate('marketIds', 'title titleEn slug')
       .lean();
     if (!product) throw AppError.notFound('Sản phẩm không tồn tại');
     return product;

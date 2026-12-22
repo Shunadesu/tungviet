@@ -9,6 +9,7 @@ import {
   FiArrowRight,
   FiFileText,
   FiHeart,
+  FiBox,
 } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import SEO from '../components/SEO';
@@ -45,6 +46,7 @@ const ProductDetail = () => {
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
 
   const [product, setProduct] = useState(null);
+  const [marketLookup, setMarketLookup] = useState({});
   const [columns, setColumns] = useState([]);
   const [lineSkus, setLineSkus] = useState([]);
   const [totalLineSkus, setTotalLineSkus] = useState(0);
@@ -58,6 +60,19 @@ const ProductDetail = () => {
 
   useEffect(() => {
     fetchProduct();
+    // Danh sách thị trường để đổi ObjectId trong `marketIds` thành tên hiển thị
+    // (kể cả khi API sản phẩm chưa populate marketIds).
+    publicApi
+      .getMarketTrees({ lang })
+      .then((res) => {
+        const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+        const map = {};
+        list.forEach((m) => {
+          if (m?._id) map[String(m._id)] = m;
+        });
+        setMarketLookup(map);
+      })
+      .catch(() => {});
     // Fire-and-forget: increment view counter once per product detail open
     publicApi.incrementView(id).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -173,6 +188,37 @@ const ProductDetail = () => {
   // `applications` là mảng sub-document { title, titleEn, ... } — không thể
   // render trực tiếp, phải chuẩn hóa về danh sách chuỗi đã bản địa hoá.
   const applicationLabels = getApplicationLabels(product.applications, lang);
+  // `marketIds` có thể là ObjectId hoặc object đã populate { _id, title, titleEn }.
+  // Chuẩn hoá về object để hiển thị tên; tra cứu từ danh sách thị trường khi cần.
+  const marketLabels = (Array.isArray(product.marketIds) ? product.marketIds : [])
+    .map((m) => {
+      if (!m) return null;
+      if (typeof m === 'object') {
+        const resolved = marketLookup[String(m._id)] || {};
+        return {
+          _id: m._id,
+          title: m.title || resolved.title,
+          titleEn: m.titleEn || resolved.titleEn,
+          description: m.description || resolved.description,
+          descriptionEn: m.descriptionEn || resolved.descriptionEn,
+          imageUrl: m.imageUrl || resolved.imageUrl,
+          applications: m.applications || resolved.applications,
+        };
+      }
+      const resolved = marketLookup[String(m)];
+      return resolved
+        ? {
+            _id: resolved._id,
+            title: resolved.title,
+            titleEn: resolved.titleEn,
+            description: resolved.description,
+            descriptionEn: resolved.descriptionEn,
+            imageUrl: resolved.imageUrl,
+            applications: resolved.applications,
+          }
+        : null;
+    })
+    .filter((m) => m && m._id);
   const dynamicAttributes = columns
     .filter((column) => column.isActive !== false)
     .map((column) => {
@@ -261,18 +307,20 @@ const ProductDetail = () => {
 
       <section className="container-page py-12 md:py-8 pb-24 md:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
-          {/* Gallery - 3 cols */}
-          <div className="lg:col-span-3">
-            <ProductGallery
-              images={uniqueGalleryImages}
-              name={product.name}
-              tdsUrl={product.tdsUrl}
-              productId={product._id}
-            />
+          {/* Gallery - 2 cols (gọn, không chiếm quá nhiều chiều ngang) */}
+          <div className="lg:col-span-2">
+            <div className="max-w-md">
+              <ProductGallery
+                images={uniqueGalleryImages}
+                name={product.name}
+                tdsUrl={product.tdsUrl}
+                productId={product._id}
+              />
+            </div>
           </div>
 
-          {/* Info - 2 cols */}
-          <div className="lg:col-span-2 flex flex-col gap-6">
+          {/* Info - 3 cols */}
+          <div className="lg:col-span-3 flex flex-col gap-6">
             {/* Product code + price + target audience */}
             <div className="card p-5 bg-gradient-to-br from-slate-50 to-white border border-slate-100">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -356,6 +404,85 @@ const ProductDetail = () => {
                       {label}
                     </span>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* Markets */}
+            {marketLabels.length > 0 && (
+              <div className="card overflow-hidden">
+                <h3 className="heading-eyebrow px-5 pt-5 pb-3">
+                  {t('market.applicationMarket')}
+                </h3>
+                <div className="divide-y divide-gray-100">
+                  {marketLabels.map((m) => {
+                    const marketName = getLocalizedField(m, lang, 'title', 'titleEn');
+                    const marketDesc = getLocalizedField(
+                      m,
+                      lang,
+                      'description',
+                      'descriptionEn'
+                    );
+                    const marketApps = (Array.isArray(m.applications) ? m.applications : [])
+                      .filter((a) => a && a.isActive !== false)
+                      .map((a) => getLocalizedField(a, lang, 'title', 'titleEn'))
+                      .filter(Boolean);
+
+                    return (
+                      <div key={m._id} className="p-4 sm:p-5">
+                        <div className="flex items-start gap-4">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0">
+                            {m.imageUrl ? (
+                              <img
+                                src={m.imageUrl}
+                                alt={marketName}
+                                loading="lazy"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-gray-300">
+                                <FiBox size={20} />
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <Link
+                              to={`/${lang}/markets/${m._id}`}
+                              className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 hover:text-primary transition-colors"
+                            >
+                              {marketName}
+                              <FiArrowRight size={12} />
+                            </Link>
+                            {marketDesc && (
+                              <div
+                                className="mt-1 text-xs text-slate-500 leading-relaxed line-clamp-2 prose prose-sm max-w-none [&_p]:m-0"
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(marketDesc) }}
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        {marketApps.length > 0 && (
+                          <div className="mt-3">
+                            <span className="text-[10px] uppercase tracking-wider text-gray-400 font-medium">
+                              {t('market.applications')}
+                            </span>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {marketApps.map((label, i) => (
+                                <span
+                                  key={`${m._id}-${label}-${i}`}
+                                  className="text-[11px] px-2 py-0.5 rounded-md bg-primary-50 text-primary font-medium"
+                                >
+                                  {label}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

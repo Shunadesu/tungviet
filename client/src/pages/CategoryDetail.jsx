@@ -26,7 +26,6 @@ const CategoryDetail = () => {
   const [category, setCategory] = useState(null);
   const [mainTree, setMainTree] = useState(null);
   const [skus, setSkus] = useState([]);
-  const [columns, setColumns] = useState([]);
   const [totalSkus, setTotalSkus] = useState(0);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -53,17 +52,11 @@ const CategoryDetail = () => {
           .getProducts({ lang, productLine: id, page: 1, limit: MAX_SKU_FETCH })
           .catch(() => null);
 
-        // Cột thông số do Admin cấu hình — dùng để render đầy đủ thông số
-        // cho từng SKU trong bảng.
-        const colsRes = await publicApi.getProductColumns(lang).catch(() => null);
-        const cols = Array.isArray(colsRes?.data?.data) ? colsRes.data.data : [];
-
         if (!mounted) return;
 
         const raw = prodsRes?.data?.data;
         const items = Array.isArray(raw) ? raw : raw?.items || [];
         setSkus(items);
-        setColumns(cols);
         const pg = prodsRes?.data?.pagination || prodsRes?.data?.data?.pagination;
         setTotalSkus(pg?.total ?? items.length);
 
@@ -194,7 +187,7 @@ const CategoryDetail = () => {
             description={t('mainTree.noSubCategoriesHint')}
           />
         ) : (
-          <SkuTable skus={skus} lang={lang} columns={columns} />
+          <SkuTable skus={skus} lang={lang} compact />
         )}
 
         {totalSkus > skus.length && (

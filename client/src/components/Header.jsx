@@ -105,7 +105,9 @@ const ProductsDropdown = ({ onClose, lang, mainTrees, categories, loading }) => 
                             </p>
                             {skuCount > 0 && (
                               <p className="text-[10px] text-gray-400 truncate">
-                                {lang === 'en' ? `${skuCount} SKUs` : `${skuCount} SKU`}
+                                {lang === 'en'
+                                  ? `${skuCount} product codes`
+                                  : `${skuCount} mã sản phẩm`}
                               </p>
                             )}
                           </div>

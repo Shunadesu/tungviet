@@ -21,8 +21,6 @@ const cardVariants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: 'easeOut' } },
 };
 
-const stripHtml = (html) => (html ? sanitizeHtml(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '');
-
 const MainTrees = () => {
   const { t, i18n } = useTranslation();
   const { lang: urlLang } = useParams();
@@ -84,7 +82,7 @@ const MainTrees = () => {
             {items.map((m) => {
               const name = getLocalizedField(m, lang, 'name', 'nameEn');
               const description = getLocalizedField(m, lang, 'description', 'descriptionEn');
-              const descriptionText = stripHtml(description);
+              const descriptionHtml = description ? sanitizeHtml(description) : '';
               return (
                 <motion.div key={m._id} variants={cardVariants}>
                   <Link
@@ -109,9 +107,16 @@ const MainTrees = () => {
                       <h3 className="text-sm font-bold text-slate-900 mb-1.5 line-clamp-1">
                         {name}
                       </h3>
-                      <p className="text-xs text-slate-600 line-clamp-2">
-                        {descriptionText || t('mainTree.noDescription')}
-                      </p>
+                      {descriptionHtml ? (
+                        <div
+                          className="text-xs text-slate-600 line-clamp-2 leading-relaxed [&_p]:m-0 [&_p+p]:mt-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_a]:text-primary [&_a]:underline"
+                          dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                        />
+                      ) : (
+                        <p className="text-xs text-slate-600 line-clamp-2">
+                          {t('mainTree.noDescription')}
+                        </p>
+                      )}
                       <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
                         {t('mainTree.explore')}
                         <FiArrowRight

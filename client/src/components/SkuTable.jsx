@@ -65,7 +65,7 @@ const formatSpecValue = (product, spec) => {
   return spec.unit ? `${value} ${spec.unit}` : value;
 };
 
-const SkuTable = ({ skus = [], lang = 'vi', columns = [] }) => {
+const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => {
   const { t } = useTranslation();
   const { download: downloadTds } = useTdsDownload();
   const navigate = useNavigate();
@@ -76,14 +76,18 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [] }) => {
     (column) => column && column.isActive !== false && column.key
   );
 
-  // Nhãn hiển thị của từng cột thông số.
-  const specs = activeColumns.length
-    ? activeColumns.map((column) => ({
-        key: column.key,
-        label: stripHtml(lang === 'en' ? column.nameEn || column.name : column.name),
-        unit: stripHtml(column.unit || ''),
-      }))
-    : LEGACY_SPECS.map((spec) => ({ key: spec.key, label: t(spec.labelKey), unit: '' }));
+  // Nhãn hiển thị của từng cột thông số. Chế độ `compact` (danh sách SKU) bỏ
+  // hết thông số kỹ thuật — chỉ giữ mã, tên, giá, thao tác; thông số đầy đủ
+  // nằm ở trang chi tiết sản phẩm.
+  const specs = compact
+    ? []
+    : activeColumns.length
+      ? activeColumns.map((column) => ({
+          key: column.key,
+          label: stripHtml(lang === 'en' ? column.nameEn || column.name : column.name),
+          unit: stripHtml(column.unit || ''),
+        }))
+      : LEGACY_SPECS.map((spec) => ({ key: spec.key, label: t(spec.labelKey), unit: '' }));
 
   return (
     <div className="w-full">
@@ -132,15 +136,17 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [] }) => {
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-2.5 min-w-0 group"
                     >
-                      <img
-                        src={sku.imageUrl || placeholderProduct}
-                        alt={sku.name}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.src = placeholderProduct;
-                        }}
-                        className="w-10 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0"
-                      />
+                      {!compact && (
+                        <img
+                          src={sku.imageUrl || placeholderProduct}
+                          alt={sku.name}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.src = placeholderProduct;
+                          }}
+                          className="w-10 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0"
+                        />
+                      )}
                       <span className="font-mono text-xs font-semibold text-slate-900 group-hover:text-primary transition-colors">
                         {sku.productCode || '—'}
                       </span>
@@ -221,20 +227,22 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [] }) => {
               className="border border-gray-100 rounded-xl p-3.5 bg-white"
             >
               <div className="flex items-start gap-3">
-                <Link
-                  to={`/${lang}/products/${sku._id}`}
-                  className="w-14 h-14 rounded-lg object-cover bg-gray-100 flex-shrink-0 overflow-hidden"
-                >
-                  <img
-                    src={sku.imageUrl || placeholderProduct}
-                    alt={sku.name}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.src = placeholderProduct;
-                    }}
-                    className="w-full h-full object-cover"
-                  />
-                </Link>
+                {!compact && (
+                  <Link
+                    to={`/${lang}/products/${sku._id}`}
+                    className="w-14 h-14 rounded-lg object-cover bg-gray-100 flex-shrink-0 overflow-hidden"
+                  >
+                    <img
+                      src={sku.imageUrl || placeholderProduct}
+                      alt={sku.name}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = placeholderProduct;
+                      }}
+                      className="w-full h-full object-cover"
+                    />
+                  </Link>
+                )}
                 <div className="flex-1 min-w-0">
                   <span className="inline-block font-mono text-[11px] font-semibold text-primary bg-primary-50 px-1.5 py-0.5 rounded">
                     {sku.productCode || '—'}

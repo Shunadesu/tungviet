@@ -163,67 +163,25 @@ Skeleton.Markets = ({ rows = 6 }) => (
 );
 
 /**
- * Skeleton for the Products listing page (product line table).
- * Mirrors the layout of ProductLineTable so the page does not jump on load.
+ * Skeleton for the Products listing page (product line card grid).
+ * Mirrors the layout of the /products grid so the page does not jump on load.
  */
-Skeleton.Products = ({ rows = 8 }) => (
-  <div aria-busy="true">
-    {/* Table header — desktop */}
-    <div className="hidden md:block">
-      <div className="border-b border-gray-200 grid grid-cols-12 gap-3 pb-3">
-        <Skeleton variant="text" width={24} height={10} className="col-span-1" />
-        <Skeleton variant="text" width={110} height={10} className="col-span-3" />
-        <Skeleton variant="text" width={80} height={10} className="col-span-4" />
-        <Skeleton variant="text" width={60} height={10} className="col-span-2" />
-        <Skeleton variant="text" width={60} height={10} className="col-span-2" />
+Skeleton.Products = ({ rows = 6 }) => (
+  <div aria-busy="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+    {Array.from({ length: rows }).map((_, idx) => (
+      <div key={idx} className="border border-gray-100 rounded-2xl overflow-hidden bg-white">
+        <Skeleton variant="rect" width="100%" height={180} />
+        <div className="p-4 space-y-2">
+          <Skeleton variant="text" width="70%" height={12} />
+          <Skeleton variant="text" width="90%" height={10} />
+          <Skeleton variant="text" width="55%" height={10} />
+          <div className="pt-3 flex items-center justify-between">
+            <Skeleton variant="rect" width={58} height={20} className="rounded-md" />
+            <Skeleton variant="text" width={80} height={10} />
+          </div>
+        </div>
       </div>
-      {Array.from({ length: rows }).map((_, idx) => (
-        <div
-          key={idx}
-          className="border-b border-gray-100 py-3 grid grid-cols-12 gap-3 items-center"
-        >
-          <Skeleton variant="text" width={20} height={10} className="col-span-1" />
-          <div className="col-span-3 flex items-center gap-3">
-            <Skeleton variant="rect" width={48} height={48} className="rounded-lg" />
-            <Skeleton variant="text" width="75%" height={12} />
-          </div>
-          <div className="col-span-4 space-y-1.5">
-            <Skeleton variant="text" width="90%" height={10} />
-            <Skeleton variant="text" width="60%" height={10} />
-          </div>
-          <div className="col-span-2">
-            <Skeleton variant="rect" width={58} height={22} className="rounded-md" />
-          </div>
-          <div className="col-span-2 flex justify-end gap-2">
-            <Skeleton variant="rect" width={96} height={28} className="rounded-lg" />
-            <Skeleton variant="rect" width={84} height={28} className="rounded-lg" />
-          </div>
-        </div>
-      ))}
-    </div>
-
-    {/* Cards — mobile */}
-    <div className="md:hidden space-y-3">
-      {Array.from({ length: 5 }).map((_, idx) => (
-        <div key={idx} className="border border-gray-100 rounded-xl p-3.5 bg-white">
-          <div className="flex items-start gap-3">
-            <Skeleton variant="rect" width={56} height={56} className="rounded-lg" />
-            <div className="flex-1 space-y-2">
-              <Skeleton variant="text" width="70%" height={12} />
-              <Skeleton variant="rect" width={58} height={20} className="rounded-md" />
-            </div>
-          </div>
-          <div className="mt-3 space-y-2">
-            <Skeleton variant="text" width="90%" height={10} />
-            <Skeleton variant="text" width="65%" height={10} />
-          </div>
-          <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
-            <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
-            <Skeleton variant="rect" width="100%" height={36} className="rounded-lg" />
-          </div>
-        </div>
-      ))}
-    </div>
+    ))}
   </div>
 );
 
