@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FiArrowLeft, FiSave, FiUpload, FiImage } from 'react-icons/fi';
+import { FiArrowLeft, FiSave } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
 import RichEditor from '../../components/RichEditor';
+import ImageUploadField from '../../components/ImageUploadField';
 import SEO from '../../components/SEO';
 import adminApi from '../../api/adminApi';
 import { useNotification } from '../../context/NotificationContext';
@@ -296,48 +297,16 @@ const CategoryForm = () => {
             </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium mb-1">Hình ảnh</label>
-            <div className="flex items-center gap-2">
-              {formData.imageUrl ? (
-                <img
-                  src={formData.imageUrl}
-                  alt=""
-                  className="w-12 h-12 rounded object-cover border"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                  <FiImage size={16} />
-                </div>
-              )}
-              <label className="btn-secondary text-xs flex items-center gap-1 cursor-pointer">
-                <FiUpload size={12} />
-                {uploadingImage ? 'Đang upload...' : 'Upload'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleImageUpload(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-            </div>
-            <input
-              type="url"
-              value={formData.imageUrl}
-              onChange={(e) =>
-                setFormData({ ...formData, imageUrl: e.target.value })
-              }
-              className="input-field mt-2 text-xs"
-              placeholder="Hoặc nhập URL"
-            />
-          </div>
+          <ImageUploadField
+            label="Hình ảnh"
+            value={formData.imageUrl}
+            onChange={(url) =>
+              setFormData((prev) => ({ ...prev, imageUrl: url }))
+            }
+            onUpload={handleImageUpload}
+            uploading={uploadingImage}
+            hint="Ảnh đại diện cho product line, hiển thị ở hero trang chi tiết."
+          />
 
           <div>
             <label className="block text-xs font-medium mb-1">Mô tả</label>

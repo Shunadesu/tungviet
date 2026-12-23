@@ -40,7 +40,7 @@ const useProductFilters = () => {
       industries: parseCsv(searchParams.get('industries')),
       category: searchParams.get('category') || searchParams.get('productLine') || '',
       market: parseCsv(searchParams.get('market')),
-      softeningPoint: searchParams.get('softeningPoint') || '',
+      productLines: parseCsv(searchParams.get('productLines')),
       page: searchParams.get('page') || '',
     }),
     [searchParams]
@@ -50,15 +50,21 @@ const useProductFilters = () => {
     (key, value) => {
       const next = new URLSearchParams(searchParams);
 
-      // Reset productLine when the industries list changes (still a sensible
-      // UX — if you swap industries, the previous productLine may not apply)
+      // Reset product line when the industries list changes (still a sensible
+      // UX — if you swap industries, the previous product lines may not apply)
       if (key === 'industries') {
         const newList = Array.isArray(value) ? value : parseCsv(value);
         const oldCsv = toCsv(values.industries);
         const newCsv = toCsv(newList);
         if (oldCsv !== newCsv) {
           next.delete('category');
+          next.delete('productLines');
         }
+      }
+
+      // Chọn dòng sản phẩm cụ thể thì bỏ deep-link ?category= để tránh mâu thuẫn.
+      if (key === 'productLines' && values.category) {
+        next.delete('category');
       }
 
       if (value === '' || value == null) {
@@ -114,7 +120,7 @@ const useProductFilters = () => {
     let count = 0;
     if (values.industries.length > 0) count += 1;
     if (values.market.length > 0) count += 1;
-    if (values.softeningPoint) count += 1;
+    if (values.productLines.length > 0) count += 1;
     // `category` chỉ dùng cho deep-link (?category=) — vẫn tính để chip và
     // badge "Bộ lọc" trên mobile hiển thị đồng nhất.
     if (values.category) count += 1;

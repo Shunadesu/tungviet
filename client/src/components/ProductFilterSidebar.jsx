@@ -2,16 +2,15 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiChevronDown, FiFilter, FiX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { SOFTENING_RANGES } from '../utils/softeningPoint';
 
 /**
  * Cột bộ lọc bên trái của trang sản phẩm (theo mockup).
  *
  *   Filter by
- *   ├─ Category     (Ngành hàng - MainTree, multi-select)
- *   ├─ Application  (Thị trường - MarketTree, multi-select)
- *   ├─ Điểm làm mềm (single-select)
- *   └─ Sắp xếp      (single-select)
+ *   ├─ Category      (Ngành hàng - MainTree, multi-select)
+ *   ├─ Product line  (Dòng sản phẩm - Category, multi-select)
+ *   ├─ Application   (Thị trường - MarketTree, multi-select)
+ *   └─ Sắp xếp       (single-select)
  *
  * Trên desktop là cột sticky; trên mobile thu gọn thành nút "Bộ lọc" mở
  * bottom sheet. Toàn bộ giá trị đi qua `values` / `setParam` của
@@ -71,6 +70,7 @@ const ProductFilterSidebar = ({
   values,
   setParam,
   mainTrees = [],
+  productLines = [],
   marketTrees = [],
   sort = '',
   onSortChange,
@@ -80,9 +80,24 @@ const ProductFilterSidebar = ({
 
   const selectedIndustries = Array.isArray(values.industries) ? values.industries : [];
   const selectedMarkets = Array.isArray(values.market) ? values.market : [];
+  const selectedProductLines = Array.isArray(values.productLines) ? values.productLines : [];
+
+  // Dòng sản phẩm hiển thị: thu hẹp theo ngành hàng đang chọn (nếu có).
+  const visibleProductLines = selectedIndustries.length
+    ? productLines.filter((p) =>
+        selectedIndustries.includes(
+          String(typeof p.mainTree === 'object' ? p.mainTree?._id : p.mainTree)
+        )
+      )
+    : productLines;
 
   const toggleMulti = (key, id) => {
-    const current = key === 'industries' ? selectedIndustries : selectedMarkets;
+    const current =
+      key === 'industries'
+        ? selectedIndustries
+        : key === 'productLines'
+          ? selectedProductLines
+          : selectedMarkets;
     const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
     setParam(key, next);
   };
@@ -105,6 +120,22 @@ const ProductFilterSidebar = ({
         ))}
       </Section>
 
+      <Section title={t('product.filter.productLine')}>
+        <OptionRow
+          label={t('product.filter.all')}
+          active={selectedProductLines.length === 0}
+          onClick={() => setParam('productLines', [])}
+        />
+        {visibleProductLines.map((p) => (
+          <OptionRow
+            key={p._id}
+            label={p.nameEn || p.name || p._id}
+            active={selectedProductLines.includes(String(p._id))}
+            onClick={() => toggleMulti('productLines', String(p._id))}
+          />
+        ))}
+      </Section>
+
       <Section title={t('nav.marketTrees')}>
         <OptionRow
           label={t('product.filter.all')}
@@ -117,22 +148,6 @@ const ProductFilterSidebar = ({
             label={m.titleEn || m.title || m._id}
             active={selectedMarkets.includes(m._id)}
             onClick={() => toggleMulti('market', m._id)}
-          />
-        ))}
-      </Section>
-
-      <Section title={t('product.softeningPoint')}>
-        <OptionRow
-          label={t('product.filter.all')}
-          active={!values.softeningPoint}
-          onClick={() => setParam('softeningPoint', '')}
-        />
-        {SOFTENING_RANGES.filter((r) => r.value).map((r) => (
-          <OptionRow
-            key={r.value}
-            label={r.label}
-            active={values.softeningPoint === r.value}
-            onClick={() => setParam('softeningPoint', r.value)}
           />
         ))}
       </Section>

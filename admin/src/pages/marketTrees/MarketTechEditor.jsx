@@ -21,6 +21,7 @@ import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
 import SEO from '../../components/SEO';
 import Skeleton from '../../components/Skeleton';
 import RichEditor from '../../components/RichEditor';
+import ImageUploadField from '../../components/ImageUploadField';
 import adminApi from '../../api/adminApi';
 import { useNotification } from '../../context/NotificationContext';
 
@@ -64,6 +65,7 @@ const ApplicationRow = ({
   onRemoveProduct,
   onAddProductLine,
   onRemoveProductLine,
+  onUpdateProductLine,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const productEntries = Array.isArray(application.productEntries) ? application.productEntries : [];
@@ -180,46 +182,14 @@ const ApplicationRow = ({
             />
           </div>
 
-          <div>
-            <label className="block text-[10px] font-medium mb-0.5 text-gray-700">Hình ảnh</label>
-            <div className="flex items-center gap-2">
-              {application.imageUrl ? (
-                <img
-                  src={application.imageUrl}
-                  alt=""
-                  className="w-10 h-10 rounded object-cover border"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                  <FiImage size={14} />
-                </div>
-              )}
-              <label className="btn-secondary text-[10px] flex items-center gap-1 cursor-pointer">
-                <FiUpload size={10} />
-                {uploadingImage ? 'Đang upload...' : 'Upload'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) onUploadImage(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-              <input
-                type="url"
-                value={application.imageUrl}
-                onChange={(e) => onUpdate({ ...application, imageUrl: e.target.value })}
-                className="input-field text-[10px] flex-1"
-                placeholder="Hoặc URL"
-              />
-            </div>
-          </div>
+          <ImageUploadField
+            compact
+            label="Hình ảnh"
+            value={application.imageUrl}
+            onChange={(url) => onUpdate({ ...application, imageUrl: url })}
+            onUpload={onUploadImage}
+            uploading={uploadingImage}
+          />
 
           <div className="border-t border-gray-100 pt-2 mt-2">
             <div className="flex items-center gap-1 mb-2">
@@ -384,13 +354,14 @@ const ApplicationRow = ({
                           <th className="px-2 py-1.5 text-left font-semibold text-gray-600 w-12">Ảnh</th>
                           <th className="px-2 py-1.5 text-left font-semibold text-gray-600">Tên tiếng Việt</th>
                           <th className="px-2 py-1.5 text-left font-semibold text-gray-600">Tên tiếng Anh</th>
+                          <th className="px-2 py-1.5 text-left font-semibold text-gray-600 min-w-[200px]">Mô tả ngắn (VN / EN)</th>
                           <th className="px-2 py-1.5 text-center font-semibold text-gray-600 w-10">Xóa</th>
                         </tr>
                       </thead>
                       <tbody>
                         {selected.length === 0 ? (
                           <tr>
-                            <td colSpan={4} className="px-3 py-3 text-center text-gray-400 italic">
+                            <td colSpan={5} className="px-3 py-3 text-center text-gray-400 italic">
                               Chưa chọn danh mục nào.
                             </td>
                           </tr>
@@ -418,6 +389,32 @@ const ApplicationRow = ({
                                 </td>
                                 <td className="px-2 py-1.5 text-gray-500">
                                   {pl?.nameEn || '—'}
+                                </td>
+                                <td className="px-2 py-1.5">
+                                  <div className="flex flex-col gap-1">
+                                    <input
+                                      type="text"
+                                      value={entry.description || ''}
+                                      onChange={(e) =>
+                                        onUpdateProductLine(entry.productLineId, {
+                                          description: e.target.value,
+                                        })
+                                      }
+                                      className="input-field text-[10px]"
+                                      placeholder={pl?.description || 'Mô tả ngắn'}
+                                    />
+                                    <input
+                                      type="text"
+                                      value={entry.descriptionEn || ''}
+                                      onChange={(e) =>
+                                        onUpdateProductLine(entry.productLineId, {
+                                          descriptionEn: e.target.value,
+                                        })
+                                      }
+                                      className="input-field text-[10px]"
+                                      placeholder={pl?.descriptionEn || 'Short description (EN)'}
+                                    />
+                                  </div>
                                 </td>
                                 <td className="px-2 py-1.5 text-center">
                                   <button
@@ -618,6 +615,8 @@ const MarketTechEditor = () => {
                   productLineEntries: Array.isArray(a.productLineEntries)
                     ? a.productLineEntries.map((entry) => ({
                         productLineId: entry.productLineId?._id || entry.productLineId || null,
+                        description: entry.description || '',
+                        descriptionEn: entry.descriptionEn || '',
                       }))
                     : [],
                   productEntries: Array.isArray(a.productEntries)
@@ -791,6 +790,22 @@ const MarketTechEditor = () => {
         : [];
       if (current.some((entry) => String(entry.productLineId) === String(productLineId))) return prev;
       current.push({ productLineId });
+      apps[appIndex] = { ...apps[appIndex], productLineEntries: current };
+      list[techIndex] = { ...tech, applications: apps };
+      return list;
+    });
+  };
+
+  const updateAppProductLine = (techIndex, appIndex, productLineId, patch) => {
+    setItems((prev) => {
+      const list = [...prev];
+      const tech = list[techIndex];
+      const apps = [...(tech.applications || [])];
+      const current = (apps[appIndex].productLineEntries || []).map((entry) =>
+        String(entry.productLineId) === String(productLineId)
+          ? { ...entry, ...patch }
+          : entry
+      );
       apps[appIndex] = { ...apps[appIndex], productLineEntries: current };
       list[techIndex] = { ...tech, applications: apps };
       return list;
@@ -1131,48 +1146,16 @@ const MarketTechEditor = () => {
                                         />
                                       </div>
                                       <div className="md:col-span-2">
-                                        <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-                                          Hình ảnh công nghệ
-                                        </label>
-                                        <div className="flex items-center gap-2">
-                                          {item.imageUrl ? (
-                                            <img
-                                              src={item.imageUrl}
-                                              alt=""
-                                              className="w-10 h-10 rounded object-cover border"
-                                              onError={(e) => {
-                                                e.currentTarget.style.display = 'none';
-                                              }}
-                                            />
-                                          ) : (
-                                            <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                                              <FiImage size={14} />
-                                            </div>
-                                          )}
-                                          <label className="btn-secondary text-[10px] flex items-center gap-1 cursor-pointer">
-                                            <FiUpload size={10} />
-                                            {uploadingSubDoc ? 'Đang upload...' : 'Upload'}
-                                            <input
-                                              type="file"
-                                              accept="image/*"
-                                              className="hidden"
-                                              onChange={(e) => {
-                                                const file = e.target.files?.[0];
-                                                if (file) handleTechImageUpload(techIndex, file);
-                                                e.target.value = '';
-                                              }}
-                                            />
-                                          </label>
-                                          <input
-                                            type="url"
-                                            value={item.imageUrl}
-                                            onChange={(e) =>
-                                              updateItem(techIndex, { ...item, imageUrl: e.target.value })
-                                            }
-                                            className="input-field text-[10px] flex-1"
-                                            placeholder="Hoặc URL"
-                                          />
-                                        </div>
+                                        <ImageUploadField
+                                          compact
+                                          label="Hình ảnh công nghệ"
+                                          value={item.imageUrl}
+                                          onChange={(url) =>
+                                            updateItem(techIndex, { ...item, imageUrl: url })
+                                          }
+                                          onUpload={(file) => handleTechImageUpload(techIndex, file)}
+                                          uploading={uploadingSubDoc}
+                                        />
                                       </div>
                                       <div className="md:col-span-2">
                                         <div className="flex items-center gap-1 mb-1.5">
@@ -1261,6 +1244,9 @@ const MarketTechEditor = () => {
                                                 }
                                                 onRemoveProductLine={(productLineId) =>
                                                   removeAppProductLine(techIndex, appIndex, productLineId)
+                                                }
+                                                onUpdateProductLine={(productLineId, patch) =>
+                                                  updateAppProductLine(techIndex, appIndex, productLineId, patch)
                                                 }
                                               />
                                             );

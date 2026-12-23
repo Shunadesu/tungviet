@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
 import RichEditor from '../../components/RichEditor';
+import ImageUploadField from '../../components/ImageUploadField';
 import SEO from '../../components/SEO';
 import Skeleton from '../../components/Skeleton';
 import adminApi from '../../api/adminApi';
@@ -161,48 +162,14 @@ const SubDocCard = ({
             />
           </div>
 
-          <div>
-            <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
-              Hình ảnh
-            </label>
-            <div className="flex items-center gap-2">
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt=""
-                  className="w-10 h-10 rounded object-cover border"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                  <FiImage size={14} />
-                </div>
-              )}
-              <label className="btn-secondary text-[10px] flex items-center gap-1 cursor-pointer">
-                <FiUpload size={10} />
-                {uploading ? 'Đang upload...' : 'Upload'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) onUpload(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-              <input
-                type="url"
-                value={item.imageUrl}
-                onChange={(e) => onUpdate({ ...item, imageUrl: e.target.value })}
-                className="input-field text-[10px] flex-1"
-                placeholder="Hoặc URL"
-              />
-            </div>
-          </div>
+          <ImageUploadField
+            compact
+            label="Hình ảnh"
+            value={item.imageUrl}
+            onChange={(url) => onUpdate({ ...item, imageUrl: url })}
+            onUpload={onUpload}
+            uploading={uploading}
+          />
 
           <div className="flex items-center gap-3">
             <div>
@@ -572,52 +539,16 @@ const MainTreeForm = () => {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Banner</label>
-            <div className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg bg-gray-50">
-              <div className="flex-shrink-0">
-                {formData.imageUrl ? (
-                  <img
-                    src={formData.imageUrl}
-                    alt=""
-                    className="max-w-full max-h-40 rounded-lg object-contain border border-gray-200 shadow-sm"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="w-28 h-28 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-300">
-                    <FiImage size={32} />
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-col gap-3 pt-1">
-                <label className="btn-secondary text-sm flex items-center gap-2 cursor-pointer px-5 py-3 shadow-sm font-medium">
-                  <FiUpload size={16} />
-                  {uploadingImage ? 'Đang upload...' : 'Upload ảnh'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleImageUpload(file);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-                <input
-                  type="url"
-                  value={formData.imageUrl}
-                  onChange={(e) =>
-                    setFormData({ ...formData, imageUrl: e.target.value })
-                  }
-                  className="input-field text-xs"
-                  placeholder="Hoặc dán URL ảnh"
-                />
-              </div>
-            </div>
-          </div>
+          <ImageUploadField
+            label="Banner"
+            value={formData.imageUrl}
+            onChange={(url) =>
+              setFormData((prev) => ({ ...prev, imageUrl: url }))
+            }
+            onUpload={handleImageUpload}
+            uploading={uploadingImage}
+            hint="Ảnh banner hiển thị ở đầu trang ngành hàng."
+          />
 
           <div className="grid md:grid-cols-2 gap-4 items-start">
             <div>

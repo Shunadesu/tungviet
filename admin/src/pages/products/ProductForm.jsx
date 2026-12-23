@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiUpload, FiX, FiFile, FiImage, FiList, FiChevronDown, FiChevronUp, FiPlus, FiTrash2, FiPackage, FiCheck, FiCpu, FiExternalLink } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
 import RichEditor from '../../components/RichEditor';
+import ImageUploadField from '../../components/ImageUploadField';
 import Skeleton from '../../components/Skeleton';
 import Modal from '../../components/Modal';
 import SEO from '../../components/SEO';
@@ -535,46 +536,13 @@ const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
               minHeight={120}
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium mb-1 text-gray-700">
-              Hình ảnh ứng dụng
-            </label>
-            <div className="flex items-center gap-2">
-              {modal.draft.imageUrl ? (
-                <img
-                  src={modal.draft.imageUrl}
-                  alt=""
-                  className="w-12 h-12 rounded object-cover border"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div className="w-12 h-12 rounded bg-gray-100 text-gray-400 flex items-center justify-center">
-                  <FiImage size={16} />
-                </div>
-              )}
-              <label className="btn-secondary text-xs flex items-center gap-1 cursor-pointer">
-                <FiUpload size={12} />
-                {uploading ? 'Đang upload...' : 'Upload'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleUploadImage(e, modal.index ?? items.length)
-                  }
-                />
-              </label>
-              <input
-                type="url"
-                value={modal.draft.imageUrl || ''}
-                onChange={(e) => updateDraft({ imageUrl: e.target.value })}
-                className="input-field text-xs flex-1"
-                placeholder="Hoặc URL"
-              />
-            </div>
-          </div>
+          <ImageUploadField
+            label="Hình ảnh ứng dụng"
+            value={modal.draft.imageUrl || ''}
+            onChange={(url) => updateDraft({ imageUrl: url })}
+            onUpload={(file) => handleUploadImage(file, modal.index ?? items.length)}
+            uploading={uploading}
+          />
           <div className="flex items-center gap-4">
             <div>
               <label className="block text-xs font-medium mb-1 text-gray-700">
@@ -866,7 +834,6 @@ const ProductForm = () => {
 
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingTDS, setUploadingTDS] = useState(false);
 
   const [formData, setFormData] = useState({ ...emptyForm });
@@ -1119,45 +1086,6 @@ const ProductForm = () => {
     }
   };
 
-  const handleImageUpload = async (file) => {
-    setUploadingImage(true);
-    try {
-      const res = await adminApi.uploadImage(file);
-      const url = res?.data?.data?.url;
-      if (url) {
-        setFormData((prev) => ({ ...prev, imageUrl: url }));
-        addNotification('Upload ảnh thành công');
-      } else {
-        addNotification(res?.data?.message || 'Upload ảnh thất bại', 'error');
-      }
-    } catch (error) {
-      addNotification(error?.response?.data?.message || error?.message || 'Upload ảnh thất bại', 'error');
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
-  const handleGalleryUpload = async (file) => {
-    setUploadingImage(true);
-    try {
-      const res = await adminApi.uploadImage(file);
-      const url = res?.data?.data?.url;
-      if (url) {
-        setFormData((prev) => ({
-          ...prev,
-          gallery: [...(prev.gallery || []), url],
-        }));
-        addNotification('Upload ảnh thành công');
-      } else {
-        addNotification(res?.data?.message || 'Upload ảnh thất bại', 'error');
-      }
-    } catch (error) {
-      addNotification(error?.response?.data?.message || error?.message || 'Upload ảnh thất bại', 'error');
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
   const handleTDSUpload = async (file) => {
     setUploadingTDS(true);
     try {
@@ -1244,17 +1172,6 @@ const ProductForm = () => {
             <div className="space-y-1.5">
               <Skeleton variant="rect" height={10} width="25%" className="mb-1" />
               <Skeleton variant="rect" height={36} width="100%" />
-            </div>
-
-            {/* Ảnh sản phẩm */}
-            <div className="space-y-2">
-              <Skeleton variant="rect" height={10} width="20%" className="mb-1" />
-              <div className="flex flex-wrap gap-3">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} variant="rect" height={144} width={144} rounded="xl" />
-                ))}
-                <Skeleton variant="rect" height={144} width={144} rounded="xl" className="border-dashed" />
-              </div>
             </div>
 
             {/* Thông số kỹ thuật */}
@@ -1523,86 +1440,6 @@ const ProductForm = () => {
                     Sản phẩm mới
                   </span>
                 </label>
-              </div>
-            </div>
-
-            {/* Ảnh sản phẩm — nhiều ảnh */}
-            <div>
-              <label className="block text-xs font-medium mb-2 text-gray-700">Ảnh sản phẩm</label>
-              <div className="flex flex-wrap gap-3">
-                {/* Preview ảnh chính + xóa */}
-                {formData.imageUrl && (
-                  <div className="relative group w-36 h-36 flex-shrink-0">
-                    <img
-                      src={formData.imageUrl}
-                      alt="Ảnh chính"
-                      className="w-full h-full rounded-xl object-cover border"
-                      onError={(e) => {
-                        e.target.src = '';
-                        e.target.classList.add('hidden');
-                      }}
-                    />
-                    <div className="absolute top-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">Chính</div>
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, imageUrl: '' })}
-                      className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
-                    >
-                      <FiX size={10} />
-                    </button>
-                  </div>
-                )}
-                {/* Thumbnails từ gallery */}
-                {(formData.gallery || []).map((url, idx) => (
-                  <div key={idx} className="relative group w-36 h-36 flex-shrink-0">
-                    <img
-                      src={url}
-                      alt={`Ảnh ${idx + 2}`}
-                      className="w-full h-full rounded-xl object-cover border"
-                      onError={(e) => {
-                        e.target.src = '';
-                        e.target.classList.add('hidden');
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          gallery: (prev.gallery || []).filter((_, i) => i !== idx),
-                        }))
-                      }
-                      className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
-                    >
-                      <FiX size={10} />
-                    </button>
-                  </div>
-                ))}
-                {/* Nút upload */}
-                <label className="w-36 h-36 rounded-xl border-2 border-dashed border-gray-300 hover:border-primary cursor-pointer flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-primary transition-colors flex-shrink-0">
-                  <FiUpload size={22} />
-                  <span className="text-[10px] font-medium text-center px-1">Upload ảnh</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleGalleryUpload(file);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              </div>
-              {/* URL ảnh chính */}
-              <div className="mt-2">
-                <input
-                  type="url"
-                  value={formData.imageUrl}
-                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className="input-field text-xs"
-                  placeholder="URL ảnh chính (hoặc dán link ảnh vào đây)"
-                />
               </div>
             </div>
 

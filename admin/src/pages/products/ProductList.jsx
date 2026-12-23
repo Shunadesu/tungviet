@@ -410,7 +410,6 @@ const ProductList = () => {
                 <thead>
                   <tr className="table-header">
                     <th className="px-2 py-2 w-10"><Skeleton variant="rect" height={12} width={12} rounded /></th>
-                    <th className="px-2 py-2 text-left text-xs">Ảnh</th>
                     <th className="px-2 py-2 text-left text-xs">Mã SKU</th>
                     <th className="px-2 py-2 text-left text-xs min-w-[200px]">Tên sản phẩm</th>
                     <th className="px-2 py-2 text-left text-xs">Ngành hàng / Product line</th>
@@ -434,7 +433,6 @@ const ProductList = () => {
                   {Array.from({ length: 8 }).map((_, rowIdx) => (
                     <tr key={rowIdx} className="border-b border-gray-100 last:border-0">
                       <td className="px-2 py-3"><Skeleton variant="rect" height={12} width={12} rounded /></td>
-                      <td className="px-2 py-3"><Skeleton variant="rect" height={36} width={36} rounded /></td>
                       <td className="px-2 py-3"><Skeleton variant="rect" height={10} width="80%" /></td>
                       <td className="px-2 py-3 space-y-1">
                         <Skeleton variant="rect" height={11} width="85%" />
@@ -478,7 +476,6 @@ const ProductList = () => {
                         className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                       />
                     </th>
-                    <th className="px-2 py-2 text-left text-xs">Ảnh</th>
                     <th className="px-2 py-2 text-left text-xs">Mã SKU</th>
                     <th className="px-2 py-2 text-left text-xs min-w-[200px]">Tên sản phẩm</th>
                     <th className="px-2 py-2 text-left text-xs">Ngành hàng / Product line</th>
@@ -543,16 +540,6 @@ const ProductList = () => {
                             checked={selectedIds.includes(product._id)}
                             onChange={() => toggleOne(product._id)}
                             className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
-                          />
-                        </td>
-                        <td className="px-2 py-2">
-                          <img
-                            src={
-                              product.imageUrl ||
-                              'https://via.placeholder.com/40'
-                            }
-                            alt={product.name}
-                            className="w-10 h-10 object-cover rounded"
                           />
                         </td>
                         <td className="px-2 py-2">

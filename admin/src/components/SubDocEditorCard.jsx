@@ -14,6 +14,7 @@ import {
   FiArrowDown,
 } from 'react-icons/fi';
 import RichEditor from '../components/RichEditor';
+import ImageUploadField from '../components/ImageUploadField';
 
 export const emptySpecification = {
   key: '',
@@ -44,6 +45,7 @@ export const emptySubDoc = {
 
 export const emptyApplication = {
   ...emptySubDoc,
+  productLineEntries: [],
   productEntries: [],
 };
 
@@ -168,43 +170,13 @@ const SubDocEditorCard = ({
             <label className="block text-[10px] font-medium mb-0.5 text-gray-700">
               Hình ảnh
             </label>
-            <div className="flex items-center gap-2">
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt=""
-                  className="w-10 h-10 rounded object-cover border"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                  <FiImage size={14} />
-                </div>
-              )}
-              <label className="btn-secondary text-[10px] flex items-center gap-1 cursor-pointer">
-                <FiUpload size={10} />
-                {uploadingImage ? 'Đang upload...' : 'Upload'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) onUploadImage(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-              <input
-                type="url"
-                value={item.imageUrl}
-                onChange={(e) => onUpdate({ ...item, imageUrl: e.target.value })}
-                className="input-field text-[10px] flex-1"
-                placeholder="Hoặc URL"
-              />
-            </div>
+            <ImageUploadField
+              compact
+              value={item.imageUrl || ''}
+              onChange={(url) => onUpdate({ ...item, imageUrl: url })}
+              onUpload={onUploadImage}
+              uploading={uploadingImage}
+            />
           </div>
 
           <div className="flex items-center gap-3">
@@ -308,6 +280,16 @@ const SubDocEditorCard = ({
                 defaultExpanded={!!item._new}
               />
             </>
+          )}
+
+          {kind === 'applications' && (
+            <ApplicationProductLinesEditor
+              entries={item.productLineEntries || []}
+              availableCategories={availableCategories}
+              onChange={(next) =>
+                onUpdate({ ...item, productLineEntries: next })
+              }
+            />
           )}
         </div>
       )}
@@ -537,6 +519,134 @@ const ProductLinesSelector = ({ selectedLines, availableCategories, onChange }) 
               ))}
             </div>
           )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ApplicationProductLinesEditor = ({
+  entries,
+  availableCategories,
+  onChange,
+}) => {
+  const list = Array.isArray(entries) ? entries : [];
+  const usedIds = new Set(list.map((entry) => String(entry.productLineId)));
+  const candidates = (availableCategories || []).filter(
+    (cat) => !usedIds.has(String(cat._id))
+  );
+
+  const updateEntry = (productLineId, patch) => {
+    onChange(
+      list.map((entry) =>
+        String(entry.productLineId) === String(productLineId)
+          ? { ...entry, ...patch }
+          : entry
+      )
+    );
+  };
+
+  return (
+    <div className="border-t border-gray-100 pt-2 mt-2">
+      <div className="flex items-center gap-1 mb-1.5">
+        <FiList size={11} className="text-gray-500" />
+        <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-wide">
+          Product Lines của ứng dụng ({list.length})
+        </span>
+      </div>
+      {candidates.length > 0 && (
+        <select
+          value=""
+          onChange={(e) => {
+            const value = e.target.value;
+            e.target.value = '';
+            if (!value) return;
+            onChange([
+              ...list,
+              { productLineId: value, description: '', descriptionEn: '' },
+            ]);
+          }}
+          className="input-field text-[10px] w-full mb-2"
+        >
+          <option value="">-- Chọn Product Line để thêm --</option>
+          {candidates.map((cat) => (
+            <option key={cat._id} value={cat._id}>
+              {cat.name}
+              {cat.nameEn ? ` / ${cat.nameEn}` : ''}
+            </option>
+          ))}
+        </select>
+      )}
+      {list.length === 0 ? (
+        <p className="text-[10px] text-gray-400 italic">
+          Chưa gắn Product Line nào cho ứng dụng này.
+        </p>
+      ) : (
+        <div className="space-y-1.5">
+          {list.map((entry, idx) => {
+            const cat = (availableCategories || []).find(
+              (c) => String(c._id) === String(entry.productLineId)
+            );
+            return (
+              <div
+                key={String(entry.productLineId) || `pl-${idx}`}
+                className="border border-gray-100 rounded bg-white p-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium text-gray-800 truncate">
+                      {cat?.name || `Product Line #${entry.productLineId}`}
+                    </div>
+                    {cat?.nameEn && (
+                      <div className="text-[9px] text-gray-400 truncate">
+                        {cat.nameEn}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange(
+                        list.filter(
+                          (e) =>
+                            String(e.productLineId) !==
+                            String(entry.productLineId)
+                        )
+                      )
+                    }
+                    className="p-1 bg-red-50 text-red-600 rounded hover:bg-red-100 flex-shrink-0"
+                    title="Bỏ Product Line"
+                  >
+                    <FiTrash2 size={10} />
+                  </button>
+                </div>
+                <div className="grid md:grid-cols-2 gap-1.5 mt-1.5">
+                  <input
+                    type="text"
+                    value={entry.description || ''}
+                    onChange={(e) =>
+                      updateEntry(entry.productLineId, {
+                        description: e.target.value,
+                      })
+                    }
+                    className="input-field text-[10px]"
+                    placeholder={cat?.description || 'Mô tả ngắn (tuỳ chọn)'}
+                  />
+                  <input
+                    type="text"
+                    value={entry.descriptionEn || ''}
+                    onChange={(e) =>
+                      updateEntry(entry.productLineId, {
+                        descriptionEn: e.target.value,
+                      })
+                    }
+                    className="input-field text-[10px]"
+                    placeholder={cat?.descriptionEn || 'Short description (EN)'}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

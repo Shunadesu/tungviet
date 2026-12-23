@@ -141,6 +141,15 @@ const CategoryDetail = () => {
         title={name}
         subtitle={descriptionText || undefined}
         breadcrumb={breadcrumb}
+        media={
+          category.imageUrl ? (
+            <img
+              src={category.imageUrl}
+              alt={name}
+              className="w-full h-full object-cover"
+            />
+          ) : null
+        }
       >
         {skuCount > 0 && (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">
@@ -149,18 +158,6 @@ const CategoryDetail = () => {
           </span>
         )}
       </PageHero>
-
-      {category.imageUrl && (
-        <section className="container-page -mt-4 mb-8">
-          <div className="max-w-3xl mx-auto rounded-xl overflow-hidden shadow-card aspect-banner bg-gray-100">
-            <img
-              src={category.imageUrl}
-              alt={name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </section>
-      )}
 
       <section className="container-page py-8 md:py-10">
         <div className="flex items-end justify-between mb-6 md:mb-8 gap-3 flex-wrap">

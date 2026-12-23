@@ -525,7 +525,27 @@
     "linkedProductLine": "Linked product line",
     "linkedMainTree": "Linked industry",
     "productLine": "Product line in use",
-    "exploreApplication": "Explore application"
+    "exploreApplication": "Explore application",
+    "sections": {
+      "overview": "Overview",
+      "applications": "Applications",
+      "technologies": "Technologies",
+      "products": "Products"
+    },
+    "accordion": {
+      "applicationsSubtitle": "Discover product lines for your specific application.",
+      "technologiesSubtitle": "Technologies applied across this market.",
+      "relatedProductLines": "Related Product Lines",
+      "explore": "Explore",
+      "viewProducts": "View products for this application",
+      "applicationsNote": "Application list is continuously updated to match real market needs."
+    },
+    "ctaBanner": {
+      "title": "Need a tailored solution?",
+      "subtitle": "Our technical team can recommend the right formulation for {{market}}.",
+      "cta": "Contact us",
+      "secondary": "See more solutions"
+    }
   },
   "about": {
     "title": "About us",

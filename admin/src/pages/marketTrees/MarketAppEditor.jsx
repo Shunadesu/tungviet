@@ -71,6 +71,7 @@ const MarketAppEditor = () => {
   const [parentName, setParentName] = useState('');
   const [availableMainTrees, setAvailableMainTrees] = useState([]);
   const [availableProducts, setAvailableProducts] = useState([]);
+  const [availableCategories, setAvailableCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [expandedIds, setExpandedIds] = useState(() => new Set());
 
@@ -83,10 +84,11 @@ const MarketAppEditor = () => {
   useEffect(() => {
     const loadAll = async () => {
       try {
-        const [treeRes, mtRes, prodRes] = await Promise.all([
+        const [treeRes, mtRes, prodRes, catRes] = await Promise.all([
           adminApi.getMarketTree(id),
           adminApi.getMainTrees({ isActive: true }),
           adminApi.getProducts({ limit: 200 }),
+          adminApi.getCategories({ limit: 200 }),
         ]);
         const tree = treeRes.data?.data;
         if (!tree) {
@@ -101,6 +103,14 @@ const MarketAppEditor = () => {
             ...emptyApplication,
             ...a,
             linkToMainTree: a.linkToMainTree?._id || a.linkToMainTree || null,
+            productLineEntries: Array.isArray(a.productLineEntries)
+              ? a.productLineEntries.map((entry) => ({
+                  productLineId:
+                    entry.productLineId?._id || entry.productLineId || null,
+                  description: entry.description || '',
+                  descriptionEn: entry.descriptionEn || '',
+                }))
+              : [],
             productEntries: Array.isArray(a.productEntries)
               ? a.productEntries.map((entry) => ({
                   productId: entry.productId?._id || entry.productId || null,
@@ -113,6 +123,9 @@ const MarketAppEditor = () => {
         setAvailableMainTrees(list.filter((mt) => mt._id !== id));
         setAvailableProducts(
           Array.isArray(prodRes.data?.data) ? prodRes.data.data : []
+        );
+        setAvailableCategories(
+          Array.isArray(catRes.data?.data) ? catRes.data.data : []
         );
       } catch (err) {
         addNotification(err.response?.data?.message || 'Không thể tải dữ liệu', 'error');
@@ -203,6 +216,9 @@ const MarketAppEditor = () => {
           descriptionEn: a.descriptionEn || undefined,
           productEntries: (a.productEntries || []).filter(
             (entry) => entry.productId
+          ),
+          productLineEntries: (a.productLineEntries || []).filter(
+            (entry) => entry.productLineId
           ),
         })),
       };
@@ -449,6 +465,7 @@ const MarketAppEditor = () => {
                                       }
                                       uploadingImage={uploadingSubDoc}
                                       availableMainTrees={availableMainTrees}
+                                      availableCategories={availableCategories}
                                     />
                                     <div className="ml-3 p-2 bg-white border border-gray-100 rounded">
                                       <label className="block text-[10px] font-medium mb-1 text-gray-600">

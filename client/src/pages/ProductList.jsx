@@ -13,7 +13,6 @@ import publicApi from '../api/publicApi';
 import useProductFilters from '../hooks/useProductFilters';
 import useDebounce from '../hooks/useDebounce';
 import { getLocalizedField } from '../utils/i18nField';
-import { filterBySofteningRange } from '../utils/softeningPoint';
 import { SUPPORTED_LOCALES } from '../i18n';
 
 /**
@@ -148,7 +147,7 @@ const ProductList = () => {
         q: search,
         industries: (values.industries || []).join(','),
         market: (values.market || []).join(','),
-        softeningPoint: values.softeningPoint,
+        productLine: (values.productLines || []).join(','),
         category: values.category,
         sort,
         page: 1,
@@ -182,7 +181,7 @@ const ProductList = () => {
     sort,
     values.industries,
     values.market,
-    values.softeningPoint,
+    values.productLines,
     values.category,
   ]);
 
@@ -195,17 +194,18 @@ const ProductList = () => {
    * - Ngành hàng / Thị trường: lọc ở server (đã hỗ trợ sẵn)? Không — ta tải
    *   toàn bộ SKU rồi lọc tại client để số đếm "sản phẩm chính" luôn khớp với
    *   bộ lọc đang chọn.
-   * - Điểm làm mềm: so khớp theo khoảng số (server so khớp chuỗi chính xác).
+   * - Dòng sản phẩm: khớp theo danh sách product line của SKU.
    * - Tìm kiếm: khớp theo tên product line, tên SKU hoặc mã SKU.
    */
   const clientGroups = useMemo(() => {
     const selectedIndustries = values.industries || [];
     const selectedMarkets = values.market || [];
+    const selectedProductLines = values.productLines || [];
     const q = search.trim().toLowerCase();
 
-    // 1. Lọc SKU theo điểm làm mềm + thị trường + ngành hàng
+    // 1. Lọc SKU theo thị trường + ngành hàng + dòng sản phẩm
     //    (Từ khoá KHÔNG lọc ở bước này — xem bước 5.)
-    const filteredSkus = filterBySofteningRange(skus, values.softeningPoint).filter((sku) => {
+    const filteredSkus = skus.filter((sku) => {
       // Ngành hàng
       if (selectedIndustries.length > 0) {
         const skuIndustries = (sku.industries || []).map((i) =>
@@ -222,6 +222,16 @@ const ProductList = () => {
           String(typeof m === 'object' ? m._id : m)
         );
         if (!selectedMarkets.some((id) => skuMarkets.includes(String(id)))) {
+          return false;
+        }
+      }
+
+      // Dòng sản phẩm
+      if (selectedProductLines.length > 0) {
+        const skuLines = (sku.productLines || []).map((l) =>
+          String(typeof l === 'object' ? l._id : l)
+        );
+        if (!selectedProductLines.some((id) => skuLines.includes(String(id)))) {
           return false;
         }
       }
@@ -335,7 +345,7 @@ const ProductList = () => {
     skus,
     values.industries,
     values.market,
-    values.softeningPoint,
+    values.productLines,
     values.category,
     search,
     sort,
@@ -362,7 +372,7 @@ const ProductList = () => {
   // Reset số lượng hiển thị khi danh sách thay đổi
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [groups.length, search, sort, values.industries, values.market, values.softeningPoint]);
+  }, [groups.length, search, sort, values.industries, values.market, values.productLines]);
 
   const visibleGroups = serverMode ? groups : groups.slice(0, visibleCount);
   const hasMore = serverMode
@@ -381,7 +391,7 @@ const ProductList = () => {
           q: search,
           industries: (values.industries || []).join(','),
           market: (values.market || []).join(','),
-          softeningPoint: values.softeningPoint,
+          productLine: (values.productLines || []).join(','),
           category: values.category,
           sort,
           page: nextPage,
@@ -490,6 +500,7 @@ const ProductList = () => {
             values={values}
             setParam={setParam}
             mainTrees={mainTrees}
+            productLines={productLines}
             marketTrees={marketTrees}
             sort={sort}
             onSortChange={(v) => setParam('sort', v)}

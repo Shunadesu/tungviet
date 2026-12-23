@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
 import RichEditor from '../../components/RichEditor';
+import ImageUploadField from '../../components/ImageUploadField';
 import SEO from '../../components/SEO';
 import Skeleton from '../../components/Skeleton';
 import adminApi from '../../api/adminApi';
@@ -50,6 +51,8 @@ const emptyForm = {
   titleEn: '',
   description: '',
   descriptionEn: '',
+  tagline: '',
+  taglineEn: '',
   introductions: { vi: '', en: '' },
   imageUrl: '',
   industry: [],
@@ -131,6 +134,8 @@ const MarketTreeForm = () => {
           titleEn: node.titleEn || '',
           description: node.description || '',
           descriptionEn: node.descriptionEn || '',
+          tagline: node.tagline || '',
+          taglineEn: node.taglineEn || '',
           introductions: {
             vi: node.introductions?.vi || '',
             en: node.introductions?.en || '',
@@ -172,6 +177,8 @@ const MarketTreeForm = () => {
             ? node.productLineEntries.map((entry) => ({
                 productLineId:
                   entry.productLineId?._id || entry.productLineId || null,
+                description: entry.description || '',
+                descriptionEn: entry.descriptionEn || '',
               }))
             : [],
         });
@@ -239,9 +246,13 @@ const MarketTreeForm = () => {
           }))
         : [],
     })),
-    productLineEntries: (formData.productLineEntries || []).filter(
-      (entry) => entry.productLineId
-    ),
+    productLineEntries: (formData.productLineEntries || [])
+      .filter((entry) => entry.productLineId)
+      .map((entry) => ({
+        productLineId: entry.productLineId,
+        description: entry.description || '',
+        descriptionEn: entry.descriptionEn || '',
+      })),
   });
 
   const handleQuickCreateAndNavigate = async (subRoute) => {
@@ -566,6 +577,37 @@ const MarketTreeForm = () => {
               </div>
             </div>
 
+            <div className="grid md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  Tagline (hiển thị dưới tiêu đề hero)
+                </label>
+                <input
+                  type="text"
+                  value={formData.tagline}
+                  onChange={(e) =>
+                    setFormData({ ...formData, tagline: e.target.value })
+                  }
+                  className="input-field"
+                  placeholder="VD: Giải pháp keo dán công nghiệp"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  Tagline tiếng Anh
+                </label>
+                <input
+                  type="text"
+                  value={formData.taglineEn}
+                  onChange={(e) =>
+                    setFormData({ ...formData, taglineEn: e.target.value })
+                  }
+                  className="input-field"
+                  placeholder="Industrial adhesive solutions"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-medium mb-1">Mô tả</label>
               <RichEditor
@@ -635,50 +677,15 @@ const MarketTreeForm = () => {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-medium mb-1">
-                Hình minh họa cây ngành
-              </label>
-              <div className="flex items-center gap-2">
-                {formData.imageUrl ? (
-                  <img
-                    src={formData.imageUrl}
-                    alt=""
-                    className="w-32 h-32 rounded object-cover border"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="w-32 h-32 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                    <FiImage size={16} />
-                  </div>
-                )}
-                <label className="btn-secondary text-xs flex items-center gap-1 cursor-pointer">
-                  <FiUpload size={12} />
-                  {uploading ? 'Đang upload...' : 'Upload'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleImageUpload(file);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              </div>
-              <input
-                type="url"
-                value={formData.imageUrl}
-                onChange={(e) =>
-                  setFormData({ ...formData, imageUrl: e.target.value })
-                }
-                className="input-field mt-2 text-xs"
-                placeholder="Hoặc nhập URL"
-              />
-            </div>
+            <ImageUploadField
+              label="Hình minh họa cây ngành"
+              value={formData.imageUrl}
+              onChange={(url) =>
+                setFormData((prev) => ({ ...prev, imageUrl: url }))
+              }
+              onUpload={handleImageUpload}
+              uploading={uploading}
+            />
 
             <div className="flex items-center gap-3">
               <div>

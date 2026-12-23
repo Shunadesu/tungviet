@@ -22,6 +22,8 @@ const applicationSubSchema = new mongoose.Schema(
           ref: 'Category',
           required: true,
         },
+        description: { type: String, default: '' },
+        descriptionEn: { type: String, default: '' },
       },
     ],
     productEntries: [
@@ -81,6 +83,8 @@ const marketTreeSchema = new mongoose.Schema(
     titleEn: { type: String, default: '', trim: true },
     description: { type: String, default: '' },
     descriptionEn: { type: String, default: '' },
+    tagline: { type: String, default: '' },
+    taglineEn: { type: String, default: '' },
     introductions: {
       vi: { type: String, default: '' },
       en: { type: String, default: '' },

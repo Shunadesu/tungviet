@@ -14,9 +14,11 @@ const PageHero = ({
   background,
   align = 'left',
   children,
+  media = null,
   className = '',
 }) => {
   const isGradient = !background;
+  const hasMedia = Boolean(media);
 
   return (
     <motion.section
@@ -40,8 +42,15 @@ const PageHero = ({
         </div>
       )}
 
-      <div className="relative container-page py-8 md:py-10 lg:py-12">
-        {breadcrumb.length > 0 && (
+      <div
+        className={`relative container-page py-8 md:py-10 lg:py-12 ${
+          hasMedia
+            ? 'md:grid md:grid-cols-2 md:items-center md:gap-8 lg:gap-12'
+            : ''
+        }`}
+      >
+        <div className="min-w-0">
+          {breadcrumb.length > 0 && (
           <nav
             className={`flex items-center gap-1.5 text-xs mb-3 ${
               background ? 'text-white/80' : 'text-gray-500'
@@ -117,6 +126,18 @@ const PageHero = ({
             </motion.div>
           )}
         </div>
+        </div>
+
+        {hasMedia && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-6 md:mt-0 overflow-hidden rounded-xl shadow-card bg-gray-100 aspect-[16/10]"
+          >
+            {media}
+          </motion.div>
+        )}
       </div>
     </motion.section>
   );

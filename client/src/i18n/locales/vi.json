@@ -277,7 +277,7 @@
       "clearAll": "Xóa bộ lọc",
       "all": "Tất cả",
       "mainTree": "Ngành hàng",
-      "productLine": "Product line",
+      "productLine": "Dòng sản phẩm",
       "selectedCount": "Đã chọn {{n}}",
       "apply": "Áp dụng",
       "selectMainTreeFirst": "Chọn ngành hàng trước để lọc theo product line."
@@ -525,7 +525,27 @@
     "linkedProductLine": "Product line liên kết",
     "linkedMainTree": "Ngành hàng liên kết",
     "productLine": "Product line sử dụng",
-    "exploreApplication": "Khám phá ứng dụng"
+    "exploreApplication": "Khám phá ứng dụng",
+    "sections": {
+      "overview": "Tổng quan",
+      "applications": "Ứng dụng",
+      "technologies": "Công nghệ",
+      "products": "Sản phẩm"
+    },
+    "accordion": {
+      "applicationsSubtitle": "Khám phá các dòng sản phẩm phù hợp cho từng ứng dụng cụ thể.",
+      "technologiesSubtitle": "Các công nghệ đang được áp dụng trong thị trường này.",
+      "relatedProductLines": "Dòng sản phẩm liên quan",
+      "explore": "Khám phá",
+      "viewProducts": "Xem sản phẩm của ứng dụng này",
+      "applicationsNote": "Danh sách ứng dụng được cập nhật liên tục theo nhu cầu thực tế của thị trường."
+    },
+    "ctaBanner": {
+      "title": "Cần một giải pháp riêng?",
+      "subtitle": "Đội ngũ kỹ thuật của chúng tôi sẵn sàng tư vấn công thức phù hợp cho {{market}}.",
+      "cta": "Liên hệ ngay",
+      "secondary": "Xem thêm giải pháp"
+    }
   },
   "about": {
     "title": "Giới thiệu",

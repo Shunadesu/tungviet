@@ -476,6 +476,7 @@ export const productService = {
       technology,
       application,
       softeningPoint,
+      productLine,
     });
 
     // Nhóm nào có SKU khớp bộ lọc (chỉ SKU publish + active).

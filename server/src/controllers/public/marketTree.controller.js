@@ -4,7 +4,7 @@ import { cacheKeys, cacheStore, TTL } from '../../utils/cache.js';
 import { localizeFields, localizeText, resolveLocale } from '../../utils/i18n.js';
 import { localizeMarket } from '../../utils/publicLocalize.js';
 
-const LOCALIZABLE_FIELDS = ['title', 'description'];
+const LOCALIZABLE_FIELDS = ['title', 'description', 'tagline'];
 const PRODUCT_LOCALIZABLE_FIELDS = ['name'];
 const APPLICATION_LOCALIZABLE_FIELDS = ['title', 'description'];
 
@@ -36,12 +36,20 @@ const localizeProductEntries = (entries = [], locale) =>
     })
     .filter(Boolean);
 
-const localizeProductLineEntries = (entries = []) =>
+const localizeProductLineEntries = (entries = [], locale = 'vi') =>
   (Array.isArray(entries) ? entries : [])
     .map((entry) => {
       if (!entry) return null;
       const line = entry.productLineId;
       if (!line) return null;
+      const lineDescription =
+        locale === 'en'
+          ? line.descriptionEn || line.description || ''
+          : line.description || '';
+      const override =
+        locale === 'en'
+          ? entry.descriptionEn || entry.description || ''
+          : entry.description || '';
       return {
         productLineId: {
           _id: line._id,
@@ -49,7 +57,9 @@ const localizeProductLineEntries = (entries = []) =>
           nameEn: line.nameEn || '',
           slug: line.slug || '',
           imageUrl: line.imageUrl || '',
+          description: lineDescription,
         },
+        description: override || lineDescription,
       };
     })
     .filter(Boolean);
@@ -71,7 +81,7 @@ const localizeSubDoc = (doc, locale) => {
   if (!doc) return doc;
   const out = localizeFields(doc, locale, LOCALIZABLE_FIELDS);
   out.productEntries = localizeProductEntries(doc.productEntries, locale);
-  out.productLineEntries = localizeProductLineEntries(doc.productLineEntries);
+  out.productLineEntries = localizeProductLineEntries(doc.productLineEntries, locale);
   out.linkToMainTree = localizeMainTreeLinks(doc.linkToMainTree);
   out.productCount = Number.isFinite(doc.productCount) ? doc.productCount : 0;
   if (Array.isArray(doc.applications)) {
@@ -97,7 +107,7 @@ const localizeNode = (node, locale) => {
   } else {
     localized.introductions = { vi: '', en: '' };
   }
-  localized.productLineEntries = localizeProductLineEntries(node.productLineEntries);
+  localized.productLineEntries = localizeProductLineEntries(node.productLineEntries, locale);
   if (Array.isArray(node.technologies)) {
     localized.technologies = node.technologies
       .filter((t) => t && t.isActive !== false)

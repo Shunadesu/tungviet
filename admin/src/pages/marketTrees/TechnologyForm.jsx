@@ -16,6 +16,7 @@ import {
   FiChevronRight,
 } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
+import ImageUploadField from '../../components/ImageUploadField';
 import SEO from '../../components/SEO';
 import Skeleton from '../../components/Skeleton';
 import RichEditor from '../../components/RichEditor';
@@ -162,44 +163,14 @@ const ApplicationCard = ({
           </div>
 
           {/* Image */}
-          <div>
-            <label className="block text-[10px] font-medium mb-0.5 text-gray-700">Hình ảnh</label>
-            <div className="flex items-center gap-2">
-              {application.imageUrl ? (
-                <img
-                  src={application.imageUrl}
-                  alt=""
-                  className="w-10 h-10 rounded object-cover border"
-                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                />
-              ) : (
-                <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                  <FiImage size={14} />
-                </div>
-              )}
-              <label className="btn-secondary text-[10px] flex items-center gap-1 cursor-pointer">
-                <FiUpload size={10} />
-                {uploadingImage ? 'Đang upload...' : 'Upload'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) onUploadImage(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-              <input
-                type="url"
-                value={application.imageUrl}
-                onChange={(e) => onUpdate({ ...application, imageUrl: e.target.value })}
-                className="input-field text-[10px] flex-1"
-                placeholder="Hoặc URL"
-              />
-            </div>
-          </div>
+          <ImageUploadField
+            compact
+            label="Hình ảnh"
+            value={application.imageUrl}
+            onChange={(url) => onUpdate({ ...application, imageUrl: url })}
+            onUpload={onUploadImage}
+            uploading={uploadingImage}
+          />
 
           {/* Product line entries - table view */}
           <div className="border-t border-gray-100 pt-2">
@@ -835,45 +806,15 @@ const TechnologyForm = () => {
               />
             </div>
 
-            {/* Image */}
-            <div>
-              <label className="block text-xs font-medium mb-1">Hình ảnh công nghệ</label>
-              <div className="flex items-center gap-2">
-                {tech.imageUrl ? (
-                  <img
-                    src={tech.imageUrl}
-                    alt=""
-                    className="w-12 h-12 rounded object-cover border"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded bg-gray-100 flex items-center justify-center text-gray-400">
-                    <FiImage size={16} />
-                  </div>
-                )}
-                <label className="btn-secondary text-xs flex items-center gap-1 cursor-pointer">
-                  <FiUpload size={12} />
-                  {uploadingImage ? 'Đang upload...' : 'Upload'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleImageUpload(file);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-                <input
-                  type="url"
-                  value={tech.imageUrl}
-                  onChange={(e) => setTech((prev) => prev ? { ...prev, imageUrl: e.target.value } : prev)}
-                  className="input-field text-xs flex-1"
-                  placeholder="Hoặc URL"
-                />
-              </div>
-            </div>
+            <ImageUploadField
+              label="Hình ảnh công nghệ"
+              value={tech.imageUrl}
+              onChange={(url) =>
+                setTech((prev) => (prev ? { ...prev, imageUrl: url } : prev))
+              }
+              onUpload={handleImageUpload}
+              uploading={uploadingImage}
+            />
 
             {/* Order, Active, Link */}
             <div className="flex flex-wrap gap-3 items-end">

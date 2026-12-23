@@ -16,7 +16,7 @@ const invalidate = () => {
 const PRODUCT_PREVIEW_FIELDS =
   'name nameEn imageUrl slug productCode applications';
 
-const PRODUCT_LINE_PREVIEW_FIELDS = 'name nameEn slug imageUrl';
+const PRODUCT_LINE_PREVIEW_FIELDS = 'name nameEn slug imageUrl description descriptionEn';
 
 const sanitizeProductLineEntries = (entries = []) =>
   (Array.isArray(entries) ? entries : [])
@@ -24,7 +24,12 @@ const sanitizeProductLineEntries = (entries = []) =>
       const productLineId = entry?.productLineId?._id || entry?.productLineId
         ? String(entry.productLineId?._id || entry.productLineId)
         : null;
-      return productLineId ? { productLineId } : null;
+      if (!productLineId) return null;
+      const description =
+        typeof entry?.description === 'string' ? entry.description : '';
+      const descriptionEn =
+        typeof entry?.descriptionEn === 'string' ? entry.descriptionEn : '';
+      return { productLineId, description, descriptionEn };
     })
     .filter(Boolean);
 
@@ -412,6 +417,8 @@ export const marketTreeService = {
       titleEn: data.titleEn || '',
       description: data.description || '',
       descriptionEn: data.descriptionEn || '',
+      tagline: data.tagline || '',
+      taglineEn: data.taglineEn || '',
       introductions: {
         vi: data?.introductions?.vi || '',
         en: data?.introductions?.en || '',
