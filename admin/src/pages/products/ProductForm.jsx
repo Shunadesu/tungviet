@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FiArrowLeft, FiSave, FiUpload, FiX, FiFile, FiImage, FiList, FiChevronDown, FiChevronUp, FiPlus, FiTrash2, FiPackage, FiCheck, FiCpu, FiExternalLink } from 'react-icons/fi';
+import { FiArrowLeft, FiSave, FiUpload, FiX, FiFile, FiImage, FiList, FiChevronDown, FiChevronUp, FiPlus, FiTrash2, FiPackage, FiCheck, FiCpu, FiExternalLink, FiSearch } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
 import RichEditor from '../../components/RichEditor';
 import ImageUploadField from '../../components/ImageUploadField';
@@ -304,18 +304,9 @@ const WEB_STATUS_OPTIONS = [
   { value: 'archived', label: 'Lưu trữ' },
 ];
 
-const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
+const ApplicationEditor = ({ items, onChange }) => {
   const { addNotification } = useNotification();
   const [modal, setModal] = useState({ open: false, index: null, draft: emptyApplication });
-
-  const stripHtml = (html) => {
-    if (!html) return '';
-    return String(html)
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  };
 
   const openCreate = () => {
     setModal({
@@ -361,14 +352,6 @@ const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
     onChange(items.filter((_, i) => i !== idx));
   };
 
-  const handleUploadImage = async (e, idxInList) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    const url = await onUpload(file, idxInList);
-    if (url) updateDraft({ imageUrl: url });
-  };
-
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -397,9 +380,7 @@ const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
             <thead className="bg-gray-50 text-gray-600">
               <tr>
                 <th className="px-2 py-2 text-left font-medium w-10">#</th>
-                <th className="px-2 py-2 text-left font-medium w-16">Ảnh</th>
                 <th className="px-2 py-2 text-left font-medium">Tiêu đề</th>
-                <th className="px-2 py-2 text-left font-medium">Mô tả</th>
                 <th className="px-2 py-2 text-center font-medium w-16">Thứ tự</th>
                 <th className="px-2 py-2 text-center font-medium w-20">Hiển thị</th>
                 <th className="px-2 py-2 text-right font-medium w-32">Thao tác</th>
@@ -410,22 +391,6 @@ const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
                 <tr key={`app-${idx}`} className="hover:bg-gray-50/50">
                   <td className="px-2 py-2 text-gray-500 align-middle">{idx + 1}</td>
                   <td className="px-2 py-2 align-middle">
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt=""
-                        className="w-10 h-10 rounded object-cover border"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded bg-gray-100 text-gray-400 flex items-center justify-center">
-                        <FiImage size={14} />
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-2 py-2 align-middle">
                     <div className="font-medium text-gray-800">
                       {item.title || <span className="text-gray-400 italic">(Chưa đặt tên)</span>}
                     </div>
@@ -433,13 +398,6 @@ const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
                       <div className="text-[10px] text-gray-500 truncate max-w-[260px]">
                         {item.titleEn}
                       </div>
-                    )}
-                  </td>
-                  <td className="px-2 py-2 align-middle text-gray-600 max-w-[280px]">
-                    {stripHtml(item.description) ? (
-                      <div className="line-clamp-2">{stripHtml(item.description)}</div>
-                    ) : (
-                      <span className="text-gray-400 italic">—</span>
                     )}
                   </td>
                   <td className="px-2 py-2 align-middle text-center text-gray-700">
@@ -516,33 +474,6 @@ const ApplicationEditor = ({ items, onChange, onUpload, uploading }) => {
               />
             </div>
           </div>
-          <div>
-            <label className="block text-xs font-medium mb-1 text-gray-700">Mô tả</label>
-            <RichEditor
-              value={modal.draft.description || ''}
-              onChange={(value) => updateDraft({ description: value })}
-              placeholder="Mô tả ứng dụng..."
-              minHeight={120}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium mb-1 text-gray-700">
-              Mô tả tiếng Anh
-            </label>
-            <RichEditor
-              value={modal.draft.descriptionEn || ''}
-              onChange={(value) => updateDraft({ descriptionEn: value })}
-              placeholder="English description"
-              minHeight={120}
-            />
-          </div>
-          <ImageUploadField
-            label="Hình ảnh ứng dụng"
-            value={modal.draft.imageUrl || ''}
-            onChange={(url) => updateDraft({ imageUrl: url })}
-            onUpload={(file) => handleUploadImage(file, modal.index ?? items.length)}
-            uploading={uploading}
-          />
           <div className="flex items-center gap-4">
             <div>
               <label className="block text-xs font-medium mb-1 text-gray-700">
@@ -690,7 +621,53 @@ const MultiSelectDropdown = ({
 
 // ── Per-Market Techs & Apps Table ───────────────────────────────────────────
 const MarketAppsTechsPanel = ({ markets, entries, onChange }) => {
+  const [filter, setFilter] = useState('selected'); // all | selected | unselected
+  const [search, setSearch] = useState('');
   const selectedSet = new Set((entries || []).map((e) => String(e.marketId)));
+
+  const filteredMarkets = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (markets || []).filter((market) => {
+      const isActive = selectedSet.has(String(market._id));
+      if (filter === 'selected' && !isActive) return false;
+      if (filter === 'unselected' && isActive) return false;
+      if (!q) return true;
+      return [market.title, market.titleEn]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markets, entries, filter, search]);
+
+  const visibleAllSelected =
+    filteredMarkets.length > 0 &&
+    filteredMarkets.every((m) => selectedSet.has(String(m._id)));
+  const visibleSomeSelected = filteredMarkets.some((m) =>
+    selectedSet.has(String(m._id))
+  );
+
+  const toggleVisible = () => {
+    const visibleIds = filteredMarkets.map((m) => String(m._id));
+    if (visibleAllSelected) {
+      onChange(
+        (entries || []).filter((e) => !visibleIds.includes(String(e.marketId)))
+      );
+    } else {
+      const next = [...(entries || [])];
+      for (const market of filteredMarkets) {
+        if (!next.some((e) => String(e.marketId) === String(market._id))) {
+          next.push({
+            marketId: market._id,
+            technologyIds: [],
+            applicationIds: [],
+          });
+        }
+      }
+      onChange(next);
+    }
+  };
 
   const toggleMarket = (marketId) => {
     if (selectedSet.has(String(marketId))) {
@@ -708,55 +685,86 @@ const MarketAppsTechsPanel = ({ markets, entries, onChange }) => {
   };
 
   return (
-    <div className="mt-3 border border-gray-300 rounded-lg overflow-hidden">
-      <table className="w-full text-xs">
-        <thead className="bg-slate-700 text-white">
-          <tr>
-            <th className="px-3 py-2.5 text-center font-semibold w-10">
-              <input
-                type="checkbox"
-                className="rounded w-4 h-4"
-                checked={
-                  markets.length > 0 &&
-                  markets.every((m) => selectedSet.has(String(m._id)))
-                }
-                ref={(el) => {
-                  if (el)
-                    el.indeterminate =
-                      markets.length > 0 &&
-                      !markets.every((m) => selectedSet.has(String(m._id))) &&
-                      markets.some((m) => selectedSet.has(String(m._id)));
-                }}
-                onChange={() => {
-                  if (selectedSet.size === markets.length) {
-                    onChange([]);
-                  } else {
-                    onChange(
-                      markets.map((m) => ({
-                        marketId: m._id,
-                        technologyIds: [],
-                        applicationIds: [],
-                      }))
-                    );
-                  }
-                }}
-              />
-            </th>
-            <th className="px-3 py-2.5 text-left font-semibold">Thị trường</th>
-            <th className="px-3 py-2.5 text-left font-semibold w-1/4">
-              <div className="flex items-center gap-1.5">
-                <FiCpu size={13} />
-                Công nghệ
-              </div>
-            </th>
-            <th className="px-3 py-2.5 text-left font-semibold w-1/4">
-              <div className="flex items-center gap-1.5">
-                <FiPackage size={13} />
-                Ứng dụng
-              </div>
-            </th>
-          </tr>
-        </thead>
+    <div className="mt-3">
+      {/* Toolbar: search + tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+        <div className="relative flex-1">
+          <FiSearch
+            size={13}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm thị trường..."
+            className="input-field text-xs pl-8 pr-8 py-1.5"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Xóa tìm kiếm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <FiX size={12} />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-1 rounded-lg border border-gray-200 p-0.5 bg-gray-50">
+          {[
+            { id: 'selected', label: `Đã chọn (${selectedSet.size})` },
+            { id: 'unselected', label: 'Chưa chọn' },
+            { id: 'all', label: `Tất cả (${(markets || []).length})` },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setFilter(opt.id)}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                filter === opt.id
+                  ? 'bg-white text-primary shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="border border-gray-300 rounded-lg overflow-hidden">
+        <table className="w-full text-xs">
+          <thead className="bg-slate-700 text-white">
+            <tr>
+              <th className="px-3 py-2.5 text-center font-semibold w-10">
+                <input
+                  type="checkbox"
+                  className="rounded w-4 h-4"
+                  checked={visibleAllSelected}
+                  ref={(el) => {
+                    if (el) el.indeterminate = !visibleAllSelected && visibleSomeSelected;
+                  }}
+                  onChange={toggleVisible}
+                  disabled={filteredMarkets.length === 0}
+                  aria-label="Chọn/bỏ chọn tất cả đang hiển thị"
+                />
+              </th>
+              <th className="px-3 py-2.5 text-left font-semibold">Thị trường</th>
+              <th className="px-3 py-2.5 text-left font-semibold w-1/4">
+                <div className="flex items-center gap-1.5">
+                  <FiCpu size={13} />
+                  Công nghệ
+                </div>
+              </th>
+              <th className="px-3 py-2.5 text-left font-semibold w-1/4">
+                <div className="flex items-center gap-1.5">
+                  <FiPackage size={13} />
+                  Ứng dụng
+                </div>
+              </th>
+            </tr>
+          </thead>
         <tbody className="divide-y divide-gray-200 bg-white">
           {markets.length === 0 ? (
             <tr>
@@ -764,8 +772,29 @@ const MarketAppsTechsPanel = ({ markets, entries, onChange }) => {
                 Chưa có thị trường nào.
               </td>
             </tr>
+          ) : filteredMarkets.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="px-3 py-6 text-center text-gray-400 italic">
+                {filter === 'selected' ? (
+                  <span className="not-italic">
+                    Chưa chọn thị trường nào.{' '}
+                    <button
+                      type="button"
+                      onClick={() => setFilter('all')}
+                      className="text-primary hover:underline font-medium"
+                    >
+                      Xem tất cả thị trường
+                    </button>
+                  </span>
+                ) : search.trim() ? (
+                  'Không tìm thấy thị trường phù hợp'
+                ) : (
+                  'Không có thị trường ở mục này'
+                )}
+              </td>
+            </tr>
           ) : (
-            markets.map((market) => {
+            filteredMarkets.map((market) => {
               const entry = (entries || []).find(
                 (e) => String(e.marketId) === String(market._id)
               );
@@ -822,6 +851,264 @@ const MarketAppsTechsPanel = ({ markets, entries, onChange }) => {
           )}
         </tbody>
       </table>
+      </div>
+    </div>
+  );
+};
+
+// ── Technical Specs Table (dynamic columns) ─────────────────────────────────
+const SpecsTablePanel = ({ columns, formData, setFormData }) => {
+  const [filter, setFilter] = useState('all'); // all | selected | unselected
+  const [search, setSearch] = useState('');
+
+  const sortedColumns = useMemo(
+    () => (columns || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [columns]
+  );
+
+  const attributes = formData.attributes || {};
+  const isEnabled = (column) => Object.hasOwn(attributes, column.key);
+  const selectedCount = sortedColumns.filter(isEnabled).length;
+
+  const filteredColumns = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const attrs = formData.attributes || {};
+    return sortedColumns.filter((column) => {
+      const enabled = Object.hasOwn(attrs, column.key);
+      if (filter === 'selected' && !enabled) return false;
+      if (filter === 'unselected' && enabled) return false;
+      if (!q) return true;
+      return [column.name, column.nameEn]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [sortedColumns, formData.attributes, filter, search]);
+
+  const visibleAllSelected =
+    filteredColumns.length > 0 && filteredColumns.every(isEnabled);
+  const visibleSomeSelected = filteredColumns.some(isEnabled);
+
+  const setEnabled = (column, checked) => {
+    setFormData((prev) => {
+      const enKey = `${column.key}En`;
+      const prevAttrs = prev.attributes || {};
+      if (!checked) {
+        // Uncheck: remove key from attributes entirely
+        const { [column.key]: _removed, [enKey]: _removedEn, ...restAttrs } = prevAttrs;
+        return { ...prev, attributes: restAttrs };
+      }
+      // Check: add key with empty string, user must type
+      return {
+        ...prev,
+        attributes: {
+          ...prevAttrs,
+          [column.key]: prevAttrs[column.key] ?? '',
+        },
+      };
+    });
+  };
+
+  const toggleVisible = () => {
+    setFormData((prev) => {
+      const nextAttrs = { ...(prev.attributes || {}) };
+      for (const column of filteredColumns) {
+        const enKey = `${column.key}En`;
+        if (visibleAllSelected) {
+          delete nextAttrs[column.key];
+          delete nextAttrs[enKey];
+        } else if (!Object.hasOwn(nextAttrs, column.key)) {
+          nextAttrs[column.key] = '';
+        }
+      }
+      return { ...prev, attributes: nextAttrs };
+    });
+  };
+
+  return (
+    <div>
+      {/* Toolbar: search + tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+        <div className="relative flex-1">
+          <FiSearch
+            size={13}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm thông số..."
+            className="input-field text-xs pl-8 pr-8 py-1.5"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Xóa tìm kiếm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <FiX size={12} />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-1 rounded-lg border border-gray-200 p-0.5 bg-gray-50">
+          {[
+            { id: 'selected', label: `Đã chọn (${selectedCount})` },
+            { id: 'unselected', label: 'Chưa chọn' },
+            { id: 'all', label: `Tất cả (${sortedColumns.length})` },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setFilter(opt.id)}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                filter === opt.id
+                  ? 'bg-white text-primary shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="border border-gray-200 rounded-lg overflow-hidden">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="bg-gray-50 border-b border-gray-200">
+              <th className="px-3 py-2 text-center font-semibold text-gray-600 w-8">
+                <input
+                  type="checkbox"
+                  className="rounded border-gray-300 text-primary focus:ring-primary"
+                  checked={visibleAllSelected}
+                  ref={(el) => {
+                    if (el) el.indeterminate = !visibleAllSelected && visibleSomeSelected;
+                  }}
+                  onChange={toggleVisible}
+                  disabled={filteredColumns.length === 0}
+                  aria-label="Chọn/bỏ chọn tất cả đang hiển thị"
+                />
+              </th>
+              <th className="px-3 py-2 text-left font-semibold text-gray-600 w-8">STT</th>
+              <th className="px-3 py-2 text-left font-semibold text-gray-600">Tên thông số</th>
+              <th className="px-3 py-2 text-left font-semibold text-gray-600 w-24">Đơn vị</th>
+              <th className="px-3 py-2 text-left font-semibold text-gray-600">Giá trị</th>
+              <th className="px-3 py-2 text-left font-semibold text-gray-600">Giá trị (EN)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredColumns.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-3 py-6 text-center text-gray-400 italic">
+                  {filter === 'selected' ? (
+                    <span className="not-italic">
+                      Chưa chọn thông số nào.{' '}
+                      <button
+                        type="button"
+                        onClick={() => setFilter('all')}
+                        className="text-primary hover:underline font-medium"
+                      >
+                        Xem tất cả thông số
+                      </button>
+                    </span>
+                  ) : search.trim() ? (
+                    'Không tìm thấy thông số phù hợp'
+                  ) : (
+                    'Không có thông số ở mục này'
+                  )}
+                </td>
+              </tr>
+            ) : (
+              filteredColumns.map((column) => {
+                const enabled = isEnabled(column);
+                const attrVal =
+                  attributes[column.key] ?? formData[column.key] ?? '';
+                const attrValEn = attributes[`${column.key}En`] ?? '';
+                return (
+                  <tr
+                    key={column._id || column.key}
+                    className={`border-b border-gray-100 last:border-0 transition-colors ${
+                      enabled ? 'bg-amber-50/40 hover:bg-amber-50/60' : 'hover:bg-gray-50/50'
+                    }`}
+                  >
+                    <td className="px-3 py-2 text-center">
+                      <input
+                        type="checkbox"
+                        checked={enabled}
+                        onChange={(e) => setEnabled(column, e.target.checked)}
+                        className="rounded border-gray-300 text-primary focus:ring-primary"
+                      />
+                    </td>
+                    <td className="px-3 py-2 text-gray-400 text-[10px]">
+                      {sortedColumns.indexOf(column) + 1}
+                    </td>
+                    <td className="px-3 py-2 font-medium text-gray-700">
+                      {column.name}
+                      {column.nameEn && (
+                        <span className="block text-[10px] text-gray-400">{column.nameEn}</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      {column.unit ? (
+                        <span
+                          className="inline-block px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px]"
+                          dangerouslySetInnerHTML={{ __html: column.unit }}
+                        />
+                      ) : (
+                        <span className="text-[10px] text-gray-300">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      <input
+                        type="text"
+                        value={attrVal}
+                        disabled={!enabled}
+                        onChange={(event) =>
+                          setFormData((previous) => {
+                            const val = event.target.value;
+                            const isLegacy = ['softeningPoint', 'acidValue', 'color'].includes(column.key);
+                            return {
+                              ...previous,
+                              ...(isLegacy ? { [column.key]: val } : {}),
+                              attributes: {
+                                ...previous.attributes,
+                                [column.key]: val,
+                              },
+                            };
+                          })
+                        }
+                        className="input-field text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="Giá trị"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <input
+                        type="text"
+                        value={attrValEn}
+                        disabled={!enabled}
+                        onChange={(event) =>
+                          setFormData((previous) => ({
+                            ...previous,
+                            attributes: {
+                              ...previous.attributes,
+                              [`${column.key}En`]: event.target.value,
+                            },
+                          }))
+                        }
+                        className="input-field text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                        placeholder="Value"
+                      />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
@@ -841,7 +1128,6 @@ const ProductForm = () => {
   const [mainTrees, setMainTrees] = useState([]);
   const [categories, setCategories] = useState([]);
   const [marketTrees, setMarketTrees] = useState([]);
-  const [applicationUploading, setApplicationUploading] = useState(false);
 
   const draftKey = `draft:product:${isEditing ? `edit:${id}` : 'new'}`;
   const { loadedFromDraft, clearDraft } = useFormDraft(
@@ -1099,32 +1385,6 @@ const ProductForm = () => {
       addNotification(error?.response?.data?.message || 'Upload TDS thất bại', 'error');
     } finally {
       setUploadingTDS(false);
-    }
-  };
-
-  const handleApplicationImageUpload = async (file, index) => {
-    setApplicationUploading(true);
-    try {
-      const res = await adminApi.uploadImage(file);
-      const url = res?.data?.data?.url;
-      if (url) {
-        setFormData((prev) => {
-          const list = [...(prev.applications || [])];
-          if (list[index]) {
-            list[index] = { ...list[index], imageUrl: url };
-            return { ...prev, applications: list };
-          }
-          return prev;
-        });
-        addNotification('Upload ảnh thành công');
-        return url;
-      }
-      return null;
-    } catch (error) {
-      addNotification('Upload ảnh thất bại', 'error');
-      return null;
-    } finally {
-      setApplicationUploading(false);
     }
   };
 
@@ -1456,118 +1716,11 @@ const ProductForm = () => {
                 </button>
               </div>
               {columns.length > 0 ? (
-                <div className="border border-gray-200 rounded-lg overflow-hidden">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200">
-                        <th className="px-3 py-2 text-center font-semibold text-gray-600 w-8">Chọn</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-600 w-8">STT</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-600">Tên thông số</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-600 w-24">Đơn vị</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-600">Giá trị</th>
-                        <th className="px-3 py-2 text-left font-semibold text-gray-600">Giá trị (EN)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {columns
-                        .slice()
-                        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-                        .map((column, index) => {
-                          // Check if key exists as own property — not dependent on value truthiness
-                          const isEnabled = Object.hasOwn(formData.attributes, column.key);
-                          const attrVal = formData.attributes?.[column.key] ?? formData[column.key] ?? '';
-                          const attrValEn = formData.attributes?.[`${column.key}En`] ?? '';
-                          return (
-                            <tr key={column._id || column.key} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50">
-                              <td className="px-3 py-2 text-center">
-                                <input
-                                  type="checkbox"
-                                  checked={isEnabled}
-                                  onChange={(e) => {
-                                    setFormData((prev) => {
-                                      if (!e.target.checked) {
-                                        // Uncheck: remove key from attributes entirely
-                                        const enKey = `${column.key}En`;
-                                        const { [column.key]: _removed, [enKey]: _removedEn, ...restAttrs } = prev.attributes;
-                                        return { ...prev, attributes: restAttrs };
-                                      } else {
-                                        // Check: add key with empty string, user must type
-                                        return {
-                                          ...prev,
-                                          attributes: {
-                                            ...prev.attributes,
-                                            [column.key]: '',
-                                          },
-                                        };
-                                      }
-                                    });
-                                  }}
-                                  className="rounded border-gray-300 text-primary focus:ring-primary"
-                                />
-                              </td>
-                              <td className="px-3 py-2 text-gray-400 text-[10px]">{index + 1}</td>
-                              <td className="px-3 py-2 font-medium text-gray-700">{column.name}
-                                {column.nameEn && (
-                                  <span className="block text-[10px] text-gray-400">{column.nameEn}</span>
-                                )}
-                              </td>
-                              <td className="px-3 py-2">
-                                {column.unit ? (
-                                  <span
-                                    className="inline-block px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px]"
-                                    dangerouslySetInnerHTML={{ __html: column.unit }}
-                                  />
-                                ) : (
-                                  <span className="text-[10px] text-gray-300">—</span>
-                                )}
-                              </td>
-                              <td className="px-3 py-2">
-                                <input
-                                  type="text"
-                                  value={attrVal}
-                                  disabled={!isEnabled}
-                                  onChange={(event) =>
-                                    setFormData((previous) => {
-                                      const val = event.target.value;
-                                      const isLegacy = ['softeningPoint', 'acidValue', 'color'].includes(column.key);
-                                      return {
-                                        ...previous,
-                                        ...(isLegacy ? { [column.key]: val } : {}),
-                                        attributes: {
-                                          ...previous.attributes,
-                                          [column.key]: val,
-                                        },
-                                      };
-                                    })
-                                  }
-                                  className="input-field text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                                  placeholder="Giá trị"
-                                />
-                              </td>
-                              <td className="px-3 py-2">
-                                <input
-                                  type="text"
-                                  value={attrValEn}
-                                  disabled={!isEnabled}
-                                  onChange={(event) =>
-                                    setFormData((previous) => ({
-                                      ...previous,
-                                      attributes: {
-                                        ...previous.attributes,
-                                        [`${column.key}En`]: event.target.value,
-                                      },
-                                    }))
-                                  }
-                                  className="input-field text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                                  placeholder="Value"
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                    </tbody>
-                  </table>
-                </div>
+                <SpecsTablePanel
+                  columns={columns}
+                  formData={formData}
+                  setFormData={setFormData}
+                />
               ) : (
                 <div className="rounded-lg border border-dashed border-gray-300 px-4 py-5 text-xs text-gray-500">
                   Chưa có cột động. Các trường cũ vẫn có thể nhập bên dưới.
@@ -1601,8 +1754,6 @@ const ProductForm = () => {
             <ApplicationEditor
               items={formData.applications || []}
               onChange={(next) => setFormData({ ...formData, applications: next })}
-              onUpload={handleApplicationImageUpload}
-              uploading={applicationUploading}
             />
 
             {/* TDS File — thiết kế lớn hơn */}
