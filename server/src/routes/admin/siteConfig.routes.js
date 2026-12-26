@@ -35,7 +35,6 @@ import {
   reorderTestimonials,
   seedTestimonials,
   updateHomeSections,
-  updateStrengths,
   getWidelyUsed,
   addWidelyUsed,
   updateWidelyUsedById,
@@ -443,18 +442,6 @@ router.delete('/testimonials/:id', adminAuth, deleteTestimonial);
  *       200: { description: OK }
  */
 router.put('/home-sections', adminAuth, updateHomeSections);
-
-/**
- * @openapi
- * /api/admin/site-config/strengths:
- *   put:
- *     tags: [Admin - Site Config]
- *     summary: Cập nhật section Our Strengths (video + danh sách điểm mạnh)
- *     security: [{ bearerAuth: [] }]
- *     responses:
- *       200: { description: OK }
- */
-router.put('/strengths', adminAuth, updateStrengths);
 
 /**
  * @openapi

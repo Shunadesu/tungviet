@@ -754,60 +754,6 @@ export const reorderTestimonials = async (req, res, next) => {
   }
 };
 
-const sanitizeStrengthsItem = (body = {}, idx = 0) => ({
-  title: localePair(body.title, 200),
-  description: localePair(body.description, 300),
-  order: Number.isFinite(Number(body.order)) ? Number(body.order) : idx,
-  active: body.active === false ? false : true,
-});
-
-const VIDEO_KINDS = ['youtube', 'upload'];
-
-const YOUTUBE_URL_RE =
-  /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?|shorts\/|embed\/|live\/)|youtu\.be\/)/i;
-
-const sanitizeVideoUrl = (value) => {
-  const url = trimText(value, 1000).trim();
-  if (!url) return '';
-  if (/^https?:\/\//i.test(url)) return url;
-  if (url.startsWith('/uploads/')) return url;
-  return '';
-};
-
-const sanitizeStrengths = (body = {}) => {
-  const videoKind = VIDEO_KINDS.includes(body.videoKind) ? body.videoKind : 'youtube';
-  const videoUrl = sanitizeVideoUrl(body.videoUrl);
-
-  // Link nhúng YouTube phải đúng host khi admin chọn nguồn YouTube.
-  if (videoKind === 'youtube' && videoUrl && !YOUTUBE_URL_RE.test(videoUrl)) {
-    throw AppError.badRequest(
-      'Link video phải là URL YouTube (watch, youtu.be, shorts, embed)',
-      'INVALID_VIDEO_URL'
-    );
-  }
-
-  return {
-    title: localePair(body.title, 200),
-    heading: localePair(body.heading, 200),
-    videoUrl,
-    videoKind,
-    items: (Array.isArray(body.items) ? body.items : []).map((item, idx) => ({
-      ...sanitizeStrengthsItem(item, idx),
-      order: Number.isFinite(Number(item?.order)) ? Number(item.order) : idx,
-    })),
-  };
-};
-
-export const updateStrengths = async (req, res, next) => {
-  try {
-    const payload = sanitizeStrengths(req.body || {});
-    const config = await siteConfigService.updateStrengths(payload);
-    return apiResponse.ok(res, toAbsoluteUploadUrls(config.strengths), 'Cập nhật Our Strengths thành công');
-  } catch (err) {
-    next(err);
-  }
-};
-
 /* ── Widely used in ─────────────────────────────────────────────────────── */
 
 const sanitizeWidelyUsedItem = (body = {}) => ({

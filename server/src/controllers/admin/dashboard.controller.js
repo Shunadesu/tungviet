@@ -20,7 +20,7 @@ export const getDashboard = async (req, res, next) => {
         .select('_id name nameEn imageUrl viewCount productCode')
         .lean(),
       Promise.all([
-        Product.countDocuments({ isActive: true, webStatus: 'published' }),
+        Product.countDocuments({ isActive: true }),
         MarketTree.countDocuments({ isActive: true }),
         Partner.countDocuments({ isActive: true, type: 'partner' }),
         Partner.countDocuments({ isActive: true, type: 'customer' }),

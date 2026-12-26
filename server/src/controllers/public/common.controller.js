@@ -23,7 +23,7 @@ export const getStats = async (req, res, next) => {
     let stats = cacheStore.get(cacheKey);
     if (!stats) {
       const [products, markets, partners, customers, industries, posts] = await Promise.all([
-        Product.countDocuments({ isActive: true, webStatus: 'published' }),
+        Product.countDocuments({ isActive: true }),
         MarketTree.countDocuments({ isActive: true }),
         Partner.countDocuments({ isActive: true, type: 'partner' }),
         Partner.countDocuments({ isActive: true, type: 'customer' }),
@@ -62,7 +62,6 @@ export const unifiedSearch = async (req, res, next) => {
       const [products, posts, markets] = await Promise.all([
         Product.find({
           isActive: true,
-          webStatus: 'published',
           [nameField]: { $regex: q, $options: 'i' },
         })
           .select(PRODUCT_LIST_PROJECTION)

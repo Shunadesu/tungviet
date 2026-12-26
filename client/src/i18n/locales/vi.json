@@ -134,11 +134,6 @@
     "title": "Chứng chỉ & Tiêu chuẩn",
     "subtitle": "Cam kết chất lượng đạt chuẩn quốc tế"
   },
-  "strengths": {
-    "videoLabel": "Video nhà máy",
-    "play": "Phát video nhà máy",
-    "close": "Đóng video"
-  },
   "process": {
     "eyebrow": "Cách chúng tôi làm việc",
     "title": "Quy trình hợp tác",
@@ -310,11 +305,6 @@
     "featuredFlag": "Nổi bật",
     "price": "Giá",
     "priceVisible": "Hiển thị giá",
-    "webStatus": {
-      "draft": "Nháp",
-      "published": "Đã xuất bản",
-      "archived": "Lưu trữ"
-    },
     "targetAudience": "Đối tượng mục tiêu",
     "softeningPoint": "Điểm làm mềm",
     "acidValue": "Chỉ số axit",

@@ -268,7 +268,6 @@ export const marketTreeService = {
           $match: {
             marketIds: { $in: ids },
             isActive: true,
-            webStatus: 'published',
           },
         },
         { $unwind: '$marketIds' },

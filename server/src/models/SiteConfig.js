@@ -297,43 +297,6 @@ const ecovadisSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const strengthsItemSchema = new mongoose.Schema(
-  {
-    title: {
-      vi: { type: String, trim: true, default: '' },
-      en: { type: String, trim: true, default: '' },
-    },
-    description: {
-      vi: { type: String, trim: true, default: '' },
-      en: { type: String, trim: true, default: '' },
-    },
-    order: { type: Number, default: 0 },
-    active: { type: Boolean, default: true },
-  },
-  { _id: true }
-);
-
-const strengthsSchema = new mongoose.Schema(
-  {
-    title: {
-      vi: { type: String, trim: true, default: '' },
-      en: { type: String, trim: true, default: '' },
-    },
-    heading: {
-      vi: { type: String, trim: true, default: '' },
-      en: { type: String, trim: true, default: '' },
-    },
-    videoUrl: { type: String, default: '' },
-    videoKind: {
-      type: String,
-      enum: ['youtube', 'upload'],
-      default: 'youtube',
-    },
-    items: { type: [strengthsItemSchema], default: [] },
-  },
-  { _id: false }
-);
-
 // Section "Career at Tung Viet" trên trang chủ: ảnh đội ngũ + tiêu đề + CTA.
 // Danh sách vị trí tuyển dụng lấy từ model CareerJob (không lưu trong config).
 const careerSchema = new mongoose.Schema(
@@ -510,7 +473,6 @@ const siteConfigSchema = new mongoose.Schema(
     widelyUsed: { type: [widelyUsedItemSchema], default: [] },
     whyChoose: { type: [whyChooseItemSchema], default: [] },
     homeSections: { type: [homeSectionSchema], default: [] },
-    strengths: { type: strengthsSchema, default: () => ({}) },
     ecovadis: { type: ecovadisSchema, default: () => ({}) },
     career: { type: careerSchema, default: () => ({}) },
     seo: { type: seoSchema, default: () => ({}) },

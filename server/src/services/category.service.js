@@ -16,8 +16,8 @@ const SORT_MAP = {
 /**
  * Đếm số SKU thuộc mỗi product line.
  *
- * Quản trị cần thấy TẤT CẢ SKU đang hoạt động (kể cả nháp / lưu trữ),
- * nên không lọc `webStatus` — chỉ loại sản phẩm đã xoá mềm.
+ * Quản trị cần thấy TẤT CẢ SKU đang hoạt động,
+ * nên không lọc trạng thái web — chỉ loại sản phẩm đã xoá mềm.
  * Một SKU thuộc nhiều product line sẽ được đếm trong từng nhóm.
  */
 const countSkusByProductLine = async (categoryIds) => {
@@ -89,7 +89,6 @@ export const categoryService = {
         $match: {
           productLines: { $in: ids },
           isActive: true,
-          webStatus: 'published',
           isDeleted: { $ne: true },
         },
       },

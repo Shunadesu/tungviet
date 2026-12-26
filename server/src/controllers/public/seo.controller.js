@@ -76,8 +76,8 @@ export const getSitemap = async (req, res) => {
     }
 
     const [products, posts, mainTrees, markets] = await Promise.all([
-      Product.find({ webStatus: 'published', isActive: { $ne: false } })
-        .select('_id updatedAt webStatus')
+      Product.find({ isActive: { $ne: false } })
+        .select('_id updatedAt')
         .lean(),
       Post.find({ isActive: true })
         .select('_id slug updatedAt publishedAt')

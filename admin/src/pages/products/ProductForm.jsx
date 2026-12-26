@@ -284,7 +284,6 @@ const emptyForm = {
   marketEntries: [],
   price: 0,
   priceVisible: true,
-  webStatus: 'draft',
   targetAudience: '',
   softeningPoint: '',
   acidValue: '',
@@ -299,12 +298,6 @@ const emptyForm = {
   isNew: false,
   displayOrder: 0,
 };
-
-const WEB_STATUS_OPTIONS = [
-  { value: 'draft', label: 'Nháp' },
-  { value: 'published', label: 'Đã xuất bản' },
-  { value: 'archived', label: 'Lưu trữ' },
-];
 
 const ApplicationEditor = ({ items, onChange }) => {
   const { addNotification } = useNotification();
@@ -1366,7 +1359,6 @@ const ProductForm = () => {
         marketEntries,
         price: product.price ?? 0,
         priceVisible: product.priceVisible !== false,
-        webStatus: product.webStatus || 'draft',
         targetAudience: product.targetAudience || '',
         softeningPoint: product.softeningPoint || product.attributes?.softeningPoint || '',
         acidValue: product.acidValue || product.attributes?.acidValue || '',
@@ -1726,22 +1718,6 @@ const ProductForm = () => {
                   />
                 </div>
               )}
-              <div>
-                <label className="block text-xs font-medium mb-1 text-gray-700">
-                  Hiển thị trên web
-                </label>
-                <select
-                  value={formData.webStatus === 'published' ? 'show' : 'hide'}
-                  onChange={(e) => {
-                    const status = e.target.value === 'show' ? 'published' : 'draft';
-                    setFormData({ ...formData, webStatus: status });
-                  }}
-                  className="input-field"
-                >
-                  <option value="show">Hiện</option>
-                  <option value="hide">Ẩn</option>
-                </select>
-              </div>
               <div>
                 <label className="block text-xs font-medium mb-1 text-gray-700">
                   Thứ tự hiển thị

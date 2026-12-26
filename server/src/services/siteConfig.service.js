@@ -203,34 +203,6 @@ const localizeWhyChoose = (item, locale) => {
   };
 };
 
-const localizeStrengths = (s, locale) => {
-  if (!s) return null;
-  const pick = (field) => {
-    const vi = s?.[field]?.vi || '';
-    const en = s?.[field]?.en || '';
-    return locale === 'en' && String(en).trim() ? en : vi;
-  };
-  return {
-    title: pick('title'),
-    heading: pick('heading'),
-    videoUrl: s.videoUrl || '',
-    videoKind: s.videoKind === 'upload' ? 'upload' : 'youtube',
-    items: (s.items || [])
-      .filter((it) => it && it.active !== false)
-      .slice()
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((it) => ({
-        _id: it._id,
-        title: locale === 'en' && String(it?.title?.en || '').trim() ? it.title.en : it?.title?.vi || '',
-        description:
-          locale === 'en' && String(it?.description?.en || '').trim()
-            ? it.description.en
-            : it?.description?.vi || '',
-        order: typeof it.order === 'number' ? it.order : 0,
-      })),
-  };
-};
-
 const localizeHomeSection = (s, locale) => {
   if (!s) return s;
   const pick = (field) => {
@@ -402,7 +374,6 @@ const toClient = (doc, locale = 'vi') => {
       .map((s) => localizeHomeSection(s, locale)),
     ecovadis: obj.ecovadis ? localizeEcovadis(obj.ecovadis, locale) : null,
     career: obj.career ? localizeCareer(obj.career, locale) : null,
-    strengths: localizeStrengths(obj.strengths, locale),
     appearance: normalizeAppearance(obj.appearance),
     updatedAt: obj.updatedAt || null,
   };
@@ -445,7 +416,6 @@ const toAdmin = (doc) => {
       .map(normalizeId),
     homeSections: (obj.homeSections || []).map(normalizeId),
     ecovadis: obj.ecovadis || null,
-    strengths: obj.strengths || null,
     career: obj.career || null,
     footer: obj.footer || null,
     seo: obj.seo || null,
@@ -810,17 +780,6 @@ export const siteConfigService = {
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
       { $set: { career: payload || {} } },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
-    );
-    invalidatePublicCache();
-    invalidateHomeCache();
-    return config;
-  },
-
-  async updateStrengths(payload) {
-    const config = await SiteConfig.findByIdAndUpdate(
-      SITE_CONFIG_ID,
-      { $set: { strengths: payload || {} } },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     invalidatePublicCache();

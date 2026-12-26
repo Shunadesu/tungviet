@@ -134,11 +134,6 @@
     "title": "Certificates & Standards",
     "subtitle": "Quality commitment meeting international standards"
   },
-  "strengths": {
-    "videoLabel": "Factory video",
-    "play": "Play factory video",
-    "close": "Close video"
-  },
   "process": {
     "eyebrow": "How we work",
     "title": "Our collaboration process",
@@ -310,11 +305,6 @@
     "featuredFlag": "Featured",
     "price": "Price",
     "priceVisible": "Show price",
-    "webStatus": {
-      "draft": "Draft",
-      "published": "Published",
-      "archived": "Archived"
-    },
     "targetAudience": "Target audience",
     "softeningPoint": "Softening Point",
     "acidValue": "Acid Value",

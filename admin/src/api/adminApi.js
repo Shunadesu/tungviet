@@ -156,7 +156,6 @@ export const adminApi = {
     axiosClient.post('/admin/site-config/testimonials/seed', { mode }),
   updateHomeSections: (data) => axiosClient.put('/admin/site-config/home-sections', data),
   updateEcovadis: (data) => axiosClient.put('/admin/site-config/ecovadis', data),
-  updateStrengths: (data) => axiosClient.put('/admin/site-config/strengths', data),
 
   // Widely used in (trang chủ)
   getWidelyUsed: () => axiosClient.get('/admin/site-config/widely-used'),

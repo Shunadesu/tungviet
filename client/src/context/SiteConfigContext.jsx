@@ -35,7 +35,6 @@ const SiteConfigContext = createContext({
   faviconUrl: null,
   floatingContacts: [],
   ecovadis: null,
-  strengths: null,
   widelyUsed: [],
   whyChoose: [],
   career: null,
@@ -78,7 +77,6 @@ export const SiteConfigProvider = ({ children }) => {
   const [testimonials, setTestimonials] = useState([]);
   const [homeSections, setHomeSections] = useState([]);
   const [ecovadis, setEcovadis] = useState(null);
-  const [strengths, setStrengths] = useState(null);
   const [widelyUsed, setWidelyUsed] = useState([]);
   const [whyChoose, setWhyChoose] = useState([]);
   const [career, setCareer] = useState(null);
@@ -136,7 +134,6 @@ const normalizeContactId = (contact, index) => {
       setTestimonials(Array.isArray(data.testimonials) ? data.testimonials : []);
       setHomeSections(Array.isArray(data.homeSections) ? data.homeSections : []);
       setEcovadis(data.ecovadis || null);
-      setStrengths(data.strengths || null);
       setWidelyUsed(Array.isArray(data.widelyUsed) ? data.widelyUsed : []);
       setWhyChoose(Array.isArray(data.whyChoose) ? data.whyChoose : []);
       setCareer(data.career || null);
@@ -173,7 +170,6 @@ const normalizeContactId = (contact, index) => {
         testimonials,
         homeSections,
         ecovadis,
-        strengths,
         widelyUsed,
         whyChoose,
         career,

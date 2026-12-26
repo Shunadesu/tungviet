@@ -22,7 +22,7 @@ const SORT_MAP = {
   isNew: { isNew: -1, createdAt: -1 },
 };
 
-const PRODUCT_PUBLIC_PROJECTION = '_id productCode name nameEn description descriptionEn imageUrl gallery price priceVisible webStatus targetAudience softeningPoint acidValue color applications attributes tdsUrl isFeatured isNew displayOrder viewCount industries productLines createdAt updatedAt';
+const PRODUCT_PUBLIC_PROJECTION = '_id productCode name nameEn description descriptionEn imageUrl gallery price priceVisible targetAudience softeningPoint acidValue color applications attributes tdsUrl isFeatured isNew displayOrder viewCount industries productLines createdAt updatedAt';
 
 const PRODUCT_LIST_PROJECTION = '_id productCode name nameEn imageUrl price priceVisible isFeatured isNew viewCount industries productLines';
 
@@ -42,7 +42,7 @@ const populatePublicFields = (q) =>
     .populate('productLines', 'name nameEn slug')
     .populate('marketIds', 'title titleEn slug');
 
-const baseActiveQuery = () => ({ isActive: true, webStatus: 'published' });
+const baseActiveQuery = () => ({ isActive: true });
 
 const invalidate = () => {
   invalidateProductsCache();
@@ -453,7 +453,7 @@ export const productService = {
    *
    * Mỗi nhóm trả về:
    *   - category: thông tin product line (đã populate mainTree)
-   *   - skuCount: tổng số SKU đang publish thuộc nhóm (không tính bộ lọc)
+   *   - skuCount: tổng số SKU đang hoạt động thuộc nhóm (không tính bộ lọc)
    *   - matchingSkuCount: số SKU khớp bộ lọc hiện tại
    *
    * Nhóm chỉ được giữ lại khi `matchingSkuCount > 0` (trừ khi không có bộ lọc
@@ -484,7 +484,7 @@ export const productService = {
       productLine,
     });
 
-    // Nhóm nào có SKU khớp bộ lọc (chỉ SKU publish + active).
+    // Nhóm nào có SKU khớp bộ lọc (chỉ SKU đang hoạt động).
     const matchingAgg = await Product.aggregate([
       { $match: filteredQuery },
       { $unwind: '$productLines' },
@@ -498,7 +498,7 @@ export const productService = {
       },
     ]);
 
-    // Tổng số SKU publish của từng nhóm (không áp bộ lọc).
+    // Tổng số SKU đang hoạt động của từng nhóm (không áp bộ lọc).
     const totalAgg = await Product.aggregate([
       { $match: baseActiveQuery() },
       { $unwind: '$productLines' },
@@ -549,7 +549,7 @@ export const productService = {
     ).filter((id) => totalMap.has(id) || matchingMap.has(id));
 
     // Không có bộ lọc: hiển thị TẤT CẢ product line đang hoạt động, kể cả
-    // nhóm chưa có SKU publish (khớp với danh sách trong admin).
+    // nhóm chưa có SKU (khớp với danh sách trong admin).
     if (!hasFilters) {
       const activeCategories = await Category.find({ isActive: true })
         .select('_id')
@@ -723,7 +723,6 @@ export const productService = {
   async listAdmin({
     search,
     status,
-    webStatus,
     featured,
     industries,
     productLine,
@@ -734,7 +733,6 @@ export const productService = {
     const query = {};
     if (search) query.name = { $regex: search, $options: 'i' };
     if (status !== undefined) query.isActive = status === true || status === 'true';
-    if (webStatus) query.webStatus = webStatus;
     if (featured !== undefined && featured !== '') {
       query.isFeatured = featured === true || featured === 'true';
     }
@@ -773,9 +771,7 @@ export const productService = {
   },
 
   async getById(id, { onlyActive = false, populate = false } = {}) {
-    const query = onlyActive
-      ? { _id: id, isActive: true, webStatus: 'published' }
-      : { _id: id };
+    const query = onlyActive ? { _id: id, isActive: true } : { _id: id };
     let q = Product.findOne(query);
     if (populate) {
       q = q
@@ -789,9 +785,7 @@ export const productService = {
   },
 
   async getByIdLean(id, { onlyActive = false } = {}) {
-    const query = onlyActive
-      ? { _id: id, isActive: true, webStatus: 'published' }
-      : { _id: id };
+    const query = onlyActive ? { _id: id, isActive: true } : { _id: id };
     const product = await Product.findOne(query)
       .populate('industries', 'name nameEn slug')
       .populate('productLines', 'name nameEn slug')
@@ -816,7 +810,6 @@ export const productService = {
       marketEntries = [],
       price = 0,
       priceVisible = true,
-      webStatus = 'draft',
       targetAudience = '',
       softeningPoint = '',
       acidValue = '',
@@ -878,7 +871,6 @@ export const productService = {
       marketEntries: sanitizedMarketEntries,
       price: Number(price) || 0,
       priceVisible: priceVisible !== false,
-      webStatus: ['draft', 'published', 'archived'].includes(webStatus) ? webStatus : 'draft',
       targetAudience,
       softeningPoint,
       acidValue,
@@ -910,7 +902,7 @@ export const productService = {
       'productCode', 'name', 'nameEn', 'description', 'descriptionEn', 'imageUrl',
       'gallery', 'industries', 'productLines', 'marketIds', 'marketEntries',
       'price', 'priceVisible',
-      'webStatus', 'targetAudience', 'softeningPoint', 'acidValue', 'color', 'benefits', 'benefitsEn',
+      'targetAudience', 'softeningPoint', 'acidValue', 'color', 'benefits', 'benefitsEn',
       'applications', 'tdsUrl', 'attributes', 'isActive', 'isFeatured', 'isNew', 'displayOrder',
     ];
     const updateData = {};
@@ -1053,7 +1045,7 @@ export const productService = {
     invalidate();
 
     const items = await Product.find({ _id: { $in: validIds } })
-      .select('_id productCode name nameEn imageUrl isFeatured displayOrder webStatus isActive')
+      .select('_id productCode name nameEn imageUrl isFeatured displayOrder isActive')
       .lean();
 
     return { modifiedCount: validIds.length, items };

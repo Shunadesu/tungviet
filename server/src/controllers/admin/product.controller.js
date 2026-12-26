@@ -4,12 +4,11 @@ import { uploadSinglePDF } from '../../middlewares/upload.js';
 
 export const getAllProducts = async (req, res, next) => {
   try {
-    const { search, status, webStatus, featured, industries, productLine, page, limit } =
+    const { search, status, featured, industries, productLine, page, limit } =
       req.query;
     const { items, pagination } = await productService.listAdmin({
       search,
       status,
-      webStatus,
       featured,
       industries,
       productLine,

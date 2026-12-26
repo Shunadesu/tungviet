@@ -17,7 +17,6 @@ import {
   FiLayout,
   FiPhone,
   FiSliders,
-  FiVideo,
   FiBookOpen,
   FiUserCheck,
   FiMail,
@@ -162,7 +161,6 @@ const interfaceMenu = {
       label: 'Trang chủ',
       children: [
         { type: 'item', key: 'hero', label: 'Hero slider', path: '/settings/appearance/hero', icon: <FiSliders size={14} /> },
-        { type: 'item', key: 'our-strengths', label: 'Our Strengths', path: '/settings/appearance/home-content', icon: <FiVideo size={14} /> },
         { type: 'item', key: 'global-partners', label: 'Đối tác toàn cầu', path: '/global-partners', icon: <FiGlobe size={14} /> },
         { type: 'item', key: 'widely-used', label: 'Widely used in', path: '/widely-used', icon: <FiGrid size={14} /> },
         { type: 'item', key: 'why-choose', label: 'Why choose Tung Viet', path: '/why-choose', icon: <FiGrid size={14} /> },

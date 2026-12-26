@@ -48,7 +48,6 @@ import AboutSettings from './pages/settings/AboutSettings';
 import FooterSettings from './pages/settings/FooterSettings';
 import BrandSEOSettings from './pages/settings/BrandSEOSettings';
 import FloatingContactSettings from './pages/settings/FloatingContactSettings';
-import HomeContentSettings from './pages/settings/HomeContentSettings';
 import WidelyUsedList from './pages/widelyUsed/WidelyUsedList';
 import WhyChooseList from './pages/whyChoose/WhyChooseList';
 import CareerJobList from './pages/careerJobs/CareerJobList';
@@ -342,11 +341,6 @@ function App() {
               <Route path="/settings/appearance/floating-contacts" element={
                 <ProtectedRoute>
                   <FloatingContactSettings />
-                </ProtectedRoute>
-              } />
-              <Route path="/settings/appearance/home-content" element={
-                <ProtectedRoute>
-                  <HomeContentSettings />
                 </ProtectedRoute>
               } />
               <Route path="/widely-used" element={

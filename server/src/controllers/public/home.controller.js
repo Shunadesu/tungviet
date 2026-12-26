@@ -68,7 +68,7 @@ export const getHome = async (req, res, next) => {
       Member.find({ isActive: true }).sort({ order: 1 }).limit(4).lean(),
       Location.find({ isActive: true }).sort({ order: 1 }).limit(3).lean(),
       QuoteSection.findOne({ isActive: true }).lean(),
-      Product.countDocuments({ isActive: true, webStatus: 'published' }),
+      Product.countDocuments({ isActive: true }),
       MarketTree.countDocuments({ isActive: true }),
       Partner.countDocuments({ isActive: true, type: 'partner' }),
       Partner.countDocuments({ isActive: true, type: 'customer' }),
@@ -81,7 +81,6 @@ export const getHome = async (req, res, next) => {
         {
           $match: {
             isActive: true,
-            webStatus: 'published',
             industries: { $in: industries.map((i) => i._id) },
           },
         },

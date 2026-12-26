@@ -9,7 +9,6 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/seed.js",
     "seed:global-partners": "node src/scripts/seed-global-partners.js",
-    "seed:strengths": "node src/scripts/seed-strengths.js",
     "import:estimate": "node src/scripts/importEstimate.js",
     "seed:estimate:pricing": "node src/scripts/seedEstimatePricing.js"
   },

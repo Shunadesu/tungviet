@@ -29,7 +29,7 @@ export const recordTdsDownload = async (req, res, next) => {
     if (!cleanPhone) return apiResponse.badRequest(res, 'Số điện thoại là bắt buộc');
     if (!PHONE_REGEX.test(cleanPhone)) return apiResponse.badRequest(res, 'Số điện thoại không hợp lệ');
 
-    const product = await Product.findOne({ _id: productId, webStatus: 'published' })
+    const product = await Product.findOne({ _id: productId, isActive: { $ne: false } })
       .select('_id tdsUrl')
       .lean();
     if (!product) return apiResponse.notFound(res, 'Không tìm thấy sản phẩm');

@@ -52,7 +52,6 @@ const ProductList = () => {
   const filters = ui.filters.products || {};
   const search = filters.search || '';
   const filterMainTree = filters.mainTree || '';
-  const filterWebStatus = filters.webStatus || '';
   const filterFeatured = filters.featured || '';
 
   const setFilter = useCallback(
@@ -81,26 +80,22 @@ const ProductList = () => {
 
   // Refetch when server-side filter changes
   const prevMainTree = useRef(filterMainTree);
-  const prevWebStatus = useRef(filterWebStatus);
   const prevFeatured = useRef(filterFeatured);
   useEffect(() => {
     if (
       filterMainTree !== prevMainTree.current ||
-      filterWebStatus !== prevWebStatus.current ||
       filterFeatured !== prevFeatured.current
     ) {
       prevMainTree.current = filterMainTree;
-      prevWebStatus.current = filterWebStatus;
       prevFeatured.current = filterFeatured;
       const params = { limit: 500 };
       if (filterMainTree) params.industries = filterMainTree;
-      if (filterWebStatus) params.webStatus = filterWebStatus;
       if (filterFeatured) params.featured = filterFeatured;
       products.invalidateList();
       products.fetchAll(params);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterMainTree, filterWebStatus, filterFeatured]); // products.invalidateList/fetchAll are stable store methods
+  }, [filterMainTree, filterFeatured]); // products.invalidateList/fetchAll are stable store methods
 
   const mainTreeById = useMemo(() => {
     const map = new Map();
@@ -119,9 +114,6 @@ const ProductList = () => {
         });
       });
     }
-    if (filterWebStatus) {
-      list = list.filter((p) => p.webStatus === filterWebStatus);
-    }
     if (filterFeatured) {
       const wantFeatured = filterFeatured === 'true';
       list = list.filter((p) => (p.isFeatured === true) === wantFeatured);
@@ -134,7 +126,7 @@ const ProductList = () => {
         p.nameEn?.toLowerCase().includes(q) ||
         p.productCode?.toLowerCase().includes(q)
     );
-  }, [products.allItems, search, filterMainTree, filterWebStatus, filterFeatured]);
+  }, [products.allItems, search, filterMainTree, filterFeatured]);
 
   const handleDelete = useCallback(
     (id) => {
@@ -318,16 +310,6 @@ const ProductList = () => {
                     {t.name}
                   </option>
                 ))}
-              </select>
-              <select
-                value={filterWebStatus}
-                onChange={(e) => setFilter({ webStatus: e.target.value })}
-                className="input-field text-xs py-1.5 w-36"
-              >
-                <option value="">Tất cả trạng thái</option>
-                <option value="draft">Nháp</option>
-                <option value="published">Đã xuất bản</option>
-                <option value="archived">Lưu trữ</option>
               </select>
               <select
                 value={filterFeatured}
