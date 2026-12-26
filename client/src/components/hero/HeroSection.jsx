@@ -91,7 +91,7 @@ const HeroSection = () => {
                   <img
                     src={absoluteUrl(slide.imageUrl)}
                     alt={typeof slide.title === 'string' ? slide.title : ''}
-                    className="h-full w-full select-none object-contain"
+                    className="h-full w-full select-none object-fill"
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     draggable="false"
                   />

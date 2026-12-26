@@ -43,6 +43,7 @@ import Analytics from './pages/analytics/Analytics';
 import AppearanceOverview from './pages/settings/AppearanceOverview';
 import ThemeSettings from './pages/settings/ThemeSettings';
 import HeroSlidesSettings from './pages/settings/HeroSlidesSettings';
+import ProductsHeroImagesSettings from './pages/settings/ProductsHeroImagesSettings';
 import AboutSettings from './pages/settings/AboutSettings';
 import FooterSettings from './pages/settings/FooterSettings';
 import BrandSEOSettings from './pages/settings/BrandSEOSettings';
@@ -311,6 +312,11 @@ function App() {
               <Route path="/settings/appearance/hero" element={
                 <ProtectedRoute>
                   <HeroSlidesSettings />
+                </ProtectedRoute>
+              } />
+              <Route path="/settings/appearance/products-hero" element={
+                <ProtectedRoute>
+                  <ProductsHeroImagesSettings />
                 </ProtectedRoute>
               } />
               <Route path="/settings/appearance/theme" element={

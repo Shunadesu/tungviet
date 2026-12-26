@@ -180,6 +180,7 @@ const localizeWidelyUsed = (item, locale) => {
   return {
     _id: item._id,
     imageUrl: item.imageUrl || '',
+    linkUrl: item.linkUrl || '',
     title: pick('title'),
     description: pick('description'),
     order: typeof item.order === 'number' ? item.order : 0,
@@ -354,11 +355,16 @@ const toClient = (doc, locale = 'vi') => {
   return {
     logoUrl: obj.logoUrl || null,
     heroSlides,
+    productsHeroImages: (obj.productsHeroImages || [])
+      .filter((img) => img.active !== false && img.imageUrl)
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((img) => ({
+        _id: img._id,
+        imageUrl: img.imageUrl || '',
+        alt: img.alt || '',
+      })),
     aboutSlides,
-    aboutHistory: (obj.aboutHistory || []).map((h) => ({
-      year: h.year || '',
-      imageUrl: h.imageUrl || '',
-    })),
     about: obj.about ? localizeAbout(obj.about, locale) : null,
     fastFacts: (obj.fastFacts || []).map((f) => localizeFastFact(f, locale)),
     coreValues: (obj.coreValues || []).map((v) => localizeCoreValue(v, locale)),
@@ -412,14 +418,14 @@ const toAdmin = (doc) => {
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map(normalizeId),
+    productsHeroImages: (obj.productsHeroImages || [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map(normalizeId),
     aboutSlides: (obj.aboutSlides || [])
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map(normalizeId),
-    aboutHistory: (obj.aboutHistory || []).map((h) => ({
-      year: h.year || '',
-      imageUrl: h.imageUrl || '',
-    })),
     about: obj.about || null,
     fastFacts: (obj.fastFacts || []).map(normalizeId),
     coreValues: (obj.coreValues || []).map(normalizeId),
@@ -581,6 +587,64 @@ export const siteConfigService = {
     return current;
   },
 
+  /* ── Ảnh hero trang Sản phẩm ─────────────────────────────────────────── */
+
+  async getProductsHeroImages() {
+    const config = await this.getConfig();
+    return (config.productsHeroImages || [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((img) => ({
+        _id: img._id,
+        imageUrl: img.imageUrl || '',
+        alt: img.alt || '',
+        order: typeof img.order === 'number' ? img.order : 0,
+        active: img.active !== false,
+      }));
+  },
+
+  async addProductsHeroImage(payload) {
+    const items = await this.getProductsHeroImages();
+    items.push({ ...payload, order: items.length });
+    const config = await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { productsHeroImages: items } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    const list = config.productsHeroImages || [];
+    return list[list.length - 1];
+  },
+
+  async updateProductsHeroImage(id, payload) {
+    const config = await this.getConfig();
+    const idx = (config.productsHeroImages || []).findIndex(
+      (img) => String(img._id) === String(id)
+    );
+    if (idx === -1) return null;
+    config.productsHeroImages[idx] = {
+      ...config.productsHeroImages[idx].toObject(),
+      ...payload,
+    };
+    await config.save();
+    invalidatePublicCache();
+    return config.productsHeroImages[idx];
+  },
+
+  async removeProductsHeroImage(id) {
+    const config = await this.getConfig();
+    const next = (config.productsHeroImages || [])
+      .filter((img) => String(img._id) !== String(id))
+      .map((img, idx) => ({ ...img.toObject(), order: idx }));
+    await SiteConfig.findByIdAndUpdate(
+      SITE_CONFIG_ID,
+      { $set: { productsHeroImages: next } },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    invalidatePublicCache();
+    return true;
+  },
+
   async addAboutSlide(slide) {
     const config = await this.getConfig();
     const order = (config.aboutSlides?.length || 0);
@@ -654,20 +718,6 @@ export const siteConfigService = {
     const config = await SiteConfig.findByIdAndUpdate(
       SITE_CONFIG_ID,
       { $set: { fastFacts: facts || [] } },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
-    );
-    invalidatePublicCache();
-    return config;
-  },
-
-  /**
-   * Ghi đè danh sách ảnh tư liệu của các mốc lịch sử (chỉ ảnh, mốc cố định).
-   * Mỗi item: { year, imageUrl }.
-   */
-  async updateAboutHistory(items) {
-    const config = await SiteConfig.findByIdAndUpdate(
-      SITE_CONFIG_ID,
-      { $set: { aboutHistory: items || [] } },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     invalidatePublicCache();
@@ -908,6 +958,7 @@ export const siteConfigService = {
     return (config.widelyUsed || []).map((w) => ({
       _id: w._id,
       imageUrl: w.imageUrl || '',
+      linkUrl: w.linkUrl || '',
       title: { vi: w.title?.vi || '', en: w.title?.en || '' },
       description: { vi: w.description?.vi || '', en: w.description?.en || '' },
       order: typeof w.order === 'number' ? w.order : 0,

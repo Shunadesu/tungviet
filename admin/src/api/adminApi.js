@@ -113,6 +113,15 @@ export const adminApi = {
   reorderHeroSlides: (order) =>
     axiosClient.post('/admin/site-config/hero-slides/reorder', { order }),
 
+  // Ảnh hero trang Sản phẩm
+  getProductsHeroImages: () => axiosClient.get('/admin/site-config/products-hero-images'),
+  addProductsHeroImage: (data) =>
+    axiosClient.post('/admin/site-config/products-hero-images', data),
+  updateProductsHeroImage: (id, data) =>
+    axiosClient.put(`/admin/site-config/products-hero-images/${id}`, data),
+  deleteProductsHeroImage: (id) =>
+    axiosClient.delete(`/admin/site-config/products-hero-images/${id}`),
+
   // About page
   addAboutSlide: (data) => axiosClient.post('/admin/site-config/about-slides', data),
   updateAboutSlide: (id, data) =>
@@ -122,7 +131,6 @@ export const adminApi = {
   reorderAboutSlides: (order) =>
     axiosClient.post('/admin/site-config/about-slides/reorder', { order }),
   updateAbout: (data) => axiosClient.put('/admin/site-config/about', data),
-  updateAboutHistory: (data) => axiosClient.put('/admin/site-config/about-history', data),
   updateFastFacts: (data) => axiosClient.put('/admin/site-config/fast-facts', data),
   updateCoreValues: (data) => axiosClient.put('/admin/site-config/core-values', data),
 

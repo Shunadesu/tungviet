@@ -5,13 +5,9 @@ import {
   FiSave,
   FiUpload,
   FiImage,
-  FiCpu,
   FiPackage,
-  FiPlus,
   FiTrash2,
   FiInfo,
-  FiLink,
-  FiExternalLink,
   FiX,
 } from 'react-icons/fi';
 import HeaderWithBreadcrumb from '../settings/HeaderWithBreadcrumb';
@@ -22,29 +18,6 @@ import Skeleton from '../../components/Skeleton';
 import adminApi from '../../api/adminApi';
 import { useNotification } from '../../context/NotificationContext';
 import useFormDraft from '../../hooks/useFormDraft';
-
-const emptyApplication = {
-  title: '',
-  titleEn: '',
-  description: '',
-  descriptionEn: '',
-  imageUrl: '',
-  order: 0,
-  isActive: true,
-  linkToMainTree: null,
-  productEntries: [],
-};
-
-const emptySubDoc = {
-  title: '',
-  titleEn: '',
-  description: '',
-  descriptionEn: '',
-  imageUrl: '',
-  order: 0,
-  isActive: true,
-  linkToMainTree: null,
-};
 
 const emptyForm = {
   title: '',
@@ -59,7 +32,6 @@ const emptyForm = {
   order: 0,
   isActive: true,
   isFeatured: false,
-  technologies: [],
   productLineEntries: [],
 };
 
@@ -73,7 +45,6 @@ const MarketTreeForm = () => {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const [availableProducts, setAvailableProducts] = useState([]);
   const [availableProductLines, setAvailableProductLines] = useState([]);
   const [availableMainTrees, setAvailableMainTrees] = useState([]);
   const [formData, setFormData] = useState({ ...emptyForm });
@@ -89,11 +60,6 @@ const MarketTreeForm = () => {
   useEffect(() => {
     const loadAll = async () => {
       try {
-        const prodRes = await adminApi.getProducts({ limit: 200 });
-        setAvailableProducts(
-          Array.isArray(prodRes.data?.data) ? prodRes.data.data : []
-        );
-        
         const catRes = await adminApi.getCategories({ limit: 200 });
         setAvailableProductLines(
           Array.isArray(catRes.data?.data) ? catRes.data.data : []
@@ -151,28 +117,6 @@ const MarketTreeForm = () => {
           order: node.order ?? 0,
           isActive: node.isActive !== false,
           isFeatured: node.isFeatured === true,
-          technologies: Array.isArray(node.technologies)
-            ? node.technologies.map((t) => ({
-                ...emptySubDoc,
-                ...t,
-                linkToMainTree:
-                  t.linkToMainTree?._id || t.linkToMainTree || null,
-                applications: Array.isArray(t.applications)
-                  ? t.applications.map((a) => ({
-                      ...emptyApplication,
-                      ...a,
-                      linkToMainTree:
-                        a.linkToMainTree?._id || a.linkToMainTree || null,
-                      productEntries: Array.isArray(a.productEntries)
-                        ? a.productEntries.map((entry) => ({
-                            productId:
-                              entry.productId?._id || entry.productId || null,
-                          }))
-                        : [],
-                    }))
-                  : [],
-              }))
-            : [],
           productLineEntries: Array.isArray(node.productLineEntries)
             ? node.productLineEntries.map((entry) => ({
                 productLineId:
@@ -227,59 +171,25 @@ const MarketTreeForm = () => {
     }
   };
 
-  const buildSavePayload = () => ({
-    ...formData,
-    industry: formData.industry || [],
-    introductions: {
-      vi: formData.introductions?.vi || '',
-      en: formData.introductions?.en || '',
-    },
-    technologies: (formData.technologies || []).map((t) => ({
-      ...t,
-      // Preserve nested applications + productEntries inside each technology.
-      applications: Array.isArray(t.applications)
-        ? t.applications.map((a) => ({
-            ...a,
-            productEntries: (a.productEntries || []).filter(
-              (entry) => entry.productId
-            ),
-          }))
-        : [],
-    })),
-    productLineEntries: (formData.productLineEntries || [])
-      .filter((entry) => entry.productLineId)
-      .map((entry) => ({
-        productLineId: entry.productLineId,
-        description: entry.description || '',
-        descriptionEn: entry.descriptionEn || '',
-      })),
-  });
-
-  const handleQuickCreateAndNavigate = async (subRoute) => {
-    if (!formData.title.trim()) {
-      addNotification('Vui lòng nhập tiêu đề trước khi thêm công nghệ', 'error');
-      return;
-    }
-    setSaving(true);
-    try {
-      const payload = buildSavePayload();
-      const res = await adminApi.createMarketTree(payload);
-      const newId = res?.data?.data?._id;
-      if (!newId) {
-        addNotification('Không thể lấy ID cây ngành mới', 'error');
-        return;
-      }
-      addNotification('Đã tạo cây ngành, chuyển đến trang quản lý...');
-      // Intentionally keep the draft so user can resume editing on /market-trees/:id/edit after they come back.
-      navigate(`/market-trees/${newId}/${subRoute}`);
-    } catch (error) {
-      addNotification(
-        error.response?.data?.message || 'Có lỗi xảy ra',
-        'error'
-      );
-    } finally {
-      setSaving(false);
-    }
+  const buildSavePayload = () => {
+    const payload = { ...formData };
+    // Không gửi/ghi đè trường technologies từ form này.
+    delete payload.technologies;
+    return {
+      ...payload,
+      industry: formData.industry || [],
+      introductions: {
+        vi: formData.introductions?.vi || '',
+        en: formData.introductions?.en || '',
+      },
+      productLineEntries: (formData.productLineEntries || [])
+        .filter((entry) => entry.productLineId)
+        .map((entry) => ({
+          productLineId: entry.productLineId,
+          description: entry.description || '',
+          descriptionEn: entry.descriptionEn || '',
+        })),
+    };
   };
 
   const handleImageUpload = async (file) => {
@@ -419,57 +329,6 @@ const MarketTreeForm = () => {
                   </tbody>
                 </table>
               </div>
-            </div>
-
-            {/* Technologies */}
-            <div className="space-y-2 border-t pt-4">
-              <div className="flex items-center justify-between">
-                <Skeleton variant="rect" height={14} width={160} />
-                <Skeleton variant="rect" height={30} width={130} />
-              </div>
-              {[1,2].map(row => (
-                <div key={row} className="border border-gray-200 rounded-lg p-3 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Skeleton variant="rect" height={12} width={120} />
-                    <Skeleton variant="rect" height={20} width={60} />
-                  </div>
-                  <div className="grid md:grid-cols-2 gap-2">
-                    <Skeleton variant="rect" height={32} width="100%" />
-                    <Skeleton variant="rect" height={32} width="100%" />
-                  </div>
-                  <div className="grid md:grid-cols-2 gap-2 border-t pt-2">
-                    <Skeleton variant="rect" height={80} width="100%" />
-                    <Skeleton variant="rect" height={80} width="100%" />
-                  </div>
-                  {/* Product entries */}
-                  <div className="border-t pt-2">
-                    <Skeleton variant="rect" height={11} width={100} />
-                    <Skeleton variant="rect" height={32} width="40%" className="mt-1.5" />
-                    <div className="border border-gray-200 rounded-lg overflow-hidden mt-1.5">
-                      <table className="w-full text-[10px]">
-                        <thead>
-                          <tr className="bg-gray-50 border-b border-gray-100">
-                            {[1,2,3,4,5].map(i => (
-                              <th key={i} className="px-2 py-1.5">
-                                <Skeleton variant="rect" height={10} width="60%" />
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr className="border-b border-gray-100">
-                            <td className="px-2 py-1.5"><Skeleton variant="rect" height={28} width={28} /></td>
-                            <td className="px-2 py-1.5"><Skeleton variant="rect" height={10} width="70%" /></td>
-                            <td className="px-2 py-1.5"><Skeleton variant="rect" height={10} width="50%" /></td>
-                            <td className="px-2 py-1.5"><Skeleton variant="rect" height={10} width="60%" /></td>
-                            <td className="px-2 py-1.5"><Skeleton variant="rect" height={20} width={20} /></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
 
             {/* Actions */}
@@ -929,67 +788,6 @@ const MarketTreeForm = () => {
                 </p>
               )}
             </div>
-          </div>
-
-          {/* Section: Technologies */}
-          <div className="space-y-2 border-t pt-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-1">
-                <FiCpu size={14} />
-                Công nghệ (technologies)
-              </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  if (isEditing) {
-                    navigate(`/market-trees/${id}/technologies`);
-                  } else {
-                    handleQuickCreateAndNavigate('technologies');
-                  }
-                }}
-                className="text-xs text-primary hover:underline flex items-center gap-1"
-                disabled={saving}
-              >
-                {isEditing ? (
-                  <>
-                    <FiExternalLink size={12} />
-                    Quản lý công nghệ
-                  </>
-                ) : (
-                  <>
-                    <FiPlus size={12} />
-                    Thêm công nghệ
-                  </>
-                )}
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (isEditing) {
-                  navigate(`/market-trees/${id}/technologies`);
-                } else {
-                  handleQuickCreateAndNavigate('technologies');
-                }
-              }}
-              className="w-full text-left p-3 border border-gray-100 rounded bg-gray-50/40 hover:bg-gray-100 transition-colors"
-              disabled={saving}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-medium text-gray-700">
-                    {(formData.technologies || []).length} công nghệ đã cấu hình
-                  </div>
-                  <div className="text-[10px] text-gray-400 mt-0.5">
-                    {isEditing 
-                      ? 'Bấm để mở trang quản lý chi tiết'
-                      : 'Bấm để lưu và chuyển sang trang quản lý công nghệ'
-                    }
-                  </div>
-                </div>
-                <span className="text-primary text-xs">→</span>
-              </div>
-            </button>
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t">

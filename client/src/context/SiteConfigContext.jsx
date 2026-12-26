@@ -25,8 +25,8 @@ const buildDefaults = () => ({
 const SiteConfigContext = createContext({
   logoUrl: null,
   heroSlides: [],
+  productsHeroImages: [],
   aboutSlides: [],
-  aboutHistory: [],
   about: null,
   fastFacts: [],
   coreValues: [],
@@ -65,8 +65,8 @@ export const SiteConfigProvider = ({ children }) => {
   const defaults = buildDefaults();
   const [logoUrl, setLogoUrl] = useState(null);
   const [heroSlides, setHeroSlides] = useState([]);
+  const [productsHeroImages, setProductsHeroImages] = useState([]);
   const [aboutSlides, setAboutSlides] = useState([]);
-  const [aboutHistory, setAboutHistory] = useState([]);
   const [about, setAbout] = useState(null);
   const [fastFacts, setFastFacts] = useState([]);
   const [coreValues, setCoreValues] = useState([]);
@@ -117,8 +117,10 @@ const normalizeContactId = (contact, index) => {
       const data = res.data?.data || {};
       setLogoUrl(data.logoUrl || null);
       setHeroSlides(Array.isArray(data.heroSlides) ? data.heroSlides : []);
+      setProductsHeroImages(
+        Array.isArray(data.productsHeroImages) ? data.productsHeroImages : []
+      );
       setAboutSlides(Array.isArray(data.aboutSlides) ? data.aboutSlides : []);
-      setAboutHistory(Array.isArray(data.aboutHistory) ? data.aboutHistory : []);
       setAbout(data.about || null);
       setFastFacts(Array.isArray(data.fastFacts) ? data.fastFacts : []);
       setCoreValues(Array.isArray(data.coreValues) ? data.coreValues : []);
@@ -158,8 +160,8 @@ const normalizeContactId = (contact, index) => {
       value={{
         logoUrl,
         heroSlides,
+        productsHeroImages,
         aboutSlides,
-        aboutHistory,
         about,
         fastFacts,
         coreValues,

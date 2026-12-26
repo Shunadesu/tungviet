@@ -10,6 +10,7 @@ import {
   FiImage,
   FiEye,
   FiEyeOff,
+  FiExternalLink,
 } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import Header from '../../components/Header';
@@ -20,6 +21,7 @@ import { useAdminStore, useNotification } from '../../hooks/useAdminStore';
 
 const emptyForm = () => ({
   imageUrl: '',
+  linkUrl: '',
   title: { vi: '', en: '' },
   description: { vi: '', en: '' },
   active: true,
@@ -105,7 +107,7 @@ const WidelyUsedList = () => {
     const kw = keyword.trim().toLowerCase();
     if (!kw) return items;
     return items.filter((it) =>
-      [it.title?.vi, it.title?.en, it.description?.vi, it.description?.en]
+      [it.title?.vi, it.title?.en, it.description?.vi, it.description?.en, it.linkUrl]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
@@ -123,6 +125,7 @@ const WidelyUsedList = () => {
     setEditItem(item);
     setForm({
       imageUrl: item.imageUrl || '',
+      linkUrl: item.linkUrl || '',
       title: { ...item.title },
       description: { ...item.description },
       active: item.active !== false,
@@ -179,6 +182,7 @@ const WidelyUsedList = () => {
       try {
         await adminApi.updateWidelyUsed(item._id, {
           imageUrl: item.imageUrl || '',
+          linkUrl: item.linkUrl || '',
           title: item.title,
           description: item.description,
           active: item.active === false,
@@ -319,8 +323,8 @@ const WidelyUsedList = () => {
 
           <p className="text-[10px] text-gray-500">
             Section <strong>Widely used in</strong> trên trang chủ. Mỗi mục gồm ảnh tròn,
-            tiêu đề và mô tả ngắn (VI/EN). Bật/tắt hoặc đổi tiêu đề section tại
-            Cài đặt giao diện &gt; Nội dung trang chủ.
+            tiêu đề, mô tả ngắn (VI/EN) và link chuyển trang (tuỳ chọn). Bật/tắt hoặc đổi
+            tiêu đề section tại Cài đặt giao diện &gt; Nội dung trang chủ.
           </p>
 
           {loading ? (
@@ -353,6 +357,7 @@ const WidelyUsedList = () => {
                     <th className="px-3 py-2 w-16 text-left">Ảnh</th>
                     <th className="px-3 py-2 text-left">Tiêu đề</th>
                     <th className="px-3 py-2 text-left">Mô tả ngắn</th>
+                    <th className="px-3 py-2 text-left">Link chuyển trang</th>
                     <th className="px-3 py-2 w-20 text-center">Thứ tự</th>
                     <th className="px-3 py-2 w-20 text-center">Hiển thị</th>
                     <th className="px-3 py-2 w-28 text-right">Thao tác</th>
@@ -401,6 +406,22 @@ const WidelyUsedList = () => {
                           <p className="text-xs text-gray-600 max-w-[320px] truncate">
                             {item.description?.vi || item.description?.en || '—'}
                           </p>
+                        </td>
+                        <td className="px-3 py-2">
+                          {item.linkUrl ? (
+                            <a
+                              href={item.linkUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-w-[180px]"
+                              title={item.linkUrl}
+                            >
+                              <FiExternalLink size={12} className="shrink-0" />
+                              <span className="truncate">{item.linkUrl}</span>
+                            </a>
+                          ) : (
+                            <span className="text-xs text-gray-300">—</span>
+                          )}
                         </td>
                         <td className="px-3 py-2">
                           <div className="flex items-center justify-center gap-1">
@@ -563,6 +584,24 @@ const WidelyUsedList = () => {
                     multiline
                     rows={2}
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Link chuyển trang (tuỳ chọn)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.linkUrl || ''}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, linkUrl: e.target.value }))
+                    }
+                    placeholder="VD: /vi/markets hoặc https://example.com"
+                    className="input-field text-xs w-full"
+                  />
+                  <p className="text-[10px] text-gray-400 mt-1">
+                    Đường dẫn nội bộ bắt đầu bằng &quot;/&quot; sẽ mở trong trang; link http(s) sẽ mở tab mới. Để trống nếu không muốn chuyển trang.
+                  </p>
                 </div>
 
                 <label className="flex items-center gap-2 cursor-pointer select-none">

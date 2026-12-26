@@ -14,6 +14,7 @@ import useProductFilters from '../hooks/useProductFilters';
 import useDebounce from '../hooks/useDebounce';
 import { getLocalizedField } from '../utils/i18nField';
 import { SUPPORTED_LOCALES } from '../i18n';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 /**
  * Số SKU tải về tối đa trong 1 lần gọi API. Khi catalog vượt ngưỡng này,
@@ -29,6 +30,7 @@ const LINES_PAGE_SIZE = 12;
 const ProductList = () => {
   const { t, i18n } = useTranslation();
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
+  const { productsHeroImages } = useSiteConfig();
 
   const { values, setParam, clearAll } = useProductFilters();
 
@@ -202,6 +204,13 @@ const ProductList = () => {
     const selectedMarkets = values.market || [];
     const selectedProductLines = values.productLines || [];
     const q = search.trim().toLowerCase();
+    const hasActiveFilters = Boolean(
+      q ||
+        selectedIndustries.length > 0 ||
+        selectedMarkets.length > 0 ||
+        selectedProductLines.length > 0 ||
+        values.category
+    );
 
     // 1. Lọc SKU theo thị trường + ngành hàng + dòng sản phẩm
     //    (Từ khoá KHÔNG lọc ở bước này — xem bước 5.)
@@ -299,6 +308,7 @@ const ProductList = () => {
           skus: countedSkus,
           skuCount: countedSkus.length,
           totalSkuCount: totalByLine.get(String(line._id)) || countedSkus.length,
+          nameMatched,
           // SKU mới nhất / nhiều view nhất — dùng cho sắp xếp
           newestAt: countedSkus.reduce(
             (max, s) => Math.max(max, new Date(s.createdAt || 0).getTime()),
@@ -307,8 +317,10 @@ const ProductList = () => {
           maxViews: countedSkus.reduce((max, s) => Math.max(max, s.viewCount || 0), 0),
         };
       })
-      // Chỉ giữ product line có ít nhất 1 SKU khớp bộ lọc
-      .filter((g) => g.skuCount > 0);
+      // Không có bộ lọc: hiển thị TẤT CẢ product line đang hoạt động, kể cả
+      // nhóm chưa có SKU publish (khớp với danh sách trong admin).
+      // Có bộ lọc/từ khoá: chỉ giữ nhóm có SKU khớp hoặc tên nhóm khớp.
+      .filter((g) => !hasActiveFilters || g.skuCount > 0 || (q && g.nameMatched));
 
     // 4. Lọc theo product line cụ thể (deep-link ?category=)
     if (values.category) {
@@ -455,7 +467,12 @@ const ProductList = () => {
         breadcrumb={breadcrumb}
       />
 
-      <ProductsHero breadcrumb={breadcrumb} title={heroTitle} subtitle={heroSubtitle} />
+      <ProductsHero
+        breadcrumb={breadcrumb}
+        title={heroTitle}
+        subtitle={heroSubtitle}
+        images={productsHeroImages}
+      />
 
       {/* Search band */}
       <section className="bg-slate-50 border-b border-gray-100">

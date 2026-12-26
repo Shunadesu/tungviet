@@ -329,6 +329,10 @@ const MarketTreeList = () => {
   );
 
   const [expandedIds, setExpandedIds] = React.useState(() => new Set());
+  const [editingOrderId, setEditingOrderId] = React.useState(null);
+  const [orderDraft, setOrderDraft] = React.useState('');
+  const [savingOrderId, setSavingOrderId] = React.useState(null);
+  const skipOrderBlurRef = useRef(false);
 
   // Load data on mount
   const loadedRef = useRef(false);
@@ -381,6 +385,44 @@ const MarketTreeList = () => {
       return next;
     });
   }, []);
+
+  const startEditOrder = useCallback((node) => {
+    skipOrderBlurRef.current = false;
+    setEditingOrderId(node._id);
+    setOrderDraft(String(node.order ?? 0));
+  }, []);
+
+  const cancelEditOrder = useCallback(() => {
+    setEditingOrderId(null);
+    setOrderDraft('');
+  }, []);
+
+  const saveOrder = useCallback(
+    async (node, rawValue) => {
+      const parsed = parseInt(rawValue, 10);
+      const nextOrder = Number.isFinite(parsed)
+        ? Math.max(0, parsed)
+        : node.order ?? 0;
+      cancelEditOrder();
+      if (nextOrder === (node.order ?? 0)) return;
+
+      setSavingOrderId(node._id);
+      try {
+        await marketTrees.update(node._id, { order: nextOrder });
+        addNotification('Đã cập nhật thứ tự');
+        marketTrees.invalidateList();
+        marketTrees.fetchAll();
+      } catch (err) {
+        addNotification(
+          err.response?.data?.message || 'Có lỗi xảy ra',
+          'error'
+        );
+      } finally {
+        setSavingOrderId(null);
+      }
+    },
+    [marketTrees, addNotification, cancelEditOrder]
+  );
 
   const handleDelete = useCallback(
     (id) => {
@@ -630,7 +672,45 @@ const MarketTreeList = () => {
                             </button>
                           </td>
                           <td className="px-2 py-2 align-middle text-gray-400 font-mono text-[10px]">
-                            {node.order ?? 0}
+                            {editingOrderId === node._id ? (
+                              <input
+                                autoFocus
+                                type="number"
+                                min={0}
+                                value={orderDraft}
+                                disabled={savingOrderId === node._id}
+                                onChange={(e) => setOrderDraft(e.target.value)}
+                                onBlur={(e) => {
+                                  if (skipOrderBlurRef.current) {
+                                    skipOrderBlurRef.current = false;
+                                    return;
+                                  }
+                                  saveOrder(node, e.target.value);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') e.currentTarget.blur();
+                                  if (e.key === 'Escape') {
+                                    skipOrderBlurRef.current = true;
+                                    cancelEditOrder();
+                                  }
+                                }}
+                                className="input-field w-12 px-1 py-0.5 text-center text-[10px] font-mono"
+                                title="Nhập thứ tự, Enter để lưu, Esc để hủy"
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => startEditOrder(node)}
+                                className="group inline-flex items-center justify-center gap-1 px-1 py-0.5 rounded hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                title="Bấm để sửa thứ tự"
+                              >
+                                <span>{node.order ?? 0}</span>
+                                <FiEdit2
+                                  size={10}
+                                  className="opacity-0 group-hover:opacity-100"
+                                />
+                              </button>
+                            )}
                           </td>
                           <td className="px-2 py-2 align-middle">
                             {node.imageUrl ? (

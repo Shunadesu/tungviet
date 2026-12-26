@@ -31,24 +31,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
 
   if (!markets || markets.length === 0) return null;
 
-  /** Công nghệ của thị trường (sub-document có title/titleEn). */
-  const getTechnologies = (market) =>
-    (Array.isArray(market.technologies) ? market.technologies : [])
-      .filter((tech) => tech && tech.isActive !== false)
-      .map((tech) => getLocalizedField(tech, lang, 'title', 'titleEn'))
-      .filter(Boolean);
-
-  /** Dòng sản phẩm ứng dụng gắn với thị trường. */
-  const getProductLines = (market) =>
-    (Array.isArray(market.productLineEntries) ? market.productLineEntries : [])
-      .map((entry) => entry?.productLineId)
-      .filter((line) => line && line._id)
-      .map((line) => ({
-        _id: line._id,
-        name: getLocalizedField(line, lang, 'name', 'nameEn'),
-      }))
-      .filter((line) => line.name);
-
   const getProductCount = (market) =>
     Number.isFinite(market.productCount) ? market.productCount : 0;
 
@@ -78,18 +60,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                 scope="col"
                 className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap"
               >
-                {t('market.table.technology')}
-              </th>
-              <th
-                scope="col"
-                className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3"
-              >
-                {t('market.table.productLines')}
-              </th>
-              <th
-                scope="col"
-                className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap"
-              >
                 {t('market.table.counts')}
               </th>
               <th scope="col" className="w-12 py-3 pl-3" />
@@ -98,8 +68,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
           <tbody>
             {markets.map((market, index) => {
               const name = getLocalizedField(market, lang, 'title', 'titleEn');
-              const technologies = getTechnologies(market);
-              const productLines = getProductLines(market);
               const productCount = getProductCount(market);
               const appCount = getAppCount(market);
 
@@ -148,52 +116,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                     </Link>
                   </td>
 
-                  <td className="py-3 px-3 align-middle">
-                    {technologies.length > 0 ? (
-                      <div className="flex flex-wrap gap-1 max-w-[220px]">
-                        {technologies.slice(0, 2).map((label) => (
-                          <span
-                            key={label}
-                            className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-50 text-[10px] font-medium text-primary"
-                          >
-                            {label}
-                          </span>
-                        ))}
-                        {technologies.length > 2 && (
-                          <span className="text-[10px] text-slate-400 self-center">
-                            +{technologies.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-slate-300">—</span>
-                    )}
-                  </td>
-
-                  <td className="py-3 px-3 align-middle">
-                    {productLines.length > 0 ? (
-                      <div className="flex flex-col gap-0.5 max-w-[280px]">
-                        {productLines.slice(0, 2).map((line) => (
-                          <Link
-                            key={line._id}
-                            to={`/${lang}/categories/${line._id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-xs text-slate-600 hover:text-primary transition-colors line-clamp-1"
-                          >
-                            {line.name}
-                          </Link>
-                        ))}
-                        {productLines.length > 2 && (
-                          <span className="text-[10px] text-slate-400">
-                            +{productLines.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-slate-300">—</span>
-                    )}
-                  </td>
-
                   <td className="py-3 px-3 align-middle whitespace-nowrap">
                     <div className="flex flex-col items-start gap-1">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-[10px] font-semibold">
@@ -233,8 +155,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
       <div className="md:hidden space-y-3">
         {markets.map((market, index) => {
           const name = getLocalizedField(market, lang, 'title', 'titleEn');
-          const technologies = getTechnologies(market);
-          const productLines = getProductLines(market);
           const productCount = getProductCount(market);
           const appCount = getAppCount(market);
 
@@ -280,43 +200,6 @@ const MarketTable = ({ markets = [], lang = 'vi' }) => {
                   >
                     {name}
                   </Link>
-
-                  {technologies.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {technologies.slice(0, 2).map((label) => (
-                        <span
-                          key={label}
-                          className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-50 text-[10px] font-medium text-primary"
-                        >
-                          {label}
-                        </span>
-                      ))}
-                      {technologies.length > 2 && (
-                        <span className="text-[10px] text-slate-400 self-center">
-                          +{technologies.length - 2}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {productLines.length > 0 && (
-                    <div className="mt-1.5 flex flex-col gap-0.5">
-                      {productLines.slice(0, 2).map((line) => (
-                        <Link
-                          key={line._id}
-                          to={`/${lang}/categories/${line._id}`}
-                          className="text-[11px] text-slate-600 hover:text-primary transition-colors line-clamp-1"
-                        >
-                          {line.name}
-                        </Link>
-                      ))}
-                      {productLines.length > 2 && (
-                        <span className="text-[10px] text-slate-400">
-                          +{productLines.length - 2}
-                        </span>
-                      )}
-                    </div>
-                  )}
 
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-900/85 text-white text-[10px] font-semibold">

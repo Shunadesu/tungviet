@@ -291,6 +291,8 @@ const emptyForm = {
   color: '',
   attributes: {},
   applications: [],
+  benefits: '',
+  benefitsEn: '',
   tdsUrl: '',
   isActive: true,
   isFeatured: false,
@@ -307,6 +309,7 @@ const WEB_STATUS_OPTIONS = [
 const ApplicationEditor = ({ items, onChange }) => {
   const { addNotification } = useNotification();
   const [modal, setModal] = useState({ open: false, index: null, draft: emptyApplication });
+  const [uploading, setUploading] = useState(false);
 
   const openCreate = () => {
     setModal({
@@ -331,8 +334,8 @@ const ApplicationEditor = ({ items, onChange }) => {
     setModal((m) => ({ ...m, draft: { ...m.draft, ...patch } }));
 
   const handleSave = () => {
-    if (!modal.draft.title?.trim()) {
-      addNotification('Vui lòng nhập tiêu đề ứng dụng', 'error');
+    if (!modal.draft.title?.trim() && !modal.draft.titleEn?.trim()) {
+      addNotification('Vui lòng nhập tiêu đề ứng dụng (VI hoặc EN)', 'error');
       return;
     }
     const cleanOrder = Number(modal.draft.order) || 0;
@@ -380,10 +383,12 @@ const ApplicationEditor = ({ items, onChange }) => {
             <thead className="bg-gray-50 text-gray-600">
               <tr>
                 <th className="px-2 py-2 text-left font-medium w-10">#</th>
-                <th className="px-2 py-2 text-left font-medium">Tiêu đề</th>
+                <th className="px-2 py-2 text-left font-medium w-14">Ảnh</th>
+                <th className="px-2 py-2 text-left font-medium">Tiêu đề (VI / EN)</th>
+                <th className="px-2 py-2 text-left font-medium">Mô tả (VI / EN)</th>
                 <th className="px-2 py-2 text-center font-medium w-16">Thứ tự</th>
                 <th className="px-2 py-2 text-center font-medium w-20">Hiển thị</th>
-                <th className="px-2 py-2 text-right font-medium w-32">Thao tác</th>
+                <th className="px-2 py-2 text-right font-medium w-28">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -391,13 +396,41 @@ const ApplicationEditor = ({ items, onChange }) => {
                 <tr key={`app-${idx}`} className="hover:bg-gray-50/50">
                   <td className="px-2 py-2 text-gray-500 align-middle">{idx + 1}</td>
                   <td className="px-2 py-2 align-middle">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        className="w-9 h-9 rounded object-cover border border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded bg-gray-100 flex items-center justify-center text-gray-400">
+                        <FiImage size={13} />
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-2 py-2 align-middle">
                     <div className="font-medium text-gray-800">
                       {item.title || <span className="text-gray-400 italic">(Chưa đặt tên)</span>}
                     </div>
                     {item.titleEn && (
-                      <div className="text-[10px] text-gray-500 truncate max-w-[260px]">
+                      <div className="text-[10px] text-gray-500 truncate max-w-[220px]">
                         {item.titleEn}
                       </div>
+                    )}
+                  </td>
+                  <td className="px-2 py-2 align-middle max-w-[240px]">
+                    {item.description && (
+                      <div className="text-[11px] text-gray-600 truncate" title={item.description}>
+                        {item.description}
+                      </div>
+                    )}
+                    {item.descriptionEn && (
+                      <div className="text-[10px] text-gray-400 truncate" title={item.descriptionEn}>
+                        {item.descriptionEn}
+                      </div>
+                    )}
+                    {!item.description && !item.descriptionEn && (
+                      <span className="text-[10px] text-gray-300">—</span>
                     )}
                   </td>
                   <td className="px-2 py-2 align-middle text-center text-gray-700">
@@ -447,10 +480,30 @@ const ApplicationEditor = ({ items, onChange }) => {
         size="lg"
       >
         <div className="space-y-3">
+          <ImageUploadField
+            label="Ảnh ứng dụng"
+            value={modal.draft.imageUrl || ''}
+            onChange={(url) => updateDraft({ imageUrl: url })}
+            onUpload={async (file) => {
+              setUploading(true);
+              try {
+                const res = await adminApi.uploadImage(file);
+                const url = res?.data?.url || res?.data?.data?.url || '';
+                if (url) updateDraft({ imageUrl: url });
+                else addNotification('Upload ảnh thất bại', 'error');
+              } catch {
+                addNotification('Upload ảnh thất bại', 'error');
+              } finally {
+                setUploading(false);
+              }
+            }}
+            uploading={uploading}
+            compact
+          />
           <div className="grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-xs font-medium mb-1 text-gray-700">
-                Tiêu đề <span className="text-red-500">*</span>
+                Tiêu đề (VI) <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -463,7 +516,7 @@ const ApplicationEditor = ({ items, onChange }) => {
             </div>
             <div>
               <label className="block text-xs font-medium mb-1 text-gray-700">
-                Tiêu đề tiếng Anh
+                Tiêu đề (EN)
               </label>
               <input
                 type="text"
@@ -471,6 +524,32 @@ const ApplicationEditor = ({ items, onChange }) => {
                 onChange={(e) => updateDraft({ titleEn: e.target.value })}
                 className="input-field text-xs"
                 placeholder="English title"
+              />
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-2">
+            <div>
+              <label className="block text-xs font-medium mb-1 text-gray-700">
+                Mô tả (VI)
+              </label>
+              <textarea
+                rows={3}
+                value={modal.draft.description || ''}
+                onChange={(e) => updateDraft({ description: e.target.value })}
+                className="input-field text-xs"
+                placeholder="Mô tả ngắn tiếng Việt"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1 text-gray-700">
+                Mô tả (EN)
+              </label>
+              <textarea
+                rows={3}
+                value={modal.draft.descriptionEn || ''}
+                onChange={(e) => updateDraft({ descriptionEn: e.target.value })}
+                className="input-field text-xs"
+                placeholder="Short English description"
               />
             </div>
           </div>
@@ -1305,6 +1384,8 @@ const ProductForm = () => {
               ...(typeof a === 'object' && a !== null ? a : { title: String(a || '') }),
             }))
           : [],
+        benefits: Array.isArray(product.benefits) ? product.benefits.join('\n') : '',
+        benefitsEn: Array.isArray(product.benefitsEn) ? product.benefitsEn.join('\n') : '',
         tdsUrl: product.tdsUrl || '',
         isActive: product.isActive !== false,
         isFeatured: product.isFeatured === true,
@@ -1344,6 +1425,14 @@ const ProductForm = () => {
         applications: (formData.applications || []).filter(
           (a) => a && (a.title || a.titleEn)
         ),
+        benefits: String(formData.benefits || '')
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean),
+        benefitsEn: String(formData.benefitsEn || '')
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean),
         industries: (formData.industries || []).filter(Boolean),
         productLines: (formData.productLines || []).filter(Boolean),
         marketIds: (formData.marketIds || []).filter(Boolean),
@@ -1755,6 +1844,42 @@ const ProductForm = () => {
               items={formData.applications || []}
               onChange={(next) => setFormData({ ...formData, applications: next })}
             />
+
+            {/* Properties / Đặc tính (song ngữ) */}
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-gray-700">
+                Properties / Đặc tính (VI / EN)
+              </label>
+              <p className="text-[10px] text-gray-500 mb-2">
+                Mỗi dòng là một đặc tính hiển thị trên trang chi tiết sản phẩm. Nếu để trống tiếng Anh, client sẽ dùng lại tiếng Việt.
+              </p>
+              <div className="grid md:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium mb-1 text-gray-600">
+                    Tiếng Việt
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={formData.benefits || ''}
+                    onChange={(e) => setFormData({ ...formData, benefits: e.target.value })}
+                    className="input-field text-xs"
+                    placeholder={'Cải thiện độ cứng\nĐộ bóng tốt'}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium mb-1 text-gray-600">
+                    English
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={formData.benefitsEn || ''}
+                    onChange={(e) => setFormData({ ...formData, benefitsEn: e.target.value })}
+                    className="input-field text-xs"
+                    placeholder={'Improves hardness\nGood gloss'}
+                  />
+                </div>
+              </div>
+            </div>
 
             {/* TDS File — thiết kế lớn hơn */}
             <div>

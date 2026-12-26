@@ -27,7 +27,7 @@ import { SUPPORTED_LOCALES } from '../i18n';
 import { sanitizeHtml } from '../utils/sanitize';
 import { htmlToText } from '../utils/html';
 import { getLocalizedField } from '../utils/i18nField';
-import { getApplicationLabels } from '../utils/productApplications';
+import { getApplicationItems } from '../utils/productApplications';
 import { buildProductJsonLd } from '../utils/jsonLd';
 
 const LEGACY_COLUMNS = [
@@ -187,7 +187,14 @@ const ProductDetail = () => {
   const safeDescription = product.description ? sanitizeHtml(product.description) : '';
   // `applications` là mảng sub-document { title, titleEn, ... } — không thể
   // render trực tiếp, phải chuẩn hóa về danh sách chuỗi đã bản địa hoá.
-  const applicationLabels = getApplicationLabels(product.applications, lang);
+  const applicationItems = getApplicationItems(product.applications, lang);
+  // Ưu tiên bản tiếng Anh nếu có, fallback về tiếng Việt cho dữ liệu cũ.
+  const propertyItems =
+    lang === 'en' && Array.isArray(product.benefitsEn) && product.benefitsEn.length > 0
+      ? product.benefitsEn
+      : Array.isArray(product.benefits)
+      ? product.benefits
+      : [];
   // `marketIds` có thể là ObjectId hoặc object đã populate { _id, title, titleEn }.
   // Chuẩn hoá về object để hiển thị tên; tra cứu từ danh sách thị trường khi cần.
   const marketLabels = (Array.isArray(product.marketIds) ? product.marketIds : [])
@@ -374,12 +381,12 @@ const ProductDetail = () => {
               </div>
             )}
 
-            {/* Benefits */}
-            {product.benefits && product.benefits.length > 0 && (
+            {/* Properties */}
+            {propertyItems.length > 0 && (
               <div className="card p-5">
-                <h3 className="heading-eyebrow mb-4">{t('product.benefits')}</h3>
+                <h3 className="heading-eyebrow mb-4">{t('product.properties')}</h3>
                 <ul className="space-y-2.5">
-                  {product.benefits.map((benefit, i) => (
+                  {propertyItems.map((benefit, i) => (
                     <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
                       <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary-100 text-primary flex items-center justify-center mt-0.5">
                         <FiCheck size={12} />
@@ -392,17 +399,36 @@ const ProductDetail = () => {
             )}
 
             {/* Applications */}
-            {applicationLabels.length > 0 && (
+            {applicationItems.length > 0 && (
               <div className="card p-5">
                 <h3 className="heading-eyebrow mb-4">{t('product.applications')}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {applicationLabels.map((label, i) => (
-                    <span
-                      key={`${label}-${i}`}
-                      className="badge-primary !text-xs"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {applicationItems.map((app, i) => (
+                    <div
+                      key={i}
+                      className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3"
                     >
-                      {label}
-                    </span>
+                      {app.imageUrl && (
+                        <img
+                          src={app.imageUrl}
+                          alt={app.title || ''}
+                          loading="lazy"
+                          className="w-12 h-12 shrink-0 rounded-lg object-cover bg-white border border-slate-100"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        {app.title && (
+                          <p className="text-sm font-semibold text-slate-900 leading-snug">
+                            {app.title}
+                          </p>
+                        )}
+                        {app.description && (
+                          <p className="mt-1 text-xs text-slate-500 leading-relaxed line-clamp-3">
+                            {app.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>

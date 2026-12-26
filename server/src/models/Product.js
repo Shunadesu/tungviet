@@ -117,6 +117,15 @@ const productSchema = new mongoose.Schema({
     type: [productApplicationSubSchema],
     default: [],
   },
+  // Đặc tính / properties của sản phẩm (song ngữ, thay cho field benefits cũ).
+  benefits: {
+    type: [String],
+    default: [],
+  },
+  benefitsEn: {
+    type: [String],
+    default: [],
+  },
   gallery: {
     type: [productImageSubSchema],
     default: [],

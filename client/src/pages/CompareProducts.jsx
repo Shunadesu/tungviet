@@ -83,7 +83,7 @@ const CompareProducts = () => {
     { key: 'acidValue', type: 'text', label: t('compare.fields.acidValue') },
     { key: 'color', type: 'text', label: t('compare.fields.color') },
     { key: 'applications', type: 'applications', label: t('compare.fields.applications') },
-    { key: 'benefits', type: 'list', label: t('compare.fields.benefits') },
+    { key: 'benefits', type: 'list', label: t('product.properties') },
     { key: 'targetAudience', type: 'text', label: t('compare.fields.targetAudience') },
   ];
 
@@ -137,10 +137,17 @@ const CompareProducts = () => {
       );
     }
     if (field.type === 'list') {
-      if (!Array.isArray(v) || v.length === 0) return <span className="text-gray-400">—</span>;
+      const list =
+        field.key === 'benefits' &&
+        lang === 'en' &&
+        Array.isArray(product.benefitsEn) &&
+        product.benefitsEn.length > 0
+          ? product.benefitsEn
+          : v;
+      if (!Array.isArray(list) || list.length === 0) return <span className="text-gray-400">—</span>;
       return (
         <ul className="space-y-1 text-sm text-slate-700">
-          {v.map((line, i) => (
+          {list.map((line, i) => (
             <li key={i} className="flex gap-1.5">
               <span className="text-primary">•</span>
               <span>{line}</span>

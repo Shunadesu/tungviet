@@ -142,6 +142,14 @@ export const updateFooter = async (req, res, next) => {
 
 const trimText = (v, max) =>
   typeof v === 'string' ? v.slice(0, max) : '';
+const sanitizeLinkUrl = (v) => {
+  const url = trimText(v, 500).trim();
+  if (!url) return '';
+  if (url.startsWith('/') && !url.startsWith('//')) return url;
+  if (/^https?:\/\//i.test(url)) return url;
+  if (/^(mailto:|tel:)/i.test(url)) return url;
+  return '';
+};
 const localePair = (v, max) => ({
   vi: trimText(v?.vi, max),
   en: trimText(v?.en, max),
@@ -248,6 +256,63 @@ export const reorderHeroSlides = async (req, res, next) => {
     }
     const config = await siteConfigService.reorderHeroSlides(order);
     return apiResponse.ok(res, toAbsoluteUploadUrls(config.heroSlides), 'Sắp xếp slide thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ── Ảnh hero trang Sản phẩm ──────────────────────────────────────────── */
+
+const sanitizeProductsHeroImage = (body = {}) => {
+  const imageUrl = trimText(body.imageUrl, 500).trim();
+  if (!imageUrl) {
+    throw AppError.badRequest('imageUrl là bắt buộc', 'INVALID_FIELD');
+  }
+  if (!/^https?:\/\//i.test(imageUrl) && !imageUrl.startsWith('/uploads/')) {
+    throw AppError.badRequest('imageUrl phải là URL http(s) hoặc đường dẫn /uploads/', 'INVALID_FIELD');
+  }
+  return {
+    imageUrl,
+    alt: trimText(body.alt, 200),
+    active: body.active === false ? false : true,
+  };
+};
+
+export const getProductsHeroImages = async (req, res, next) => {
+  try {
+    const items = await siteConfigService.getProductsHeroImages();
+    return apiResponse.ok(res, toAbsoluteUploadUrls(items));
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const addProductsHeroImage = async (req, res, next) => {
+  try {
+    const payload = sanitizeProductsHeroImage(req.body || {});
+    const created = await siteConfigService.addProductsHeroImage(payload);
+    return apiResponse.created(res, toAbsoluteUploadUrls(created), 'Thêm ảnh hero thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateProductsHeroImage = async (req, res, next) => {
+  try {
+    const payload = sanitizeProductsHeroImage(req.body || {});
+    const updated = await siteConfigService.updateProductsHeroImage(req.params.id, payload);
+    if (!updated) throw AppError.notFound('Không tìm thấy ảnh hero');
+    return apiResponse.ok(res, toAbsoluteUploadUrls(updated), 'Cập nhật ảnh hero thành công');
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteProductsHeroImage = async (req, res, next) => {
+  try {
+    const removed = await siteConfigService.removeProductsHeroImage(req.params.id);
+    if (!removed) throw AppError.notFound('Không tìm thấy ảnh hero');
+    return apiResponse.ok(res, null, 'Xoá ảnh hero thành công');
   } catch (err) {
     next(err);
   }
@@ -393,30 +458,6 @@ export const updateFastFacts = async (req, res, next) => {
     const facts = Array.isArray(req.body) ? req.body : [];
     const config = await siteConfigService.updateFastFacts(facts);
     return apiResponse.ok(res, config.fastFacts, 'Cập nhật fast facts thành công');
-  } catch (err) {
-    next(err);
-  }
-};
-
-/**
- * Cập nhật ảnh tư liệu cho các mốc lịch sử (chỉ ảnh, mốc do client/admin hard-code).
- * Body: [{ year: '2011', imageUrl: '/uploads/...' }, ...]
- */
-export const updateAboutHistory = async (req, res, next) => {
-  try {
-    const items = Array.isArray(req.body) ? req.body : [];
-    const sanitized = items
-      .filter((it) => it && typeof it.year === 'string' && it.year.trim())
-      .map((it) => ({
-        year: it.year.trim().slice(0, 20),
-        imageUrl: typeof it.imageUrl === 'string' ? it.imageUrl.trim().slice(0, 500) : '',
-      }));
-    const config = await siteConfigService.updateAboutHistory(sanitized);
-    return apiResponse.ok(
-      res,
-      toAbsoluteUploadUrls(config.aboutHistory),
-      'Cập nhật ảnh tư liệu thành công'
-    );
   } catch (err) {
     next(err);
   }
@@ -771,6 +812,7 @@ export const updateStrengths = async (req, res, next) => {
 
 const sanitizeWidelyUsedItem = (body = {}) => ({
   imageUrl: trimText(body.imageUrl, 500),
+  linkUrl: sanitizeLinkUrl(body.linkUrl),
   title: localePair(body.title, 200),
   description: localePair(body.description, 300),
   active: body.active === false ? false : true,

@@ -81,16 +81,6 @@ const aboutSlideSchema = new mongoose.Schema(
   { _id: true, timestamps: true }
 );
 
-// Ảnh tư liệu cho từng mốc lịch sử trên trang Giới thiệu.
-// Danh sách mốc (năm) là cố định ở code admin/client; ở đây chỉ lưu ảnh theo năm.
-const aboutHistoryImageSchema = new mongoose.Schema(
-  {
-    year: { type: String, required: true, trim: true },
-    imageUrl: { type: String, default: '' },
-  },
-  { _id: false }
-);
-
 // Section "Giới thiệu công ty" trên trang About: 2 ảnh + eyebrow/title/đoạn văn song ngữ.
 const aboutCompanyParagraphSchema = new mongoose.Schema(
   {
@@ -243,6 +233,7 @@ const testimonialSchema = new mongoose.Schema(
 const widelyUsedItemSchema = new mongoose.Schema(
   {
     imageUrl: { type: String, default: '' },
+    linkUrl: { type: String, default: '' },
     title: {
       vi: { type: String, trim: true, default: '' },
       en: { type: String, trim: true, default: '' },
@@ -473,6 +464,18 @@ const appearanceSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Ảnh cho khung "HERO PRODUCT IMAGE" trên trang /products.
+// Admin có thể thêm / sửa / xoá nhiều ảnh; ảnh active đầu tiên hiển thị trên client.
+const productsHeroImageSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, required: true, trim: true },
+    alt: { type: String, trim: true, default: '' },
+    order: { type: Number, default: 0 },
+    active: { type: Boolean, default: true },
+  },
+  { _id: true, timestamps: true }
+);
+
 const siteConfigSchema = new mongoose.Schema(
   {
     _id: {
@@ -483,8 +486,8 @@ const siteConfigSchema = new mongoose.Schema(
     logoUrl: { type: String, default: null },
     logoFilename: { type: String, default: null },
     heroSlides: { type: [heroSlideSchema], default: [] },
+    productsHeroImages: { type: [productsHeroImageSchema], default: [] },
     aboutSlides: { type: [aboutSlideSchema], default: [] },
-    aboutHistory: { type: [aboutHistoryImageSchema], default: [] },
     about: {
       intro: {
         vi: { type: String, default: '' },

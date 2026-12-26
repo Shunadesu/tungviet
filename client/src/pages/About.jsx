@@ -424,34 +424,6 @@ function HistorySection({ content, history }) {
                   )}
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.text}</p>
                 </motion.div>
-
-                {/* Ảnh tư liệu đối diện — thay `image` trong data để hiện ảnh thật */}
-                <motion.div
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT }}
-                  className={`mt-4 md:row-start-1 md:mt-0 ${
-                    onRight ? 'md:col-start-1' : 'md:col-start-2'
-                  }`}
-                >
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.imageAlt || item.title || ''}
-                      className="h-32 w-full rounded-xl object-cover ring-1 ring-primary-100 md:h-40"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div
-                      className="hidden h-40 w-full items-center justify-center rounded-xl bg-primary-100/70 text-xs font-medium tracking-wide text-primary-800/60 md:flex"
-                      aria-hidden="true"
-                    >
-                      {content.historyImageLabel || 'Ảnh tư liệu'}
-                    </div>
-                  )}
-                </motion.div>
               </li>
             );
           })}
@@ -461,33 +433,10 @@ function HistorySection({ content, history }) {
   );
 }
 
-// ── Section 6: Contact (full-width design image) ─────────────────────────────
-// Section này hiển thị bằng ảnh thiết kế full-bleed (tràn viền):
-//   - Desktop: /page/gioithieu/thongtinlienhe.png      (1774x887  — tỉ lệ 2:1)
-//   - Mobile : /page/gioithieu/thongtinlienhe-mobile.png (1086x1448 — tỉ lệ 3:4)
-function ContactSection({ content }) {
-  return (
-    <section className="relative w-full bg-white" aria-label={content.contactTitle}>
-      <picture>
-        <source media="(max-width: 767px)" srcSet="/page/gioithieu/thongtinlienhe-mobile.png" />
-        <img
-          src="/page/gioithieu/thongtinlienhe.png"
-          alt={content.contactTitle}
-          width={1774}
-          height={887}
-          className="block w-full h-auto"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    </section>
-  );
-}
-
 // ── Main About Page ──────────────────────────────────────────────────────────
 const About = () => {
   const { i18n } = useTranslation();
-  const { aboutSlides, about, aboutHistory, loading } = useSiteConfig();
+  const { aboutSlides, about, loading } = useSiteConfig();
   const lang = SUPPORTED_LOCALES.includes(i18n.language) ? i18n.language : 'vi';
   const content = aboutCompany[lang] || aboutCompany.vi;
 
@@ -559,16 +508,7 @@ const About = () => {
       }
     : content.fields;
 
-  // Ghép ảnh tư liệu admin upload (SiteConfig) vào từng mốc theo năm.
-  const historyImages = new Map(
-    (aboutHistory || [])
-      .filter((item) => item?.year && item?.imageUrl)
-      .map((item) => [String(item.year), item.imageUrl])
-  );
-  const history = content.history.map((item) => ({
-    ...item,
-    image: historyImages.get(item.year) || item.image,
-  }));
+  const history = content.history;
 
   return (
     <motion.div
@@ -591,7 +531,6 @@ const About = () => {
           <CompanyIntroSection company={company} />
           <FieldsSection fields={fields} />
           <HistorySection content={content} history={history} />
-          <ContactSection content={content} />
         </>
       )}
     </motion.div>

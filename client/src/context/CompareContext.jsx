@@ -58,6 +58,7 @@ export const CompareProvider = ({ children, onMaxReached }) => {
           price: product.price || 0,
           priceVisible: product.priceVisible !== false,
           benefits: product.benefits || [],
+          benefitsEn: product.benefitsEn || [],
           applications: product.applications || [],
           targetAudience: product.targetAudience || '',
           tdsUrl: product.tdsUrl || null,
@@ -107,6 +108,7 @@ export const CompareProvider = ({ children, onMaxReached }) => {
           acidValue: product.acidValue || null,
           color: product.color || null,
           benefits: product.benefits || [],
+          benefitsEn: product.benefitsEn || [],
           applications: product.applications || [],
         },
       ];

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiImage } from 'react-icons/fi';
+import { FiArrowUpRight, FiImage } from 'react-icons/fi';
 import SectionHeader, { HOME_HEADER_PROPS } from './SectionHeader';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { SUPPORTED_LOCALES } from '../i18n';
@@ -10,8 +11,10 @@ import useHomeSection from '../hooks/useHomeSection';
  * WidelyUsedSection - lưới ứng dụng "Widely used in" trên trang chủ.
  *
  * Dữ liệu lấy từ /public/site-config (quản lý tại Admin > Widely used in).
- * Mỗi ô gồm ảnh tròn, tên ứng dụng và mô tả ngắn. Desktop hiển thị lưới nhiều
- * cột; mobile là dải vuốt ngang (scroll-snap).
+ * Mỗi ô gồm ảnh tròn, tên ứng dụng và mô tả ngắn. Nếu admin nhập link chuyển
+ * trang, bấm vào ô sẽ điều hướng tới link đó (đường dẫn nội bộ dùng router,
+ * link ngoài mở tab mới). Desktop hiển thị lưới nhiều cột; mobile là dải vuốt
+ * ngang (scroll-snap).
  */
 
 // Hiệu ứng trượt lên nhẹ nhàng, so le từng ô khi section lọt vào khung nhìn.
@@ -29,42 +32,75 @@ const itemVariants = {
   },
 };
 
-const WidelyUsedItem = ({ item, className = '' }) => (
-  <motion.div
-    variants={itemVariants}
-    whileHover={{ y: -4 }}
-    className={`flex flex-col items-center text-center ${className}`}
-  >
-    <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
-      {item.imageUrl ? (
-        <img
-          src={item.imageUrl}
-          alt={item.title || ''}
-          loading="lazy"
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-        />
-      ) : (
-        <div className="flex flex-col items-center gap-1.5 text-slate-400">
-          <FiImage size={22} />
-          <span className="text-[11px] tracking-[0.2em] uppercase">Photo</span>
-        </div>
+const WidelyUsedItem = ({ item, className = '' }) => {
+  const link = (item.linkUrl || '').trim();
+  const isInternal = link.startsWith('/') && !link.startsWith('//');
+
+  const content = (
+    <>
+      <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
+        {item.imageUrl ? (
+          <img
+            src={item.imageUrl}
+            alt={item.title || ''}
+            loading="lazy"
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-1.5 text-slate-400">
+            <FiImage size={22} />
+            <span className="text-[11px] tracking-[0.2em] uppercase">Photo</span>
+          </div>
+        )}
+      </div>
+      {item.title && (
+        <p
+          className={`mt-4 flex items-center justify-center gap-1 text-base font-bold text-primary leading-snug line-clamp-2 ${
+            link ? 'group-hover:underline' : ''
+          }`}
+        >
+          <span>{item.title}</span>
+          {link && <FiArrowUpRight size={14} className="shrink-0" />}
+        </p>
       )}
-    </div>
-    {item.title && (
-      <p className="mt-4 text-base font-bold text-primary leading-snug line-clamp-2">
-        {item.title}
-      </p>
-    )}
-    {item.description && (
-      <p className="mt-1.5 text-sm text-slate-500 leading-relaxed line-clamp-2 max-w-[220px]">
-        {item.description}
-      </p>
-    )}
-  </motion.div>
-);
+      {item.description && (
+        <p className="mt-1.5 text-sm text-slate-500 leading-relaxed line-clamp-2 max-w-[220px]">
+          {item.description}
+        </p>
+      )}
+    </>
+  );
+
+  const innerClass = 'group flex w-full flex-col items-center text-center';
+
+  return (
+    <motion.div
+      variants={itemVariants}
+      whileHover={{ y: -4 }}
+      className={`flex flex-col items-center text-center ${className}`}
+    >
+      {isInternal ? (
+        <Link to={link} className={innerClass}>
+          {content}
+        </Link>
+      ) : link ? (
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={innerClass}
+        >
+          {content}
+        </a>
+      ) : (
+        <div className={innerClass}>{content}</div>
+      )}
+    </motion.div>
+  );
+};
 
 const WidelyUsedSection = () => {
   const { i18n } = useTranslation();

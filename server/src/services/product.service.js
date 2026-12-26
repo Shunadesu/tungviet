@@ -173,6 +173,11 @@ export const parseBenefitsText = (text) => {
     .filter((line) => line.length > 0);
 };
 
+export const sanitizeBenefits = (list = []) =>
+  (Array.isArray(list) ? list : [])
+    .map((line) => String(line || '').trim())
+    .filter(Boolean);
+
 export const sanitizeApplications = (list = []) =>
   (Array.isArray(list) ? list : [])
     .filter((s) => s && (s.title || s.titleEn))
@@ -525,12 +530,32 @@ export const productService = {
       nameMatchedIds = cats.map((c) => String(c._id));
     }
 
-    const lineIds = Array.from(
+    const hasFilters = Boolean(
+      search ||
+        industries ||
+        market ||
+        technology ||
+        application ||
+        softeningPoint ||
+        mainTree ||
+        productLine
+    );
+
+    let lineIds = Array.from(
       new Set([
         ...matchingMap.keys(),
         ...nameMatchedIds,
       ])
     ).filter((id) => totalMap.has(id) || matchingMap.has(id));
+
+    // Không có bộ lọc: hiển thị TẤT CẢ product line đang hoạt động, kể cả
+    // nhóm chưa có SKU publish (khớp với danh sách trong admin).
+    if (!hasFilters) {
+      const activeCategories = await Category.find({ isActive: true })
+        .select('_id')
+        .lean();
+      lineIds = activeCategories.map((c) => String(c._id));
+    }
 
     if (lineIds.length === 0) {
       return { items: [], pagination: buildPagination(page, limit, 0) };
@@ -560,17 +585,6 @@ export const productService = {
       .populate('mainTree', 'name nameEn slug')
       .lean();
 
-    const hasFilters = Boolean(
-      search ||
-        industries ||
-        market ||
-        technology ||
-        application ||
-        softeningPoint ||
-        mainTree ||
-        productLine
-    );
-
     const groups = categories
       .map((cat) => {
         const id = String(cat._id);
@@ -590,7 +604,7 @@ export const productService = {
           maxViews: matching?.maxViews ?? total?.maxViews ?? 0,
         };
       })
-      .filter((g) => (hasFilters ? g.matchingSkuCount > 0 : g.skuCount > 0));
+      .filter((g) => !hasFilters || g.matchingSkuCount > 0);
 
     // Sắp xếp theo nhóm.
     const nameOf = (cat) => `${cat.name || ''} ${cat.nameEn || ''}`.trim().toLowerCase();
@@ -808,6 +822,7 @@ export const productService = {
       acidValue = '',
       color = '',
       benefits = [],
+      benefitsEn = [],
       applications = [],
       tdsUrl = '',
       attributes = {},
@@ -868,7 +883,8 @@ export const productService = {
       softeningPoint,
       acidValue,
       color,
-      benefits,
+      benefits: sanitizeBenefits(benefits),
+      benefitsEn: sanitizeBenefits(benefitsEn),
       applications: sanitizedApplications,
       tdsUrl,
       attributes: sanitizedAttributes,
@@ -894,7 +910,7 @@ export const productService = {
       'productCode', 'name', 'nameEn', 'description', 'descriptionEn', 'imageUrl',
       'gallery', 'industries', 'productLines', 'marketIds', 'marketEntries',
       'price', 'priceVisible',
-      'webStatus', 'targetAudience', 'softeningPoint', 'acidValue', 'color', 'benefits',
+      'webStatus', 'targetAudience', 'softeningPoint', 'acidValue', 'color', 'benefits', 'benefitsEn',
       'applications', 'tdsUrl', 'attributes', 'isActive', 'isFeatured', 'isNew', 'displayOrder',
     ];
     const updateData = {};
@@ -922,6 +938,8 @@ export const productService = {
           updateData.productLines = Array.isArray(payload.productLines)
             ? payload.productLines.filter(Boolean).map(String)
             : [];
+        } else if (field === 'benefits' || field === 'benefitsEn') {
+          updateData[field] = sanitizeBenefits(payload[field]);
         } else if (field === 'applications') {
           updateData.applications = sanitizeApplications(payload.applications);
         } else if (field === 'gallery') {

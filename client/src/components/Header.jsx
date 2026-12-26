@@ -147,11 +147,11 @@ const ProductsDropdown = ({ onClose, lang, mainTrees, categories, loading }) => 
 
 // ─── Markets Dropdown ─────────────────────────────────────────────────────────
 const MarketsDropdown = ({ onClose, lang, markets, marketsLoading }) => {
-  const visibleMarkets = (markets || []).slice(0, 6);
+  const visibleMarkets = markets || [];
 
   return (
     <>
-      <div className="p-5">
+      <div className="p-5 max-h-[min(70vh,600px)] overflow-y-auto">
         {marketsLoading ? (
         <div className="flex items-center justify-center py-10">
           <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-primary mx-auto" />

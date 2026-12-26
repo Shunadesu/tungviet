@@ -28,6 +28,7 @@ import {
   FiBriefcase,
   FiInbox,
   FiDroplet,
+  FiImage,
 } from 'react-icons/fi';
 import { GiPlantRoots } from 'react-icons/gi';
 import { useEffect } from 'react';
@@ -168,6 +169,14 @@ const interfaceMenu = {
         { type: 'item', key: 'partners', label: 'Logo đối tác / khách hàng', path: '/partners', icon: <FiFileText size={14} /> },
         { type: 'item', key: 'quote', label: 'Báo giá (hiển thị)', path: '/quote-section', icon: <FiMessageSquare size={14} /> },
         { type: 'item', key: 'tds-downloads', label: 'Lượt tải TDS', path: '/tds-downloads', icon: <FiDownload size={14} /> },
+      ],
+    },
+    {
+      type: 'group',
+      key: 'products-page',
+      label: 'Trang sản phẩm',
+      children: [
+        { type: 'item', key: 'products-hero', label: 'Ảnh hero sản phẩm', path: '/settings/appearance/products-hero', icon: <FiImage size={14} /> },
       ],
     },
     {

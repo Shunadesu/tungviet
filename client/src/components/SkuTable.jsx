@@ -77,8 +77,8 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => 
   );
 
   // Nhãn hiển thị của từng cột thông số. Chế độ `compact` (danh sách SKU) bỏ
-  // hết thông số kỹ thuật — chỉ giữ mã, tên, giá, thao tác; thông số đầy đủ
-  // nằm ở trang chi tiết sản phẩm.
+  // hết thông số kỹ thuật và cột giá — chỉ giữ mã, tên, thao tác; thông số
+  // đầy đủ nằm ở trang chi tiết sản phẩm.
   const specs = compact
     ? []
     : activeColumns.length
@@ -110,9 +110,11 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => 
                   {spec.label}
                 </th>
               ))}
-              <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap">
-                {t('product.price')}
-              </th>
+              {!compact && (
+                <th className="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 px-3 whitespace-nowrap">
+                  {t('product.price')}
+                </th>
+              )}
               <th className="text-right text-[11px] font-semibold uppercase tracking-wider text-gray-500 py-3 pl-3">
                 {t('product.skuActions')}
               </th>
@@ -120,7 +122,7 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => 
           </thead>
           <tbody>
             {skus.map((sku, index) => {
-              const priceLabel = formatPrice(sku, lang);
+              const priceLabel = compact ? null : formatPrice(sku, lang);
               return (
                 <motion.tr
                   key={sku._id}
@@ -169,13 +171,15 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => 
                       {formatSpecValue(sku, spec) || '—'}
                     </td>
                   ))}
-                  <td className="py-3 px-3 align-middle text-xs font-semibold text-slate-900 whitespace-nowrap">
-                    {priceLabel || (
-                      <span className="font-normal text-primary">
-                        {t('product.contactUs')}
-                      </span>
-                    )}
-                  </td>
+                  {!compact && (
+                    <td className="py-3 px-3 align-middle text-xs font-semibold text-slate-900 whitespace-nowrap">
+                      {priceLabel || (
+                        <span className="font-normal text-primary">
+                          {t('product.contactUs')}
+                        </span>
+                      )}
+                    </td>
+                  )}
                   <td className="py-3 pl-3 align-middle whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
                       {sku.tdsUrl && (
@@ -214,7 +218,7 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => 
       {/* ── Mobile: card ───────────────────────────────────────────────── */}
       <div className="md:hidden space-y-3">
         {skus.map((sku, index) => {
-          const priceLabel = formatPrice(sku, lang);
+          const priceLabel = compact ? null : formatPrice(sku, lang);
           const specEntries = specs
             .map((spec) => ({ ...spec, value: formatSpecValue(sku, spec) }))
             .filter((spec) => spec.value);
@@ -269,12 +273,14 @@ const SkuTable = ({ skus = [], lang = 'vi', columns = [], compact = false }) => 
                 </div>
               )}
 
-              <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
-                <span className="text-xs font-semibold text-slate-900 whitespace-nowrap">
-                  {priceLabel || (
-                    <span className="font-normal text-primary">{t('product.contactUs')}</span>
-                  )}
-                </span>
+              <div className={`flex items-center gap-2 mt-3 pt-3 border-t border-gray-100 ${compact ? 'justify-end' : 'justify-between'}`}>
+                {!compact && (
+                  <span className="text-xs font-semibold text-slate-900 whitespace-nowrap">
+                    {priceLabel || (
+                      <span className="font-normal text-primary">{t('product.contactUs')}</span>
+                    )}
+                  </span>
+                )}
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {sku.tdsUrl && (
                     <a

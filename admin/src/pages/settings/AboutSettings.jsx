@@ -6,6 +6,12 @@ import { useNotification } from '../../context/NotificationContext';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
+const toImageUrl = (url) => {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${API_BASE_URL}${url}`;
+};
+
 const emptyAboutSlide = () => ({ imageUrl: '', title: { vi: '', en: '' }, subtitle: { vi: '', en: '' }, active: true });
 
 // ── Tab 1: About Slides ────────────────────────────────────────────────────────
@@ -689,154 +695,6 @@ function FieldsTab({ about, onReload }) {
   );
 }
 
-// ── Tab 5: Ảnh tư liệu lịch sử ────────────────────────────────────────────────
-// Danh sách mốc cố định (khớp với client/src/data/aboutCompany.js).
-// Admin chỉ được thay ảnh, không sửa năm/tiêu đề/mô tả.
-const HISTORY_MILESTONES = [
-  { year: '2011', title: 'Thành lập' },
-  { year: '2013', title: 'Mở rộng' },
-  { year: '2016', title: 'Đổi mới' },
-  { year: '2020', title: 'Vươn ra quốc tế' },
-  { year: '2021', title: 'Tăng công suất' },
-  { year: '2025', title: 'Phát triển' },
-];
-
-const toImageUrl = (url) => {
-  if (!url) return '';
-  if (/^https?:\/\//i.test(url)) return url;
-  return `${API_BASE_URL}${url}`;
-};
-
-function HistoryImagesTab({ history, onReload }) {
-  const { addNotification } = useNotification();
-  const [images, setImages] = useState(() => {
-    const map = {};
-    (history || []).forEach((h) => {
-      if (h?.year && h?.imageUrl) map[h.year] = h.imageUrl;
-    });
-    return map;
-  });
-  const [uploadingYear, setUploadingYear] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const fileInputRefs = useRef({});
-
-  const handleFileChange = async (year, e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      addNotification('Chỉ chấp nhận file ảnh', 'error');
-      return;
-    }
-    setUploadingYear(year);
-    try {
-      const res = await adminApi.uploadImage(file);
-      const url = res?.data?.data?.url;
-      if (url) {
-        setImages((prev) => ({ ...prev, [year]: url }));
-        addNotification(`Upload ảnh mốc ${year} thành công`);
-      }
-    } catch (err) {
-      addNotification(err.response?.data?.message || 'Upload ảnh thất bại', 'error');
-    } finally {
-      setUploadingYear(null);
-    }
-  };
-
-  const handleClear = (year) => {
-    setImages((prev) => {
-      const next = { ...prev };
-      delete next[year];
-      return next;
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      const payload = HISTORY_MILESTONES.map((m) => ({
-        year: m.year,
-        imageUrl: images[m.year] || '',
-      }));
-      await adminApi.updateAboutHistory(payload);
-      addNotification('Lưu ảnh tư liệu thành công');
-      await onReload();
-    } catch (err) {
-      addNotification(err.response?.data?.message || 'Lưu ảnh tư liệu thất bại', 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <p className="text-xs text-gray-500">
-        Ảnh tư liệu cho timeline &quot;Lịch sử hình thành&quot; trên trang Giới thiệu. Các mốc thời gian là cố định —
-        chỉ có thể thay ảnh. Chưa có ảnh thì trang sẽ hiển thị ô &quot;Ảnh tư liệu&quot;.
-      </p>
-
-      <div className="space-y-2">
-        {HISTORY_MILESTONES.map((milestone) => {
-          const { year, title } = milestone;
-          const imageUrl = images[year] || '';
-          const isUploading = uploadingYear === year;
-          return (
-            <div key={year} className="card flex items-center gap-3 p-3">
-              <div className="w-20 shrink-0">
-                <p className="text-base font-bold text-primary leading-none">{year}</p>
-                <p className="mt-1 text-[11px] font-medium text-gray-500 leading-snug">{title}</p>
-              </div>
-
-              <div className="w-40 h-20 shrink-0 rounded border bg-gray-50 overflow-hidden flex items-center justify-center">
-                {imageUrl ? (
-                  <img src={toImageUrl(imageUrl)} alt={`Ảnh tư liệu ${year}`} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-[10px] text-gray-400">Chưa có ảnh</span>
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0 space-y-1">
-                <input
-                  ref={(el) => { fileInputRefs.current[year] = el; }}
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleFileChange(year, e)}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRefs.current[year]?.click()}
-                  disabled={isUploading}
-                  className="btn-secondary flex items-center gap-1 text-xs"
-                >
-                  <FiUpload size={12} />
-                  {isUploading ? 'Đang upload...' : imageUrl ? 'Đổi ảnh' : 'Upload ảnh'}
-                </button>
-                {imageUrl && (
-                  <button
-                    type="button"
-                    onClick={() => handleClear(year)}
-                    className="block text-[10px] text-red-500 hover:underline"
-                  >
-                    Xoá ảnh
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="flex justify-end pt-2 border-t">
-        <button type="submit" disabled={saving || Boolean(uploadingYear)} className="btn-primary flex items-center gap-1 text-xs disabled:opacity-60">
-          <FiSave size={14} />{saving ? 'Đang lưu...' : 'Lưu ảnh tư liệu'}
-        </button>
-      </div>
-    </form>
-  );
-}
-
 // ── Main About Settings Page ───────────────────────────────────────────────────
 export default function AboutSettings() {
   const { addNotification } = useNotification();
@@ -848,7 +706,6 @@ export default function AboutSettings() {
     { key: 'slides', label: 'Ảnh Hero' },
     { key: 'company', label: 'Cấu hình giới thiệu' },
     { key: 'fields', label: 'Lĩnh vực hoạt động' },
-    { key: 'history', label: 'Ảnh lịch sử' },
   ];
 
   const loadData = async () => {
@@ -899,9 +756,6 @@ export default function AboutSettings() {
             )}
             {activeTab === 'fields' && (
               <FieldsTab about={data?.about} onReload={loadData} />
-            )}
-            {activeTab === 'history' && (
-              <HistoryImagesTab history={data?.aboutHistory || []} onReload={loadData} />
             )}
           </>
         )}
