@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import HeroSlider from './HeroSlider';
-import StrengthsSection from './StrengthsSection';
+import CapabilitiesImageSection from './CapabilitiesImageSection';
 import WhyUsSection from './WhyUsSection';
 import MarketShowcaseSection from './MarketShowcaseSection';
 import WidelyUsedSection from './WidelyUsedSection';
@@ -53,8 +53,8 @@ const HomeAggregator = () => {
       {/* Slide — carousel sản phẩm nổi bật */}
       <FeaturedProductsCarousel />
 
-      {/* Our Strengths — video + danh sách điểm mạnh */}
-      <StrengthsSection />
+      {/* Năng lực và thế mạnh — ảnh thiết kế full-bleed */}
+      <CapabilitiesImageSection />
 
       {/* Feedback — cảm nhận khách hàng */}
       <TestimonialsSection />
